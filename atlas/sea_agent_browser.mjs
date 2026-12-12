@@ -4,19 +4,22 @@
 // Laws: from a cold visit, press Play → Sign → Army → summon, the hatch opens the conch, the player picks by shape and
 // the conch says «known»; a choice not on screen presses nothing; the Song line in look() is the one on the Audio page
 // and the shell drawing holds as many notes; the Bell Buoy's last entry says the tide line look() says; the Tide page
-// offers the film, which opens with English captions; the Events panel is no taller than what it holds; a story page
+// opens on the film, which starts by itself muted (its words drawn in the picture, an English text track kept), keeps Pause and Sound at hand,
+// stops when Tide closes, and with reduced motion (RM=1) neither starts nor loads; the Events panel is no taller than what it holds; a story page
 // never keeps another panel open (Players and Nodes stays closed under Tide).
 // SABOTAJE=ciego serves a conch that shows nothing as numbers: the player cannot see, the run is red.
+// SABOTAJE=boton serves a film that waits for a button: red.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url)), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const SAB = process.env.SABOTAJE || '';
+const SAB = process.env.SABOTAJE || '', RM = process.env.RM === '1';
 const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.vtt': 'text/vtt', '.mp4': 'video/mp4' };
 const server = createServer((req, res) => {
   try {
     let n = new URL(req.url, 'http://l').pathname; if (n.endsWith('/')) { n += 'index.html'; }
     if (n === '/sw.js' || n.startsWith('/api/')) { res.writeHead(404); res.end(); return; }
     const f = resolve(PUBLIC, '.' + n); let body = readFileSync(f);
+    if (SAB === 'boton' && n === '/game/sea_log.js') { body = Buffer.from(String(body).replace('if (visible(tl) && !still) {', 'if (false) {')); }
     if (SAB === 'ciego' && n === '/game/echo_conch.js') { body = Buffer.from(String(body).replace('api.now = function () {', 'api.now = function () { return null;')); }
     res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
@@ -31,6 +34,7 @@ const cmd = (m, p = {}) => new Promise((r) => { const id = ++seq; pending.set(id
 const ev = async (c) => { const v = (await cmd('Runtime.evaluate', { expression: `(async()=>JSON.stringify(await (${c})))()`, returnByValue: true, awaitPromise: true })).result?.result?.value; try { return JSON.parse(v ?? 'null'); } catch { return v; } };
 const W = +(process.env.W || 390), H = +(process.env.H || 844), fails = [], steps = [];
 await cmd('Runtime.enable');
+if (RM) { await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); }
 await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 });
 await cmd('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/openworld/' + (process.env.Q || '?capital-only=1') });
 let ready = false; for (let i = 0; i < 80 && !ready; i++) { await wait(250); ready = await ev("!!(window.AtlasSea && window.AtlasSeaLog && document.getElementById('gp-play'))"); }
@@ -71,9 +75,19 @@ if (ready) {
   await press('tb-echoes'); await press('tb-lore'); await wait(500);
   const stray = await ev("getComputedStyle(document.getElementById('online-panels')).display");
   if (stray !== 'none') { fails.push('with Tide open, the Players and Nodes panel shows too (' + stray + '): a story page kept it open'); }
-  const fl = await press('sea-film-open'); await wait(300);
-  const film = await ev("(()=>{const v=document.getElementById('sea-film-video');const t=v&&v.querySelector('track');return v?{src:v.querySelector('source')?.getAttribute('src'),track:t&&t.getAttribute('srclang'),kind:t&&t.getAttribute('kind')}:null})()");
-  if (fl.error || !film || film.track !== 'en' || film.kind !== 'captions' || !/tide-chapter1\.mp4$/.test(film.src || '')) { fails.push('the Tide film did not open with English captions: ' + JSON.stringify(film)); }
+  await wait(2500);
+  const film = await ev("(()=>{const v=document.getElementById('sea-film-video');if(!v)return null;const t=v.textTracks&&v.textTracks[0];return {playing:!v.paused,t:v.currentTime,muted:v.muted,src:v.querySelector('source')?.getAttribute('src')||null,caps:t?t.mode+':'+t.language:null,pause:!!document.getElementById('sea-film-pause'),sound:!!document.getElementById('sea-film-sound')}})()");
+  if (!film) { fails.push('Tide has no film'); }
+  else if (RM) {
+    if (film.playing || film.src) { fails.push('with reduced motion the film still started or loaded: ' + JSON.stringify(film)); }
+  } else {
+    if (!film.playing || !(film.t > 0.3) || !film.muted) { fails.push('the film did not start by itself, muted, when Tide opened: ' + JSON.stringify(film)); }
+    if (!/:en$/.test(film.caps || '')) { fails.push('the film carries no English text track: ' + film.caps); }
+    if (!/tide-chapter1\.mp4$/.test(film.src || '')) { fails.push('the film is not Chapter 1: ' + film.src); }
+  }
+  if (film && (!film.pause || !film.sound)) { fails.push('the film has no Pause or Sound button at hand'); }
+  await press('tb-lore'); await wait(500);
+  if (await ev("!document.getElementById('sea-film-video').paused")) { fails.push('the film kept playing after Tide closed'); }
 }
 if (errors.length) { fails.push('page errors: ' + errors.slice(0, 3).join(' | ')); }
 ws.close(); chrome.close(); server.close();
