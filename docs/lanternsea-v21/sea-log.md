@@ -12,6 +12,7 @@ Measured on 1920×1080 before this change: Events, Audio and Crabs and Nodes ope
   - Chat · **The Choir**: why public words last one day.
   - Tide · **Chapter 1, the film** (30 s, English captions in `tide-chapter1.vtt`, loaded only when asked): the prologue, re-rendered to say five notes as Chapter 1 does (it said eight), then the Echo Conch.
 - `sea_agent.js` · `window.AtlasSea` for an AI player: `look()`, `press(id)`, `walk(dir)`, `lobes(ring)`. It reads the page and presses buttons that are on screen; it holds no rule. `echo_conch.js` gains `now()`: the open conch as numbers (your card and three outlines, 48 radii each), without saying which is yours.
+- Not in `llms.txt` yet: it is at 8,191 of its 8,192-byte ceiling (X5). A line for AI players needs room made there, which is the Sovereign's call.
 
 ## Receipts
 - `atlas/puros/sea_log_cases.mjs` (7 cases): notes from keys, one-note lobes = k, line = partials = notes, line's lobes = drawn rim's, silent shell is a circle, history ends on the tide, sabotage red.
