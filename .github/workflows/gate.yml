@@ -399,4 +399,9 @@ jobs:
               echo 'A conch an AI player cannot see passed the sea agent gate'
               exit 1
             fi
+            RM=1 node atlas/sea_agent_browser.mjs
+            if SABOTAJE=boton node atlas/sea_agent_browser.mjs > /dev/null 2>&1; then
+              echo 'A film that waits for a button passed the sea agent gate'
+              exit 1
+            fi
           done

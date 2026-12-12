@@ -14,8 +14,11 @@
 .sl-shell>div{flex:1 1 180px;min-width:0}
 .sl-notes{margin:8px 0 0;padding-left:18px}
 #sea-song-line{font-weight:700}
-#sea-film video{display:block;width:min(100%,412px);height:auto;margin:10px auto 0;border-radius:12px}
-#sea-film video[hidden]{display:none}
+#sea-film{padding:0;margin:0 0 8px;border:0}
+#sea-film video{display:block;width:auto;max-width:100%;max-height:min(46dvh,515px);aspect-ratio:412/515;margin:0 auto;border-radius:10px;background:var(--hf-o,var(--bh-paper))}
+.sl-say{text-align:center;font-size:.82rem;opacity:.85}
+.sl-film-bar{display:flex;gap:8px;justify-content:center}
+.sl-film-bar button{min-height:44px;min-width:96px}
 /* The panels hold what they say: no tall empty sheet under three lines (the same top, the same largest height). */
 html.sh.sh :is(#voices.map-voices,#settings-sheet,#building-sheet,#stage>.tb-menu,#online-panels,.sh-panel){bottom:auto!important;max-height:calc(100dvh - var(--sh-t) - var(--sh-b))!important}
 /* Chat on a wide screen sits where every other panel sits, not from edge to edge. */

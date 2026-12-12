@@ -5,7 +5,8 @@
 //              the chord you hear and the line a machine reads come from one list (song()), so they always agree.
 //   Crabs and Nodes · the lighthouses (inside the Nodes section, so the panel still shows only when one of its own parts does): what a node is in the story, and why a dark one is never painted lit.
 //   Chat     · the Choir: why words in the public chat last one day.
-//   Tide     · Chapter 1 as a film (30 s, with captions), joined from the prologue and the Echo Conch.
+//   Tide     · opens on Chapter 1 as a film (30 s, words drawn in the picture, muted, in a loop), joined from the prologue and
+//              the Echo Conch; it plays only while Tide is on screen.
 // Local to this visit: nothing stored, nothing sent. A note is a harmonic: k from 2 to 9, its depth and its turn taken
 // from the seal's own key (the same for every visitor), never rolled.
 (function (root) {
@@ -122,21 +123,34 @@
     if (doc.getElementById('sea-choir')) { return; }
     var s = el('section', { id: 'sea-choir', class: 'sl', 'aria-label': 'The Choir' }); s.appendChild(el('h3', {}, 'The Choir')); s.appendChild(el('p', {}, CHOIR)); host.appendChild(s);
   }
+  // Tide opens on the film itself (Sovereign 2026-12-12: a presentation starts by itself, not behind a Play button).
+  // It plays muted and in a loop while Tide is on screen (its words are drawn in the picture), and stops when Tide closes. Pause and Sound
+  // are always at hand (WCAG 2.2.2). With reduced motion asked for, or Save-Data on, it waits on its still frame.
+  var still = false;
+  try { still = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) || !!(root.navigator && root.navigator.connection && root.navigator.connection.saveData); } catch (e) { still = false; }
   function film(box) {
     if (doc.getElementById('sea-film') || !box.parentNode) { return; }
-    var s = el('section', { id: 'sea-film', class: 'sl', 'aria-label': 'Chapter 1, the film' });
-    var b = el('button', { type: 'button', class: 'sh-row', id: 'sea-film-open', 'aria-expanded': 'false', 'aria-controls': 'sea-film-video' }, 'Watch · Chapter 1, the film · 30 s · with captions');
-    b.addEventListener('click', function () {
-      var v = doc.getElementById('sea-film-video');
-      if (!v) {
-        v = el('video', { id: 'sea-film-video', controls: '', preload: 'none', playsinline: '', poster: '/assets/tide-chapter1.jpg', width: '412', height: '515' });
-        v.appendChild(el('source', { src: '/assets/tide-chapter1.mp4', type: 'video/mp4' }));
-        var tr = el('track', { kind: 'captions', src: '/assets/tide-chapter1.vtt', srclang: 'en', label: 'English', default: '' }); v.appendChild(tr);
-        s.appendChild(v); b.setAttribute('aria-expanded', 'true'); v.focus(); var p = v.play && v.play(); if (p && p.catch) { p.catch(function () {}); }
-      } else { var open = v.hidden; v.hidden = !open; b.setAttribute('aria-expanded', String(open)); if (!open && v.pause) { v.pause(); } }
-    });
-    s.appendChild(b); box.parentNode.insertBefore(s, box.nextSibling);
+    var s = el('section', { id: 'sea-film', class: 'sl sl-film', 'aria-label': 'Chapter 1, the film' });
+    var v = el('video', { id: 'sea-film-video', muted: '', loop: '', playsinline: '', preload: 'none', width: '412', height: '515', 'aria-describedby': 'sea-film-say' });
+    v.muted = true; s.appendChild(v);
+    s.appendChild(el('p', { id: 'sea-film-say', class: 'sl-say' }, 'Chapter 1, the film · 30 s · its words are written in the picture'));
+    var bar = el('div', { class: 'sl-film-bar' }), pz = el('button', { type: 'button', id: 'sea-film-pause', 'aria-pressed': String(still) }, still ? 'Play' : 'Pause'), snd = el('button', { type: 'button', id: 'sea-film-sound', 'aria-pressed': 'false' }, 'Sound off');
+    bar.appendChild(pz); bar.appendChild(snd); s.appendChild(bar);
+    pz.addEventListener('click', function () { still = !v.paused ? true : false; if (still) { v.pause(); } else { run(); } pz.textContent = still ? 'Play' : 'Pause'; pz.setAttribute('aria-pressed', String(still)); });
+    snd.addEventListener('click', function () { v.muted = !v.muted; snd.textContent = v.muted ? 'Sound off' : 'Sound on'; snd.setAttribute('aria-pressed', String(!v.muted)); });
+    box.parentNode.insertBefore(s, box);
   }
+  function run() {
+    var v = doc.getElementById('sea-film-video'); if (!v) { return; }
+    if (!v.querySelector('source')) {
+      v.appendChild(el('source', { src: '/assets/tide-chapter1.mp4', type: 'video/mp4' }));
+      v.appendChild(el('track', { kind: 'captions', src: '/assets/tide-chapter1.vtt', srclang: 'en', label: 'English', default: '' }));
+      v.preload = 'auto'; if (v.load) { v.load(); }
+      if (v.textTracks && v.textTracks[0]) { v.textTracks[0].mode = 'hidden'; } // the words are drawn in the film; the track stays for assistive tools
+    }
+    var p = v.play && v.play(); if (p && p.catch) { p.catch(function () {}); }
+  }
+  function tideShown(tl) { var v = doc.getElementById('sea-film-video'); if (!v) { return; } if (visible(tl) && !v.getAttribute('poster')) { v.setAttribute('poster', '/assets/tide-chapter1.jpg'); } if (visible(tl) && !still) { if (v.paused) { run(); } } else if (!v.paused) { v.pause(); } }
 
   // Each page is drawn when its panel shows, and the song again when a note is won (read on the map's frame).
   function visible(e) { return !!(e && !e.hidden && e.getClientRects().length); }
@@ -147,7 +161,7 @@
     if (au && (visible(au) || !doc.getElementById('sea-song'))) { shell(au); }
     if (on) { lighthouses(on); }
     if (oc) { choir(oc); }
-    if (tl) { film(tl); }
+    if (tl) { film(tl); tideShown(tl); }
   }
   function changed() { var n = keys().length; if (n !== heard) { heard = n; var au = doc.getElementById('tb-sound-menu'); if (au && doc.getElementById('sea-song')) { shell(au); } } }
   tick();
