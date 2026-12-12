@@ -1,7 +1,7 @@
 // The sea for an AI player (2026-12-12): window.AtlasSea lets a program play the same game a person plays, through the
 // same buttons, with the same information. It is not a second engine and holds no rule: look() reads what the page
 // shows, press(id) presses a button that is on screen now, walk(dir) sends the arrow key a keyboard sends.
-//   look()      → { v, place, said, tide, song, quest, conch, choices: [{ id, label }] }
+//   look()      → { v, place, said, tide, lights, song, quest, conch, choices: [{ id, label }] }
 //                 conch, while the Echo Conch is open, gives your card and the three outlines as 48 radii each, the
 //                 picture as numbers; which outline is yours is not said (echo_conch.js now()).
 //   press(id)   → presses the choice with that id, then resolves to look() a moment later; an id that is not on
@@ -39,6 +39,7 @@
       place: h1 ? h1.textContent.trim() : null,
       said: talk ? [].map.call(talk.childNodes, function (c) { return c.nodeType === 1 && c.tagName === 'BUTTON' ? '' : c.textContent; }).join(' ').replace(/\s+/g, ' ').trim().slice(0, 280) : null,
       tide: T ? T.state(keys.length) : null,
+      lights: T && T.lit ? T.lit(keys.length) : null,
       song: S ? S.song(keys).line : null,
       quest: text('state'),
       conch: EC && EC.now ? EC.now() : null,

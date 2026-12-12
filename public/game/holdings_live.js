@@ -62,7 +62,7 @@
   function need(doc, src, done) { var s = doc.createElement('script'); s.src = src; s.onload = done; doc.head.appendChild(s); }
   if (root.document && !(typeof module === 'object' && module.exports)) {
     need(root.document, '/game/holdings_wasm.js', function () {
-      need(root.document, '/game/holdings_view.js', function () { root.AtlasHoldings.load().then(function (led) { boot(root.document, led); }); });
+      need(root.document, '/game/holdings_view.js', function () { root.AtlasHoldings.load().then(function (led) { boot(root.document, led); need(root.document, '/game/act_yield.js', function () {}); }); }); // act_yield.js: what a held building earned, collected at its door
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -132,6 +132,8 @@
   // Free walk: each accepted step on the floor is one game step of an active visit, so walking hatches eggs.
   box.addEventListener('visitor:tick', function () { if (game && !waiting) { try { render(); } catch (_) { /* visit ended */ } } }); // gestation_toast.js: an egg came to term
   box.addEventListener('visitor:advance', function () { if (!game || waiting) { return; } try { game.advance(); } catch (_) { return; } render(); });
+  // A held building's yield, collected at its door (act_yield.js): the event carries the act and its amounts; detail.state says it landed.
+  box.addEventListener('visitor:harvest', function (e) { var d = e.detail || {}; if (!game || waiting || !game.harvest) { d.cause = 'no visit'; return; } try { d.state = game.harvest(d.act, d.copper, d.light); } catch (_) { d.state = null; } if (d.state) { render(); } else { d.cause = d.cause || 'refused'; } });
   // Voice Star rewards model answers, never the page-grounded controls response.
   doc.addEventListener('brain:answer', async function (event) {
     var log = doc.getElementById('state'), say = function (t) { if (log) { log.textContent = t; } };
