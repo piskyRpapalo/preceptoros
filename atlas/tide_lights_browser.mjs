@@ -3,7 +3,7 @@
 // (AtlasGuardianChallenges.seal, the fixture: winning the fight is reef_path_browser.mjs's law, and a seal's own rules are
 // guardian_challenges'). Laws, after each note: look() and the page agree on the tide line, the light flags (data-lights),
 // the Tide button's «N of 5 notes», the Song of the Shell's count; at 3 the Lab is lit and Babel is not, at 5 both; the
-// act text is told when a threshold is crossed; the map is drawn with the Lab's glow (its pixels change at the Lab).
+// act text is told when a threshold is crossed; the map is drawn with the Lab's glow (the Lab is brighter lit than after the seals are reset, read on the same frame of view).
 // SABOTAJE=apagado serves a story whose Lab needs four notes: red at three.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
@@ -38,8 +38,7 @@ for (const id of ['gp-play', 'welcome-play']) { const r = await ev(`AtlasSea.pre
 const keys = await ev("AtlasMapPainter.view().world.markList.filter(m=>m.capital&&m.id!=='tower'&&m.id!=='doctor').slice(0,5).map(m=>'b:'+m.id+':'+m.q+','+m.r)");
 if (!keys || keys.length < 5) { fails.push('fewer than five guardian houses: ' + JSON.stringify(keys)); }
 // the Lab's glow: the brightness of the map around the Lab before and after its threshold, read on a still map
-const labLight = () => ev(`(()=>{const V=AtlasMapPainter.view(),m=V.world.markList.find(x=>x.capital&&x.id==='doctor');const s=document.getElementById('surface');if(!m)return null;const k=V.G.k,c=V.world.cells.at[m.q+','+m.r],h0=V.P(m.q,m.r),p=V.turn(h0.x,h0.y);const x=Math.round(V.G.cx+p.x*k),y=Math.round(V.G.cy+p.y*k-((c?V.height(c)*V.HSTEP:0)+30)*k),R=Math.max(8,Math.round(20*k));const d=s.getContext('2d').getImageData(Math.max(0,x-R),Math.max(0,y-R),2*R,2*R).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];return Math.round(t/(d.length/4))})()`);
-const lab0 = await labLight();
+const labLight = () => ev(`(()=>{const V=AtlasMapPainter.view(),m=V.world.markList.find(x=>x.capital&&x.id==='doctor');const s=document.getElementById('surface');if(!m)return null;const k=V.G.k,c=V.world.cells.at[m.q+','+m.r],h0=V.P(m.q,m.r),p=V.turn(h0.x,h0.y);const x=Math.round(V.G.cx+p.x*k),y=Math.round(V.G.cy+p.y*k-((c?V.height(c)*V.HSTEP:0)+30)*k),R=Math.max(8,Math.round(20*k));if(x-R<0||y-R<0||x+R>s.width||y+R>s.height)return -1;const d=s.getContext('2d').getImageData(x-R,y-R,2*R,2*R).data;let t=0;for(let i=0;i<d.length;i+=4)t+=d[i]+d[i+1]+d[i+2];return Math.round(t/(d.length/4))})()`);
 for (let n = 1; n <= 5 && keys && keys.length >= 5; n++) {
   await ev(`AtlasGuardianChallenges.seal(${JSON.stringify(keys[n - 1])})`); await wait(500);
   const L = await ev('AtlasSea.look()');
@@ -53,8 +52,12 @@ for (let n = 1; n <= 5 && keys && keys.length >= 5; n++) {
   if (n === 3 && !/Lab/.test(L.tide + ' ' + (L.said || ''))) { fails.push('at three notes nothing tells that the Lab wakes: ' + L.tide + ' · ' + L.said); }
   if (n === 5 && !/Babel/.test(L.tide + ' ' + (L.said || ''))) { fails.push('at five notes nothing tells that Babel sings: ' + L.tide + ' · ' + L.said); }
 }
-const lab1 = await labLight();
-if (lab0 == null || lab1 == null || !(lab1 >= lab0 + 8)) { fails.push(`the map is not brighter at the Lab once it is lit (${lab0} → ${lab1})`); }
+// one step out and back makes the map draw again (it draws when something changes); then read the Lab, lit and unlit
+const redraw = async () => { const home = await ev("AtlasOpenworldView().controls.walker()"); for (const t of [{ q: home.q + 2, r: home.r }, home]) { await ev(`(()=>{const c=AtlasOpenworldView().controls,a=c.walker();for(const x of AtlasMapFog.toward(a,${JSON.stringify(t)})){c.step(x);const b=c.walker();if(b.q!==a.q||b.r!==a.r)break}return 1})()`); await wait(700); } await wait(500); };
+await redraw(); const lab1 = await labLight();
+await ev('AtlasGuardianChallenges.reset()'); await redraw(); const lab0 = await labLight();
+if (lab0 === -1 || lab1 === -1) { if (W >= 1000) { fails.push('the Lab is outside a desktop view'); } } // on a phone the Lab can sit outside the view: the flags above still hold
+else if (lab0 == null || lab1 == null || !(lab1 >= lab0 + 8)) { fails.push(`the map is not brighter at the Lab once it is lit (${lab0} → ${lab1})`); }
 if (errors.length) { fails.push('page errors: ' + errors.slice(0, 3).join(' | ')); }
 ws.close(); chrome.close(); server.close();
 console.log(JSON.stringify({ piece: 'tide-lights', sabotage: SAB || null, viewport: [W, H], lab: [lab0, lab1], rows }));

@@ -412,6 +412,7 @@ jobs:
               exit 1
             fi
             node atlas/tide_lights_browser.mjs
+            W=1920 H=1080 node atlas/tide_lights_browser.mjs
             if SABOTAJE=apagado node atlas/tide_lights_browser.mjs > /dev/null 2>&1; then
               echo 'A Lab that needs four notes passed the tide lights gate'
               exit 1

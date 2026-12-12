@@ -30,7 +30,7 @@ measured, and what stays NOT_DONE.
   `AtlasSea.look().lights`.
 - The test: a player signs through `AtlasSea`; notes arrive through the seal call a won challenge makes (fixture). At
   1–5 notes the lights, the Tide button's «N of 5 notes», the Song's count and #tide-state agree with `look()`; the act
-  text is told at 3 (the Lab) and 5 (Babel); the map is measurably brighter at the Lab once lit.
+  text is told at 3 (the Lab) and 5 (Babel); on a desktop view the map is measurably brighter at the Lab while lit than after the seals are reset (on a phone the Lab can sit outside the view; the flags still hold).
 
 ## Slice D touch
 - Events opens on the Bell Buoy: this visit's tide first, «What the sea remembers» folded under it, then the world's log.
@@ -41,7 +41,7 @@ measured, and what stays NOT_DONE.
   far: «Walk to its door to collect»; at the door: «Collect 28 copper + 14 light» moves exactly that (purse +28/+14, ledger
   −28/−14); the same act again: refused; the summon button stays at the same place in Army (244, 37 → 244, 37).
   `SABOTAJE=doble` (a purse that forgets its acts): RED.
-- `atlas/tide_lights_browser.mjs`: green at 390 and 1920 (Lab 293 → 330 and 466 → 599 mean brightness);
+- `atlas/tide_lights_browser.mjs`: green at 390 (Lab outside the view, flags only) and 1920 (Lab 438 unlit → 599 lit, mean brightness); a first version compared before/after and was red in CI on a phone view where the Lab is off-screen (326 → 330);
   `SABOTAJE=apagado` (a Lab that needs four notes): RED.
 
 ## NOT_DONE
