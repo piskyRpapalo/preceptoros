@@ -640,6 +640,14 @@
    "guards": [
     {"file": "atlas/openworld_browser.mjs", "text": "talk head did not preserve a complete accessible received message"}
    ]
+  },
+  {
+   "id": "access-kit",
+   "scripts": ["/game/access_kit.js"],
+   "globals": ["AtlasAccessKit"],
+   "guards": [
+    {"file": "atlas/access_kit_browser.mjs", "text": "Settings › Access does not show the same choice"}
+   ]
   }
  ],
  "retiradas": [
