@@ -453,4 +453,9 @@ jobs:
               echo 'A battle card that forgets the crab passed the crab-led battle gate'
               exit 1
             fi
+            node atlas/reef_halls_browser.mjs
+            if SABOTAJE=prisma node atlas/reef_halls_browser.mjs > /dev/null 2>&1; then
+              echo 'Plain prisms passed the reef halls gate'
+              exit 1
+            fi
           done
