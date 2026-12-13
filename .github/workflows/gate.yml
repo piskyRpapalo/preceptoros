@@ -417,4 +417,9 @@ jobs:
               echo 'A Lab that needs four notes passed the tide lights gate'
               exit 1
             fi
+            node atlas/duel_aside_browser.mjs
+            if SABOTAJE=pegada node atlas/duel_aside_browser.mjs > /dev/null 2>&1; then
+              echo 'A finished duel that stays over the panels passed the duel aside gate'
+              exit 1
+            fi
           done

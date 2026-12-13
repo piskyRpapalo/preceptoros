@@ -3,7 +3,7 @@
 // (AtlasGuardianChallenges.seal, the fixture: winning the fight is reef_path_browser.mjs's law, and a seal's own rules are
 // guardian_challenges'). Laws, after each note: look() and the page agree on the tide line, the light flags (data-lights),
 // the Tide button's «N of 5 notes», the Song of the Shell's count; at 3 the Lab is lit and Babel is not, at 5 both; the
-// act text is told when a threshold is crossed; the map is drawn with the Lab's glow (the Lab is brighter lit than after the seals are reset, read on the same frame of view).
+// act text is told when a threshold is crossed; at three, Quest says why in one sentence (want, foe, what changed); the map is drawn with the Lab's glow (the Lab is brighter lit than after the seals are reset, read on the same frame of view).
 // SABOTAJE=apagado serves a story whose Lab needs four notes: red at three.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
@@ -50,6 +50,13 @@ for (let n = 1; n <= 5 && keys && keys.length >= 5; n++) {
   if (!new RegExp(n + ' of 5 notes').test(L.song || '')) { fails.push(`${n} notes: the Song says «${L.song}»`); }
   if (page.state && page.state !== L.tide) { fails.push(`${n} notes: #tide-state «${page.state}» and look() «${L.tide}» disagree`); }
   if (n === 3 && !/Lab/.test(L.tide + ' ' + (L.said || ''))) { fails.push('at three notes nothing tells that the Lab wakes: ' + L.tide + ' · ' + L.said); }
+  if (n === 3) {
+    await ev("(document.getElementById('tb-quest').click(),1)"); await wait(600);
+    const why = await ev("document.querySelector('#voices .tide-quest .tide-why, .tide-quest .tide-why')?.textContent || null");
+    rows.push({ quest: why });
+    if (!why || !/^Your crab wants the sea's song back: 3 of 5 notes\. The Undertow scattered them, and .+ keeps the next one\. Because of you: 3 notes home, the Lab is lit\.$/.test(why)) { fails.push('Quest does not say why in one sentence at three notes: ' + why); }
+    await ev("(document.getElementById('tb-quest').click(),1)"); await wait(300);
+  }
   if (n === 5 && !/Babel/.test(L.tide + ' ' + (L.said || ''))) { fails.push('at five notes nothing tells that Babel sings: ' + L.tide + ' · ' + L.said); }
 }
 // one step out and back makes the map draw again (it draws when something changes); then read the Lab, lit and unlit

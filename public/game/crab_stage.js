@@ -72,6 +72,9 @@
     d.style.width = ''; if (d.querySelector('canvas')) { d.classList.add('duel'); } d.show(); // a duel: its waves on the map itself (piece 6)
     d.addEventListener('close', function () { focus(false); d.remove(); });
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); d.close(); } });
+    // a finished duel steps aside when another panel is asked for (top bar or dock): it no longer sits over Quest or Tide
+    function aside(e) { if (!d.open || !d.isConnected) { doc.removeEventListener('click', aside, true); return; } if (d.querySelector('#visitor-battle-again') && e.target && e.target.closest && e.target.closest('#map-communication, #gamepad')) { d.close(); } }
+    doc.addEventListener('click', aside, true); d.addEventListener('close', function () { doc.removeEventListener('click', aside, true); });
     var f = d.querySelector('button'); if (f) { f.focus({ preventScroll: true }); }
     return true;
   }

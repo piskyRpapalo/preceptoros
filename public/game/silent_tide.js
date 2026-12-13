@@ -64,7 +64,14 @@
     });
     return best;
   }
-  var api = { TITLE: TITLE, CHAPTER: CHAPTER, ACTS: ACTS, KIN: KIN, actOf: actOf, toNext: toNext, guardian: guardian, lights: lights, lit: lit, state: state, nextNote: nextNote };
+  // Pure: why(n, keeper, held) → Quest's one sentence: what the crab wants, who opposes, what changed because of you.
+  function why(n, keeper, held) {
+    var want = 'Your crab wants the sea\'s song back: ' + Math.min(n, 5) + ' of 5 notes.';
+    var foe = n >= 5 ? ' The Undertow has lost this chapter.' : ' The Undertow scattered them' + (keeper ? ', and ' + keeper + ' keeps the next one.' : '.');
+    var you = n || held ? ' Because of you: ' + [n ? n + ' note' + (n === 1 ? '' : 's') + ' home' : '', held ? held + ' building' + (held === 1 ? '' : 's') + ' held' : '', lights(n).babel ? 'Babel sings' : lights(n).lab ? 'the Lab is lit' : ''].filter(Boolean).join(', ') + '.' : ' Nothing has changed yet: the sea is waiting for your first note.';
+    return want + foe + you;
+  }
+  var api = { TITLE: TITLE, CHAPTER: CHAPTER, ACTS: ACTS, KIN: KIN, actOf: actOf, toNext: toNext, guardian: guardian, lights: lights, lit: lit, state: state, nextNote: nextNote, why: why };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasSilentTide = api;
   var doc = root.document; if (!doc) { return; }
@@ -165,10 +172,13 @@
     var V = root.AtlasMapPainter && root.AtlasMapPainter.view && root.AtlasMapPainter.view(), ow = root.AtlasOpenworldView && root.AtlasOpenworldView();
     var w = ow && ow.controls && ow.controls.walker && ow.controls.walker(), GC = root.AtlasGuardianChallenges, n = seals(), sec = el('section', { class: 'tide-quest', 'aria-label': 'The next note' });
     sec.appendChild(el('h3', {}, 'The next note · ' + Math.min(n, 5) + ' of 5'));
-    if (n >= 5) { sec.appendChild(el('p', {}, 'Chapter complete: Babel sings. Chapter 2 is still under the sea.')); body.insertBefore(sec, body.firstChild); return; }
+    var HA = root.AtlasHoldings && root.AtlasHoldings.api, held = HA && HA.holdings ? HA.holdings().filter(function (h) { return h.waves; }).length : 0;
+    var wl = el('p', { class: 'tide-why' }); sec.appendChild(wl); // filled once the keeper is known (below), or now for the end of the chapter
+    if (n >= 5) { wl.textContent = why(n, null, held); sec.appendChild(el('p', {}, 'Chapter complete: Babel sings. Chapter 2 is still under the sea.')); body.insertBefore(sec, body.firstChild); return; }
     var nx = V && w && V.world.markList ? nextNote(V.world.markList, w, GC && GC.keys ? GC.keys() : []) : null;
-    if (!nx) { sec.appendChild(el('p', {}, 'The next note · NO_DATA · the map has not placed its guardians yet')); body.insertBefore(sec, body.firstChild); return; }
+    if (!nx) { wl.textContent = why(n, null, held); sec.appendChild(el('p', {}, 'The next note · NO_DATA · the map has not placed its guardians yet')); body.insertBefore(sec, body.firstChild); return; }
     var m = nx.mark, key = 'b:' + m.id + ':' + m.q + ',' + m.r, who = guardian(m.id, key), ch = GC && GC.challengeOf(key), house = HOUSE[m.id] || 'house';
+    wl.textContent = why(n, who.name, held);
     sec.appendChild(el('p', {}, who.name + ' holds it in the ' + house + ' ' + nx.hexes + ' hex' + (nx.hexes === 1 ? '' : 'es') + ' from your crab' + (ch ? ': ' + ch.text + '.' : '.')));
     sec.appendChild(el('p', { class: 'tide-under' }, who.name.split(' ')[0] + ' ' + who.quirk + '.'));
     var go = el('button', { type: 'button', class: 'sh-row' }, 'Show me on the map');

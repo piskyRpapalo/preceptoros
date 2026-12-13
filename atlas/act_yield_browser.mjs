@@ -3,7 +3,8 @@
 // map building); winning it in a fight is reef_path_browser.mjs's law, not this one's.
 // Laws: after N steps the card's «waiting» is exactly what the ledger's copper and light grew by; far from the door Collect
 // is disabled and says why; at the door Collect moves exactly that into the purse (Army's line) and out of the ledger;
-// the same act cannot be collected twice; the summon button does not move when the purse changes; no page error.
+// the same act cannot be collected twice; the summon button does not move when the purse changes; Places says the
+// Customs is yours (text and name); no page error.
 // SABOTAJE=doble serves a purse that forgets which acts it took: the second press grants again, red.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
@@ -61,7 +62,7 @@ const openSheet = async () => { await ev(`(()=>{AtlasMapAura.select(document,doc
     if (!out.far.dis || !/Walk to its door/.test(out.far.text)) { fails.push('far from the door Collect is not disabled with its cause: ' + JSON.stringify(out.far)); }
     if (!/^Each step you walk, it yields 2 copper \+ 1 light\.$|^Each step you walk, it yields \d+ copper \+ \d+ light\.$/.test(out.far.lines[0] || '')) { fails.push('the card does not say what one step yields: ' + out.far.lines[0]); }
   }
-  await ev("document.querySelector('#building-sheet .bs-bar > .bs-tool:last-child, #building-sheet .panel-x')?.click();1"); await wait(300);
+  await ev("(document.querySelector('#building-sheet .bs-bar > .bs-tool:last-child, #building-sheet .panel-x')?.click(),1)"); await wait(300);
   out.door = await stepTo(); await wait(400);
   await ev(`(()=>{AtlasMapAura.select(document,document.getElementById('surface'),'${pick.q},${pick.r}');AtlasBuildingSheet.open('customs');return 1})()`);
   await until("!!document.getElementById('ay-collect') && !document.getElementById('ay-collect').disabled", 4000);
@@ -87,6 +88,13 @@ const openSheet = async () => { await ev(`(()=>{AtlasMapAura.select(document,doc
     if (!sum0 || !sum1) { fails.push('Army shows no summon button to measure: ' + JSON.stringify([sum0, sum1])); }
     else if (Math.abs(sum0[0] - sum1[0]) > 1 || Math.abs(sum0[1] - sum1[1]) > 1) { fails.push('the summon button jumped when the purse changed: ' + JSON.stringify([sum0, sum1])); }
   }
+}
+if (pick && pick.ok) {
+  // Places names it: the Customs card says «1 yours», in its text and its name
+  await ev("(document.getElementById('building-sheet') && !document.getElementById('building-sheet').hidden && document.querySelector('#building-sheet .panel-x, #building-sheet [aria-label=Close]')?.click(),1)"); await wait(300);
+  await ev("document.getElementById('gp-town')?.click()"); await wait(900);
+  out.places = await ev("(()=>{const b=document.querySelector('#building-sheet .bs-card[data-option=customs]');return b?{text:b.textContent,name:b.getAttribute('aria-label')||b.textContent}:null})()");
+  if (!out.places || !/live · 1 yours/.test(out.places.text) || (out.places.name.match(/· 1 yours/g) || []).length !== 1) { fails.push('Places does not say the Customs is yours: ' + JSON.stringify(out.places)); }
 }
 if (errors.length) { fails.push('page errors: ' + errors.slice(0, 3).join(' | ')); }
 ws.close(); chrome.close(); server.close();

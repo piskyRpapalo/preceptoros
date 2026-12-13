@@ -49,3 +49,17 @@ measured, and what stays NOT_DONE.
 - Slices B (Lab research), C (Quest distance and quirk deepened), F (persistence, Aduana `/world` multiplayer).
 - Offline production, caps, spy, raids between players: the canon visit is ephemeral, nothing persists.
 - Real-device GPU measurements.
+
+## Second run (2026-12-13, after `qm` went live)
+- **The win card steps aside** (`crab_stage.js`): a duel whose replay has ended closes when the player asks for a panel
+  from the top bar or the dock; a duel still playing stays. Gate `atlas/duel_aside_browser.mjs` (the real `hold()` given a
+  finished and a playing duel; `SABOTAJE=pegada` red).
+- **Places says what is yours** (`act_yield.js`): each building type's card says «· N yours» for the buildings you hold, in
+  its text (its accessible name). Checked in `act_yield_browser.mjs`.
+- **Quest says why in one sentence** (`silent_tide.js why()`): what the crab wants (N of 5 notes), who opposes (the Undertow,
+  and the guardian who keeps the next note), what changed because of you (notes home, buildings held, the Lab lit or Babel
+  singing). Pure cases in `silent_tide_cases.mjs`; at three notes in `tide_lights_browser.mjs`.
+- **Chat highlighted**: not a bug. The gold Chat button is the tutorial's pointer at step 2 («Continue opens the
+  Preceptor»); outside the tutorial Chat is pressed only while Chat is open (measured).
+- Test hygiene: two clicks in `act_yield_browser.mjs` were written as statements inside an expression wrapper and never ran
+  (a syntax error swallowed by the harness); they now run.

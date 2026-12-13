@@ -77,16 +77,32 @@
     box.appendChild(b);
     if (!old) { card.insertBefore(box, card.querySelector('meter') || null); }
   }
+  // Places names what is yours (2026-12-13): each building type's card says how many you hold, in its text and its name.
+  // a card named by aria-label keeps its name in step with the tag; a card named by its text needs nothing more
+  function fix(b, t) { var a = b.getAttribute('aria-label'); if (a == null) { return; } var base = a.replace(/ · \d+ yours$/, ''); if (a !== base + t) { b.setAttribute('aria-label', base + t); } }
+  function yours() {
+    var L = led(), list = L ? L.holdings() : [], n = {};
+    list.forEach(function (h) { if (h.waves) { n[h.kind] = (n[h.kind] || 0) + 1; } });
+    [].forEach.call(doc.querySelectorAll('#building-sheet .bs-card[data-option]'), function (b) {
+      var k = b.dataset.option, c = n[k] || 0, tag = b.querySelector('.ay-yours');
+      if (!c) { if (tag) { tag.remove(); } fix(b, ''); return; }
+      if (!tag) { tag = el('span', 'ay-yours'); b.insertBefore(tag, b.firstChild ? b.firstChild.nextSibling : null); }
+      var t = ' · ' + c + ' yours'; if (tag.textContent !== t) { tag.textContent = t; } fix(b, t);
+    });
+  }
   function boot() {
     var vp = doc.getElementById('visitor-play'); if (!vp || vp.dataset.ay) { return !!vp; }
     vp.dataset.ay = '1'; snap();
     // after holdings_live has ticked the ledger for this step (its listener is synchronous; ours waits for the task to end)
-    vp.addEventListener('visitor:advance', function () { root.setTimeout(function () { var L = led(); if (L) { waiting = accrue(waiting, lives, L.holdings()); } snap(); paint(); }, 0); });
-    vp.addEventListener('visitor:battle', function () { root.setTimeout(function () { snap(); paint(); }, 0); });
+    vp.addEventListener('visitor:advance', function () { root.setTimeout(function () { var L = led(); if (L) { waiting = accrue(waiting, lives, L.holdings()); } snap(); paint(); yours(); }, 0); });
+    vp.addEventListener('visitor:battle', function () { root.setTimeout(function () { snap(); paint(); yours(); }, 0); });
     doc.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('.gc-act,.holdings-heal')) { root.setTimeout(function () { snap(); paint(); }, 0); } });
-    var sheet = doc.getElementById('building-sheet'); if (sheet && root.MutationObserver) { new root.MutationObserver(function () { root.setTimeout(paint, 0); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'], childList: true }); }
+    var sheet = doc.getElementById('building-sheet'); if (sheet && root.MutationObserver) { new root.MutationObserver(function () { root.setTimeout(paint, 0); }).observe(sheet, { attributes: true, attributeFilter: ['hidden'], childList: true });
+      // the Places list is drawn again on every visit to it: mark it when its cards arrive (and only then: no loop with our own tags)
+      new root.MutationObserver(function (ms) { if (ms.some(function (m) { return [].some.call(m.addedNodes, function (x) { return x.querySelector && x.querySelector('.bs-card'); }); })) { root.setTimeout(yours, 0); } }).observe(sheet, { childList: true, subtree: true }); }
     return true;
   }
+  api.yours = function () { yours(); };
   api.waiting = function () { return JSON.parse(JSON.stringify(waiting)); }; api.collected = function () { return collected; };
   if (!boot() && root.MutationObserver) { var mo = new root.MutationObserver(function () { if (boot()) { mo.disconnect(); } }); mo.observe(doc.body, { childList: true, subtree: true }); }
 })(typeof window !== 'undefined' ? window : globalThis);
