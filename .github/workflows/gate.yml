@@ -179,6 +179,8 @@ jobs:
             node --test atlas/puros/rare_life_cases.mjs
             node --test atlas/puros/reef_roles_cases.mjs
             node --test atlas/puros/class_doctrine_cases.mjs
+            node --test atlas/puros/story_path_cases.mjs
+            if SABOTAJE=salto node --test atlas/puros/story_path_cases.mjs >/dev/null 2>&1; then echo 'story_path sabotage stayed green'; exit 1; fi
             if SABOTAJE=sordo node --test atlas/puros/class_doctrine_cases.mjs >/dev/null 2>&1; then echo 'class_doctrine sabotage stayed green'; exit 1; fi
             node --test atlas/puros/reef_path_cases.mjs
             node --test atlas/puros/echo_conch_cases.mjs
@@ -451,6 +453,16 @@ jobs:
             CRAB=ironclaw node atlas/visitor_battle_browser.mjs
             if CRAB=ironclaw SABOTAJE=sin_cangrejo node atlas/visitor_battle_browser.mjs > /dev/null 2>&1; then
               echo 'A battle card that forgets the crab passed the crab-led battle gate'
+              exit 1
+            fi
+            node atlas/reef_halls_browser.mjs
+            if SABOTAJE=prisma node atlas/reef_halls_browser.mjs > /dev/null 2>&1; then
+              echo 'Plain prisms passed the reef halls gate'
+              exit 1
+            fi
+            node atlas/story_path_browser.mjs
+            if SABOTAJE=muda node atlas/story_path_browser.mjs > /dev/null 2>&1; then
+              echo 'A story deaf to the Army panel passed the story path gate'
               exit 1
             fi
           done
