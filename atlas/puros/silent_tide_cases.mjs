@@ -71,3 +71,15 @@ test('served in English, no clock in the story, no forbidden word (red when sabo
   assert.deepEqual(law("var x = 'Capítulo';"), ['not English'], 'sabotage: Spanish text turns red');
   assert.deepEqual(law('setInterval(next, 1000)'), ['a clock drives the story'], 'sabotage: a timer turns red');
 });
+
+// Quest's one sentence (2026-12-13, super-loop slice C): what the crab wants, who opposes, what changed because of you.
+test('why: want, foe and your changes, in one sentence that follows the visit', () => {
+  const T = createRequire(import.meta.url)('../../public/game/silent_tide.js');
+  assert.match(T.why(0, 'Speaker Dulse', 0), /^Your crab wants the sea's song back: 0 of 5 notes\. The Undertow scattered them, and Speaker Dulse keeps the next one\. Nothing has changed yet/);
+  assert.match(T.why(1, 'Speaker Dulse', 0), /Because of you: 1 note home\.$/);
+  assert.match(T.why(3, 'Warden Kelp', 2), /Because of you: 3 notes home, 2 buildings held, the Lab is lit\.$/);
+  assert.match(T.why(5, null, 1), /The Undertow has lost this chapter\. Because of you: 5 notes home, 1 building held, Babel sings\.$/);
+  assert.equal(T.why(4, 'X', 0).split('. ').length >= 3, true);
+  // the light words come from lights(): a sentence that says the Lab is lit before three notes is red
+  assert.doesNotMatch(T.why(2, 'X', 5), /Lab is lit/);
+});
