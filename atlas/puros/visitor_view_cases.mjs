@@ -41,7 +41,7 @@ test('a technical panel with something to press (HITL Needs you) is never veiled
 test('the app card is honest: installed, offered, or the browser menu', () => {
   const V = require('../../public/game/visitor_view.js');
   assert.equal(V.install({ instalada: () => true, instalable: () => true }).mode, 'installed');
-  assert.equal(V.install({ instalada: () => false, instalable: () => true }).text, 'Install the app on this phone');
+  assert.equal(V.install({ instalada: () => false, instalable: () => true }).text, 'Put the game on this phone\'s home screen');
   assert.equal(V.install(null).mode, 'menu');
   assert.match(V.install({ instalada: () => false, instalable: () => false }).text, /Add to Home screen/);
 });

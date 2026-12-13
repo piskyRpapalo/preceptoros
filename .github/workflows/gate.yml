@@ -394,6 +394,21 @@ jobs:
               echo 'A welcome out of reach on a short phone passed the small shores gate'
               exit 1
             fi
+          done
+
+  story_browser:
+    # split from lanternsea_browser on 2026-12-13: that job took 25:48 of its 30 minutes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Story and play walks, two complete passes
+        run: |
+          for pass in 1 2; do
+            echo "Story pass $pass/2"
             node atlas/sea_agent_browser.mjs
             W=1920 H=1080 node atlas/sea_agent_browser.mjs
             if SABOTAJE=ciego node atlas/sea_agent_browser.mjs > /dev/null 2>&1; then
@@ -420,6 +435,15 @@ jobs:
             node atlas/duel_aside_browser.mjs
             if SABOTAJE=pegada node atlas/duel_aside_browser.mjs > /dev/null 2>&1; then
               echo 'A finished duel that stays over the panels passed the duel aside gate'
+              exit 1
+            fi
+            node atlas/new_game_browser.mjs
+            if SABOTAJE=original node atlas/new_game_browser.mjs > /dev/null 2>&1; then
+              echo 'A map blind to the chosen crab passed the new game gate'
+              exit 1
+            fi
+            if SABOTAJE=muda node atlas/new_game_browser.mjs > /dev/null 2>&1; then
+              echo 'A landing that never hands the crab over passed the new game gate'
               exit 1
             fi
           done

@@ -18,15 +18,15 @@
   // Tools · the web app install prompt is distinct from the published Android TWA APK.
   // Its download/update and exact release identity are exposed on /get-the-app/; this panel does not infer installed native versions.
   function install(pwa) {
-    if (pwa && pwa.instalada && pwa.instalada()) { return { mode: 'installed', text: 'The app is installed on this phone.' }; }
-    if (pwa && pwa.instalable && pwa.instalable()) { return { mode: 'offer', text: 'Install the app on this phone' }; }
+    if (pwa && pwa.instalada && pwa.instalada()) { return { mode: 'installed', text: 'The game is on this phone\'s home screen.' }; }
+    if (pwa && pwa.instalable && pwa.instalable()) { return { mode: 'offer', text: 'Put the game on this phone\'s home screen' }; }
     return { mode: 'menu', text: 'Your browser has not offered to install yet: open its ⋮ menu and choose Install app or Add to Home screen.' };
   }
   function installCard(doc, list, win) {
-    var li = doc.createElement('li'), p = doc.createElement('p'), btn = doc.createElement('button'), a = doc.createElement('a');
+    var li = doc.createElement('li'), p = doc.createElement('p'), btn = doc.createElement('button');
     li.className = 'voice'; li.setAttribute('data-speaker', 'App'); li.setAttribute('data-cat', 'Tools');
-    btn.type = 'button'; btn.id = 'app-install'; a.href = '/get-the-app/'; a.textContent = 'Download or update Android APK · other systems and Termux';
-    li.appendChild(btn); li.appendChild(p); li.appendChild(a); list.appendChild(li);
+    btn.type = 'button'; btn.id = 'app-install'; // the game on the home screen (this web); the native app is no longer part of the game (2026-12-13)
+    li.appendChild(btn); li.appendChild(p); list.appendChild(li);
     function draw() {
       var r = install(win && win.PreceptorPwa);
       btn.hidden = r.mode !== 'offer'; if (r.mode === 'offer') { btn.textContent = r.text; }

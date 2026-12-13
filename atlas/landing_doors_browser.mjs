@@ -66,28 +66,21 @@ async function main() {
     restos: ['#doors', '#door-tools', '#tools-dispositivo', '#release', 'main > .note', '#web-app'].filter((q) => document.querySelector(q)),
     tras: (() => { const c = document.querySelector('.welcome-card'); let n = 0; for (let e = c && c.nextElementSibling; e; e = e.nextElementSibling) { n++; } return n; })(),
     texto: document.body.innerText })`));
-  ok(medida.h1 === 'PreceptorOS' && medida.welcome === 'Welcome to OpenWorld' && medida.start === '/openworld/', 'the landing top changed: ' + JSON.stringify([medida.h1, medida.welcome, medida.start]));
-  // Day D (V5.1): landing keeps only three guide links under "OpenWorld Today" details;
-  // building proposal moved inside /get-the-app/ visitor flow. Feedback is owner-local.
+  ok(medida.h1 === 'PreceptorOS' && medida.welcome === 'Welcome to OpenWorld' && medida.start === '/openworld/', 'the landing top changed (the default crab, Lantern, keeps the plain door): ' + JSON.stringify([medida.h1, medida.welcome, medida.start]));
+  // New game (Sovereign 2026-12-13): the app left the game; the card offers five crabs and no install or guide link.
   medida.daydHome = JSON.parse(await ev(`JSON.stringify({
-    download: document.getElementById('dayd-download')?.getAttribute('href'),
-    update: document.getElementById('ta-update')?.getAttribute('href'),
-    companion: document.getElementById('dayd-companion')?.getAttribute('href'),
-    nav: !!document.querySelector('nav[aria-label="Installation and guides"]'),
-    details: !!document.querySelector('details.honest summary'),
-    summary: (document.querySelector('details.honest summary') || {}).textContent,
-    paths: [...document.querySelectorAll('nav[aria-label="Installation and guides"] a')].map(x=>x.getAttribute('href')),
+    appLinks: ['#native-app-cta','#dayd-download','#ta-update','#dayd-companion','nav[aria-label="Installation and guides"]'].filter((q) => document.querySelector(q)),
+    crabs: [...document.querySelectorAll('#crab-pick input[name="crab"]')].map((x) => x.value),
+    art: document.querySelectorAll('#crab-pick svg').length,
+    small: [...document.querySelectorAll('#crab-pick .crab-opt')].filter((x) => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).length,
+    about: (document.getElementById('crab-about') || {}).textContent || '',
     feedback: [...document.querySelectorAll('.welcome-card p')].some(x=>/Feedback stays on the owner/.test(x.textContent)),
     noBuilding: !document.getElementById('dayd-building')
   })`));
-  ok(medida.daydHome.download==='/get-the-app/#doors' &&
-    medida.daydHome.update==='/get-the-app/#update-existing-app' &&
-    medida.daydHome.companion==='/get-the-app/#companion-path' &&
-    medida.daydHome.nav && medida.daydHome.details &&
-    medida.daydHome.summary==='OpenWorld Today' &&
-    medida.daydHome.paths.join()==='/get-the-app/#doors,/get-the-app/#update-existing-app,/get-the-app/#companion-path' &&
+  ok(medida.daydHome.appLinks.length === 0 && medida.daydHome.crabs.join() === 'lantern,ironclaw,shellwarden,tidecaller,hermit' &&
+    medida.daydHome.art === 5 && medida.daydHome.small === 0 && /Lantern/.test(medida.daydHome.about) && /\(coming/.test(medida.daydHome.about) &&
     medida.daydHome.feedback && medida.daydHome.noBuilding,
-    'Day D home path or feedback copy missing: '+JSON.stringify(medida.daydHome));
+    'New game card or feedback copy missing: '+JSON.stringify(medida.daydHome));
   ok(medida.restos.length === 0 && medida.tras === 0, 'old landing text is back under the welcome card: ' + JSON.stringify(medida.restos) + ' · after the card: ' + medida.tras);
   ok(!/\bundefined\b|\bNaN\b/.test(medida.texto), 'missing value shown on the landing');
   const world = JSON.parse(await ev(`(async()=>{const f=document.getElementById('landing-world');

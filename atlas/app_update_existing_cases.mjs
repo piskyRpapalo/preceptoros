@@ -17,7 +17,7 @@ test('WEB offers update instructions as an ordinary accessible link', () => {
   assert.match(html, /id="update-existing-app"/);
   assert.match(html, /href="#update-existing-app"/);
   assert.match(html, /aria-labelledby="update-existing-h"/);
-  assert.match(landing, /id="ta-update"/);
+  assert.doesNotMatch(landing, /id="ta-update"/); // since 2026-12-13 the homepage offers no app (the guide stays here)
 });
 
 test('native APP download stays distinct from the legacy OpenWorld TWA', () => {

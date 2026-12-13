@@ -85,8 +85,8 @@ test('D1 · /get-the-app/ only says what release.json says', () => {
   if (f.length) { throw new Error(f.join(' | ')); }
 });
 
-test('D1 · the map links the guide from Settings; the landing keeps only its top (2026-11-09)', () => {
-  if (!leer('public/game/settings_sheet.js').includes("'/get-the-app/'")) { throw new Error('Settings does not link /get-the-app/'); }
+test('D1 · the map no longer sends players to the app guide (2026-12-13; was: Settings links it, 2026-11-09)', () => {
+  if (leer('public/game/settings_sheet.js').includes("'/get-the-app/'")) { throw new Error('Settings still sends the player to /get-the-app/'); }
   const portada = leer('public/index.html');
   if (/id="(doors|tools-dispositivo|release)"/.test(portada)) { throw new Error('old landing blocks are back'); }
 });
@@ -163,22 +163,19 @@ test('SABOTAGE Android download: absent or fabricated hash keeps APK lane closed
 });
 
 
-test('Homepage exposes native Android v7 as download, while web wrapper stays only in legacy door', () => {
+// Contract change (Sovereign 2026-12-13: «ya no vamos a poner la app como parte del juego»): the homepage was the APK's
+// front door (native-app-cta, dayd-download, dayd-companion); it is now the New game panel. /get-the-app/ keeps the
+// downloads and their honest labels, reached by address only. The download page's own laws below are unchanged.
+test('Homepage starts a New game and no longer offers the app; /get-the-app/ keeps the honest downloads', () => {
   const native = R.native;
   const home = leer('public/index.html'), js = leer('public/assets/three_actions.js');
-  const expected = 'id="native-app-cta" href="' + native.source_url + '"';
-  if (!home.includes(expected)) throw new Error('homepage does not link signed native v7 release directly');
-  if (!home.includes('id="dayd-download" href="/get-the-app/#doors"')) throw new Error('get-the-app details inaccessible');
-  if (home.includes('id="dayd-building"') || !home.includes('id="dayd-companion"')) throw new Error('Landing must keep the Companion guide and leave proposals inside the visitor flow');
-  if (home.includes('/get-the-app/PreceptorOS-android-1.0.1.apk')) throw new Error('homepage promotes old wrapper');
-  if (!js.includes("var APK = '" + native.source_url + "'")) throw new Error('homepage Android source is legacy APK');
+  if (/id="(native-app-cta|dayd-download|dayd-companion|ta-update)"/.test(home)) throw new Error('homepage still offers the app');
+  if (home.includes(native.source_url) || /\.apk"/.test(home)) throw new Error('homepage links an APK');
+  if (!/<section id="new-game"[\s\S]*?role="radiogroup"/.test(home)) throw new Error('homepage lacks the New game crab choice');
+  if (!js.includes("var APK = '" + native.source_url + "'")) throw new Error('the download page script lost the native source');
   if ((js.split(native.sha256).length - 1) !== 1) throw new Error('Android native SHA must appear once');
-  if (!js.includes("'Download PreceptorOS APP (APK, 124 MB)'") ||
-      !js.includes("'Download the APP installer (install.sh)'")) throw new Error('download paths mislabeled');
   if (!js.includes('It is not the PreceptorOS APP and has no model inside')) throw new Error('legacy wrapper not distinguished');
-  if (!js.includes('The public website cannot inspect an APP on another origin')) throw new Error('false update claim');
-  if (/hexelion/i.test(js)) throw new Error('homepage must not promise Hexelion');
-  if (!/\.ta-btn:focus-visible/.test(home)) throw new Error('missing visible focus');
+  if (/hexelion/i.test(home + js)) throw new Error('homepage must not promise Hexelion');
 });
 
 // Native v7 publicly published, source URL and SHA pinned, legacy TWA secondary.
@@ -229,7 +226,7 @@ test('LISBON · three visitor doors, Companion docs and mapped/online distinctio
   const app = leer('public/get-the-app/index.html');
   const CP = createRequire(import.meta.url)('../public/game/colony_page.js');
   const statement = CP.voz({nodes:3, edificios:0, bots:[]}, 0, false)[0];
-  if (!home.includes('id="dayd-companion" href="/get-the-app/#companion-path"')) throw new Error('Companion not directly reachable from homepage');
+  // since 2026-12-13 the Companion guide is reached from /get-the-app/, not from the homepage (the app left the game)
   for (const href of ['/openworld/', '#doors', '#companion-path']) {
     if (!app.includes('href="'+href+'"')) throw new Error('missing get-app door: '+href);
   }

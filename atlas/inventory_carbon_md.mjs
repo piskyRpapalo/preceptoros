@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const [main, ...prs] = process.argv.slice(2).map((f) => JSON.parse(readFileSync(f, 'utf8')));
 const RETIRADAS = /\/face\/(atlantis|walker|zombie)\.html$/;
-const DORMIDO = /awaits approval|Install the app$|Download mini|Load the catalogue/i;
+const DORMIDO = /awaits approval|Install the app$|Game on the home screen$|Download mini|Load the catalogue/i;
 const PREVIO = /Review file|Listen to author|Sign drawing/i;
 
 function sello(p, ruta) {
@@ -37,7 +37,7 @@ const REGLAS = [
   [/Summons|summon/i, ['gacha.tirada/1']],
   [/News/, ['noticias.feed/1']],
   [/Delivery awaits|Load the catalogue|catalogo/, ['aduana.entrega/1']],
-  [/Install the app$|Download mini/, ['release.binario/1']],
+  [/Install the app$|Game on the home screen$|Download mini/, ['release.binario/1']],
   [/Sign drawing|Create my key/, ['creacion.firma/1']],
   [/Listen/, ['sonido.coordenada/1']],
   [/#joy|walker/, ['caravana.firma/1']],
