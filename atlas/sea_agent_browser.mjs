@@ -3,7 +3,7 @@
 // listed, and solves the Echo Conch from the outlines given as numbers (lobes of each ring against its card).
 // Laws: from a cold visit, press Play → Sign → Army → summon, the hatch opens the conch, the player picks by shape and
 // the conch says «known»; a choice not on screen presses nothing; the Song line in look() is the one on the Audio page
-// and the shell drawing holds as many notes; the Bell Buoy's last entry says the tide line look() says; the Tide page
+// and the shell drawing holds as many notes; Events opens on the Bell Buoy, whose first line is the tide line look() says; the Tide page
 // opens on the film, which starts by itself muted (its words drawn in the picture, an English text track kept), keeps Pause and Sound at hand,
 // stops when Tide closes, and with reduced motion (RM=1) neither starts nor loads; the Events panel is no taller than what it holds; a story page
 // never keeps another panel open (Players and Nodes stays closed under Tide).
@@ -66,10 +66,11 @@ if (ready) {
   if (!song.line || song.line !== L.song) { fails.push(`the Song page says «${song.line}», look() says «${L.song}»`); }
   if (String((await ev('AtlasGuardianChallenges.keys().length'))) !== String(song.n)) { fails.push('the shell drawing holds ' + song.n + ' notes, the visit holds another count'); }
   await press('tb-sound'); await press('tb-echoes'); await wait(400);
-  const buoy = await ev("(()=>{const s=document.getElementById('sea-history'),m=document.getElementById('tb-echoes-menu');if(!s||!m)return null;const b=m.getBoundingClientRect();let low=0;[...m.children].forEach(c=>{low=Math.max(low,c.getBoundingClientRect().bottom)});return {last:s.querySelector('li:last-child p')?.textContent||'',h:Math.round(b.height),low:Math.round(low-b.top),room:innerHeight}})()");
+  const buoy = await ev("(()=>{const s=document.getElementById('sea-history'),m=document.getElementById('tb-echoes-menu');if(!s||!m)return null;const b=m.getBoundingClientRect();let low=0;[...m.children].forEach(c=>{low=Math.max(low,c.getBoundingClientRect().bottom)});return {last:s.querySelector('.sl-now')?.textContent||'',first:m.firstElementChild===s,h:Math.round(b.height),low:Math.round(low-b.top),room:innerHeight}})()");
   if (!buoy) { fails.push('Events has no Bell Buoy'); }
   else {
     if (!buoy.last.startsWith(L.tide)) { fails.push(`the Bell Buoy's last line «${buoy.last.slice(0, 80)}» does not start with the tide «${L.tide}»`); }
+    if (!buoy.first) { fails.push('Events does not open on the story: the Bell Buoy is not first'); }
     if (buoy.h > buoy.low + 40) { fails.push(`Events is ${buoy.h} px tall for ${buoy.low} px of content`); }
   }
   await press('tb-echoes'); await press('tb-lore'); await wait(500);

@@ -5,7 +5,8 @@
 .sl-time{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px dashed var(--hf-l,var(--bh-line))}
 .sl-time li{position:relative;margin:0 0 10px}
 .sl-time li::before{content:'';position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--hf-c,var(--bh-accent));background:var(--hf-o,var(--bh-paper))}
-.sl-time li:last-child::before{background:var(--hf-c,var(--bh-accent))}
+.sl-now{font-weight:700}
+.sl details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 .sl-when{display:block;font-size:.78rem;opacity:.8;text-transform:uppercase;letter-spacing:.06em}
 .sl-shell{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .sl-shell svg{width:160px;height:160px;flex:0 0 auto;fill:none;stroke-linejoin:round}

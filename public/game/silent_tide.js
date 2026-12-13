@@ -50,6 +50,8 @@
   function guardian(id, key) { var k = KIN[id]; return k ? { name: k[0] + OF[hash(key) % OF.length], quirk: k[1], yields: k[2] } : null; }
   // Pure: lights(seals) → which Capital houses the story lights on the map.
   function lights(n) { return { lab: n >= 3, babel: n >= 5 }; }
+  // Pure: lit(seals) → the same as words for machines: '' · 'lab' · 'lab babel' (data-lights on the map).
+  function lit(n) { var L = lights(n); return [L.lab ? 'lab' : '', L.babel ? 'babel' : ''].filter(Boolean).join(' '); }
   // Pure: state(seals) → the one line every channel says (talk, #tide-state, data-tide).
   function state(n) { var a = actOf(n), t = toNext(n); return TITLE + ' · ' + ACTS[a].name + (t ? ' · ' + t + ' more seal' + (t === 1 ? '' : 's') + ' to the next act' : ' · chapter complete'); }
 
@@ -62,7 +64,7 @@
     });
     return best;
   }
-  var api = { TITLE: TITLE, CHAPTER: CHAPTER, ACTS: ACTS, KIN: KIN, actOf: actOf, toNext: toNext, guardian: guardian, lights: lights, state: state, nextNote: nextNote };
+  var api = { TITLE: TITLE, CHAPTER: CHAPTER, ACTS: ACTS, KIN: KIN, actOf: actOf, toNext: toNext, guardian: guardian, lights: lights, lit: lit, state: state, nextNote: nextNote };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasSilentTide = api;
   var doc = root.document; if (!doc) { return; }
@@ -101,7 +103,7 @@
   var last = 0;
   function changed() {
     var n = seals(), a = actOf(n), was = actOf(last), sf = doc.getElementById('surface');
-    if (sf) { sf.dataset.tide = 'act' + a; } pips(n);
+    if (sf) { sf.dataset.tide = 'act' + a; sf.dataset.lights = lit(n); } pips(n);
     if (said) { said.textContent = state(n); }
     // A seal won: the guardian of the house in hand gives up its note in its own words, and a new act follows in the same line.
     var GC = root.AtlasGuardianChallenges, won = n > last && GC && GC.keys ? GC.keys()[n - 1] : '', id = /^b:(.+):-?\d+,-?\d+$/.exec(won || ''), who = id && guardian(id[1], won);
@@ -182,7 +184,7 @@
       new root.MutationObserver(function () { root.setTimeout(named, 0); }).observe(sf, { attributes: true, attributeFilter: ['data-sel'] });
       new root.MutationObserver(function () { if (!lore.hidden) { fill(); } }).observe(lore, { attributes: true, attributeFilter: ['hidden'] });
     }
-    fill(); sf.dataset.tide = 'act' + actOf(seals()); pips(seals());
+    fill(); sf.dataset.tide = 'act' + actOf(seals()); sf.dataset.lights = lit(seals()); pips(seals());
     if (!doc.getElementById('sea-log')) { var log = el('script', { id: 'sea-log', src: '/game/sea_log.js' }); doc.head.appendChild(log); } // the Sea's Log: the story in the other panels
     return true;
   }

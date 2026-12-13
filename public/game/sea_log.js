@@ -59,17 +59,20 @@
   function tideLine() { var T = root.AtlasSilentTide, n = keys().length; return T ? T.state(n) : 'The Silent Tide · NO_DATA · the story has not loaded'; }
 
   // Events · the Bell Buoy
+  // Events opens on the story (slice D): your tide now, what the sea remembers folded under it, then the world's log.
   function history(host) {
     var s = doc.getElementById('sea-history');
-    if (!s) { s = el('section', { id: 'sea-history', class: 'sl', 'aria-label': 'The Bell Buoy remembers' }); host.appendChild(s); }
+    if (!s) { s = el('section', { id: 'sea-history', class: 'sl', 'aria-label': 'The Bell Buoy remembers' }); host.insertBefore(s, host.firstChild); }
     var now = tideLine(); if (s.dataset.line === now) { return; } s.dataset.line = now;
-    s.textContent = ''; s.appendChild(el('h3', {}, 'The Bell Buoy remembers'));
+    s.textContent = ''; s.appendChild(el('h3', {}, 'The Bell Buoy'));
+    s.appendChild(el('p', { class: 'sl-now' }, now + '. Every visit is a new tide: what you win, the Undertow takes back when you leave.'));
+    var more = el('details', {}), sum = el('summary', {}, 'What the sea remembers · ' + (HISTORY.length - 1) + ' moments'); more.appendChild(sum);
     var ol = el('ol', { class: 'sl-time' });
-    HISTORY.forEach(function (h) {
+    HISTORY.slice(0, -1).forEach(function (h) {
       var li = el('li', {}); li.appendChild(el('span', { class: 'sl-when' }, h[0])); li.appendChild(el('b', {}, h[1]));
-      li.appendChild(el('p', {}, h[2] || (now + '. Every visit is a new tide: what you win, the Undertow takes back when you leave.'))); ol.appendChild(li);
+      li.appendChild(el('p', {}, h[2])); ol.appendChild(li);
     });
-    s.appendChild(ol);
+    more.appendChild(ol); s.appendChild(more);
   }
 
   // Audio · the Song of the Shell

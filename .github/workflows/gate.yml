@@ -185,6 +185,7 @@ jobs:
             node --test atlas/puros/node_desk_cases.mjs
             node --test atlas/puros/map_lod_cases.mjs
             node --test atlas/puros/sea_log_cases.mjs
+            node --test atlas/puros/act_yield_cases.mjs
             node --test atlas/puros/openworld_online_cases.mjs
             node --test atlas/face_retirement_cases.mjs
             node --test atlas/retired_names_cases.mjs
@@ -402,6 +403,18 @@ jobs:
             RM=1 node atlas/sea_agent_browser.mjs
             if SABOTAJE=boton node atlas/sea_agent_browser.mjs > /dev/null 2>&1; then
               echo 'A film that waits for a button passed the sea agent gate'
+              exit 1
+            fi
+            node atlas/act_yield_browser.mjs
+            W=1920 H=1080 node atlas/act_yield_browser.mjs
+            if SABOTAJE=doble node atlas/act_yield_browser.mjs > /dev/null 2>&1; then
+              echo 'A purse that takes the same act twice passed the act yield gate'
+              exit 1
+            fi
+            node atlas/tide_lights_browser.mjs
+            W=1920 H=1080 node atlas/tide_lights_browser.mjs
+            if SABOTAJE=apagado node atlas/tide_lights_browser.mjs > /dev/null 2>&1; then
+              echo 'A Lab that needs four notes passed the tide lights gate'
               exit 1
             fi
           done

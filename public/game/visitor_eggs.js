@@ -11,7 +11,7 @@
     var copper = 0, light = 0, claimed = false, echoes = 0, step = 0, chain = [], pending = [], busy = false, ended = false;
     // Quests (2026-11-08, the player's soul): what the visit has really done, counted here; each reward is claimed once per
     // visit. Provisional values, like values.js: sized so a few minutes of play train enough waves to advance.
-    var done = { summons: 0, hatches: 0, fights: 0, wins: 0, acts: 0 }, taken = {}, rooms = {}, looted = {};
+    var done = { summons: 0, hatches: 0, fights: 0, wins: 0, acts: 0 }, taken = {}, rooms = {}, looted = {}, harvested = {};
     var QUESTS = [
       ['beacon', 'Light the beacon', function (s) { return [s.claimed ? 1 : 0, 1]; }, 0, 50],
       ['summon', 'Summon your first egg', function () { return [done.summons, 1]; }, 100, 0],
@@ -45,6 +45,9 @@
       acted: function () { alive(); done.acts++; return state(); },
       fought: function (won) { alive(); done.fights++; if (won) { done.wins++; } return state(); },
       // spoils(place, n): a won guardian's loot (reef_roles.js loot: copper, the summon material), once per place per visit.
+      // harvest(act, c, l): what a held building yielded, collected at its door (act_yield.js), once per act key; the amounts
+      // were already earned in the ledger, which act_yield.js debits only after this returns a state.
+      harvest: function (act, c, l) { alive(); if (!act || harvested[act] || !Number.isSafeInteger(c) || !Number.isSafeInteger(l) || c < 0 || l < 0 || c + l <= 0 || c > 5000 || l > 5000) { return null; } harvested[act] = true; copper += c; light += l; return state(); },
       spoils: function (place, n) { alive(); if (looted[place] || !Number.isSafeInteger(n) || n <= 0 || n > 2000) { return null; } looted[place] = true; copper += n; return state(); },
       beacon: function () { alive(); if (claimed) { throw new Error('Beacon already claimed in this visit'); } claimed = true; copper += 100; return state(); },
       // Voice Star: a verified model answer earns copper; the visit chain holds signed invocations only, so no receipt is added.
