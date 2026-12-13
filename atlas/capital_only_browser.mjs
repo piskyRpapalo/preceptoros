@@ -48,7 +48,7 @@ const tabs=[];
 async function until(t,x){for(let i=0;i<80;i++){const v=await t.ev(x);if(v)return v;await new Promise(r=>setTimeout(r,80));}throw Error(x);}
 function WALK(){return 'window.AtlasOpenworldView?.().controls.walker()';}
 try{
- const t=await local(22100+process.pid%200,root+'/openworld/?capital-only=1&fixture=sintetica&capital-preview=1',true);tabs.push(t);
+ const t=await local(22100+process.pid%200,root+'/openworld/?capital-only=1&fixture=sintetica&capital-preview=1&nodes=1',true);tabs.push(t);
  await until(t,`${WALK()}?.q===0 && ${WALK()}?.r===0`);
  await until(t,"window.AtlasMapChunks?.capitalArt && AtlasMapPainter.world().markList.filter(m=>m.capital&&m.name).length===9"); // the nine districts drawn by capital_art.js (2026-12-05)
  const start=await t.ev(WALK());assert.equal(start.node,'capital');assert.equal(start.on,null);

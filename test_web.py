@@ -2546,7 +2546,9 @@ class Puerta(unittest.TestCase):
                           "/game/acho_language.js", "/game/acho_letters.js", "/assets/landing_doors.js", "/assets/pwa.js",
                           "/assets/three_actions.js",
                           "/assets/create_companion.js",  # 2026-11-16: Create Companion, drafts on this device only  # 2026-11-16: PWA | App | Update App (APP-MESA-06), no graphic
-                          "/assets/intro.js", "/assets/landing_world.js",
+                          "/assets/intro.js",
+                          "/game/crab_class.js", "/assets/new_game.js",  # 2026-12-13: New game, five crabs drawn from house bands
+                          "/assets/landing_world.js",
                       "/game/sound_first.js"])  # 2026-11-11: the sound switch (D10), not a graphic
 
     def test_las_puertas_se_ven(self):

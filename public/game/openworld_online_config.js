@@ -5,11 +5,13 @@
   'use strict';
   var surface = doc && doc.getElementById && doc.getElementById('surface');
   if (!surface || doc.getElementById('online-actions')) { return; }
+  // nodes rest for now (Sovereign 2026-12-13): their tab stays in the page, hidden unless the address asks for it (?nodes=1)
+  var NODES = /[?&]nodes=1\b/.test(doc.URL || ''); // a view flag only; no port or authority is ever read from the address
   surface.insertAdjacentHTML('afterend', [
-    '<div id="online-actions" role="group" aria-label="Online visitors and verified nodes">',
+    '<div id="online-actions" role="group" aria-label="Online visitors">',
     '<button type="button" id="online-share" aria-controls="online-players" aria-describedby="online-status">Share</button>',
     '<button type="button" id="online-players-toggle" aria-expanded="false" aria-controls="online-players">Players (0)</button>',
-    '<button type="button" id="online-nodes-toggle" aria-expanded="false" aria-controls="online-nodes">Nodes (0)</button>',
+    '<button type="button" id="online-nodes-toggle" aria-expanded="false" aria-controls="online-nodes"' + (NODES ? '' : ' hidden') + '>Nodes (0)</button>',
     '</div>',
     '<div id="online-panels">',
     '<section id="online-players" aria-labelledby="online-players-h" hidden>',

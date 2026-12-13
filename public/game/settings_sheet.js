@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
   var GROUPS = [
-    ['Device', [['letters', 'Letters size'], ['audio', 'Audio only'], ['pulse', 'Pulse of this page'], ['install', 'Install the app'], ['theme', 'Day or night colours']]],
+    ['Device', [['letters', 'Letters size'], ['audio', 'Audio only'], ['pulse', 'Pulse of this page'], ['install', 'Game on the home screen'], ['theme', 'Day or night colours']]],
     ['Notes', [['typo', 'Report a typo'], ['notebook', 'Export your notebook']]]
   ];
 
@@ -13,7 +13,7 @@
   function say(t) { line.textContent = t; }
   function run(id, label) {
     if (id === 'theme') { var GP = root.AtlasNight, t = GP ? GP.theme(GP.theme() === 'dark' ? 'light' : 'dark') : null; say(t ? label + ' · ' + (t === 'dark' ? 'night' : 'day') + ' · kept on this device' : label + ' · NO_DATA · pad_not_loaded'); return; }
-    if (id === 'install') { var a = sheet.ownerDocument.getElementById('app-install'); if (a) { a.click(); say(label + ' · asked'); } else { win.location.assign('/get-the-app/'); } return; }
+    if (id === 'install') { var a = sheet.ownerDocument.getElementById('app-install'); if (a && !a.hidden) { a.click(); say(label + ' · asked'); } else { say(label + ' · open your browser menu and choose Add to Home screen'); } return; }
     var BS = root.AtlasBuildingSheet, load = function (src, name, then) {
       if (root[name]) { then(root[name]); return; }
       var sc = sheet.ownerDocument.createElement('script'); sc.src = src; sc.onload = function () { then(root[name] || null); }; sc.onerror = function () { then(null); };

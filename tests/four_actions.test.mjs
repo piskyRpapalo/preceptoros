@@ -13,12 +13,13 @@ const APK_SHA = 'f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a0
 // Returns the list of breaches (empty = clean). `html` is the homepage, `js` the scripts it loads.
 export function violations(html, js) {
   const out = [];
+  // Since 2026-12-13 (Sovereign: the app is no longer part of the game) the homepage carries no install or guide links;
+  // three_actions.js and create_companion.js keep their laws for /get-the-app/, where they still serve.
   const row = (html.match(/<nav aria-label="Installation and guides"[\s\S]*?<\/nav>/) || [''])[0];
   const actions = [...row.matchAll(/<a id="([a-z-]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]);
-  const expected = [['dayd-download', '/get-the-app/#doors'], ['ta-update', '/get-the-app/#update-existing-app'], ['dayd-companion', '/get-the-app/#companion-path']];
-  if (!/<details[^>]*>\s*<summary>OpenWorld Today<\/summary>[\s\S]*?<nav aria-label="Installation and guides">[\s\S]*?<\/nav>\s*<\/details>/.test(html)) out.push('guide links must be under OpenWorld Today');
+  if (/OpenWorld Today/.test(html) || /id="(native-app-cta|dayd-download|ta-update|dayd-companion)"/.test(html)) out.push('the app is still offered on the homepage');
   if (/dayd-building|#building-draft/i.test(html)) out.push('building proposal is on the landing');
-  if (JSON.stringify(actions) !== JSON.stringify(expected)) out.push('unexpected installation or guide links: ' + JSON.stringify(actions));
+  if (actions.length) out.push('unexpected installation or guide links: ' + JSON.stringify(actions));
   if (/href="\/app(\.html)?\/?"/.test(html) || /<a [^>]*>\s*(Open the app|Open PreceptorOS app)/i.test(html)) out.push('a link to a public /app exists');
   if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|navigator\.sendBeacon)\b/.test(js.companion)) out.push('Create Companion makes a network request');
   // An affirmative claim only: «is registered» / «has been registered». «Not registered until…» is the honest sentence.
@@ -41,7 +42,7 @@ export function violations(html, js) {
 const html = read('public/index.html');
 const js = { three: read('public/assets/three_actions.js'), companion: read('public/assets/create_companion.js'), companion_text: read('public/assets/create_companion.js') };
 
-test('the landing groups install guides under OpenWorld Today and preserves honest downloads', () => {
+test('the landing offers no app and the download scripts keep their honest laws', () => {
   assert.deepEqual(violations(html, js), []);
 });
 
@@ -50,7 +51,7 @@ test('the script lists are cached so the offline copy has the same panel', () =>
 });
 
 test('sabotage: an extra guide link, a public /app link, a network call and a false registration are rejected', () => {
-  const fifth = html.replace('<a id="ta-update"', '<a id="ta-extra" href="/openworld/">Extra</a>\n<a id="ta-update"');
+  const fifth = html.replace('<section id="new-game"', '<nav aria-label="Installation and guides"><a id="ta-extra" href="/get-the-app/">Extra</a></nav>\n<section id="new-game"');
   assert.notEqual(fifth, html, 'extra-link sabotage must change the install guides');
   const link = html.replace('<p class="go">', '<p class="go"><a href="/app/">Open the app</a> ');
   const net = { ...js, companion: js.companion + '\nfetch("https://example.invalid/x");' };

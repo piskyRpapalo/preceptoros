@@ -14,10 +14,10 @@ source. `main` integration is the default delivery of source; public SW/Worker
 publication starts only after a separately authorized manual dispatch and
 production approval. A merge alone never certifies live parity.
 
-Current route-count receipt (measured with `python3 bin/count_routes.py`, 2026-12-12 with `sea_log.js`, `sea_agent.js`, `sea_log.css` and `act_yield.js` added; routes are the SW shell entries, not proof of a public deployment):
+Current route-count receipt (measured with `python3 bin/count_routes.py`, 2026-12-13 with `crab_class.js` and `new_game.js` added; routes are the SW shell entries, not proof of a public deployment):
 
-Rutas precargadas por el shell: 268
-Rutas distintas del shell: 268
+Rutas precargadas por el shell: 270
+Rutas distintas del shell: 270
 
 The workflow runs exactly:
 

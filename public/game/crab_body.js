@@ -66,7 +66,9 @@
     var F = H.T.FRONT_DOOR, ink = H.css(H.rgbOf(H.T.NEUTRAL.ink)), paper = H.rgbOf(H.T.NEUTRAL.paper);
     // Look around without signing HITL (Sovereign 2026-11-24/25): the viewer's own crab is a sheet ghost (ghost()).
     var gh = root.AtlasVisitorGhost === true && !P.other;
-    var sea = H.mix(H.rgbOf(F.cyan), H.rgbOf(F['FIRMADO.base']), 0.35), R = 12 * k, dip = sink(P.sp === undefined ? sp : P.sp), cy = y - 11 * k - P.bob * 2 * k + dip * 2.2 * k, i, a, L = P.look === undefined ? look : P.look;
+    // your own crab wears its class (crab_class.js look()): colour from two house bands, lobes, claws, dome and a mark
+    var CL = !P.other && root.AtlasCrabClass && root.AtlasCrabClass.look ? root.AtlasCrabClass.look() : null;
+    var sea = CL ? root.AtlasCrabClass.colour(root.AtlasCrabClass.chosen().id, H.T, root.AtlasComicAccents && root.AtlasComicAccents.ACCENTS) : H.mix(H.rgbOf(F.cyan), H.rgbOf(F['FIRMADO.base']), 0.35), R = 12 * k, CW = CL ? CL.claw : 1, LB = CL ? CL.lobes : 6, DM = CL ? CL.dome : 0.78, dip = sink(P.sp === undefined ? sp : P.sp), cy = y - 11 * k - P.bob * 2 * k + dip * 2.2 * k, i, a, L = P.look === undefined ? look : P.look;
     g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
     g.globalAlpha = ringAlpha; g.lineWidth = Math.max(1, 2.2 * k); g.strokeStyle = H.css(H.rgbOf(F['PROPUESTA.base']));
     g.beginPath(); oval(g, x, y - 2 * k, 19 * k, 7.5 * k, 0, 2 * Math.PI); g.stroke();
@@ -80,13 +82,14 @@
     [-1, 1].forEach(function (s) {                 // claws: the arm rises with the greeting, the jaws open
       var hx = x + s * (17 - P.raise * 3) * k, hy = cy - (6 + P.raise * 9) * k, o = P.open;
       g.beginPath(); g.moveTo(x + s * 9 * k, cy - 1 * k); g.quadraticCurveTo(x + s * 15 * k, cy - (1 + P.raise * 4) * k, hx, hy); g.stroke();
-      g.fillStyle = H.css(H.shade(sea, 0.92)); g.beginPath(); g.arc(hx, hy, 4.6 * k, 0, 2 * Math.PI); g.fill(); g.stroke();
-      g.fillStyle = H.css(paper); g.beginPath(); g.moveTo(hx, hy); g.arc(hx, hy - 1 * k, 4.6 * k, -Math.PI / 2 - 0.25 - 0.55 * o, -Math.PI / 2 + 0.25 + 0.55 * o); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = H.css(H.shade(sea, 0.92)); g.beginPath(); g.arc(hx, hy, 4.6 * CW * k, 0, 2 * Math.PI); g.fill(); g.stroke();
+      g.fillStyle = H.css(paper); g.beginPath(); g.moveTo(hx, hy); g.arc(hx, hy - 1 * k, 4.6 * CW * k, -Math.PI / 2 - 0.25 - 0.55 * o, -Math.PI / 2 + 0.25 + 0.55 * o); g.closePath(); g.fill(); g.stroke();
     });
     g.fillStyle = H.css(sea); g.beginPath();      // the shell: a scalloped dome from the polar wave, flattened like a crab
-    for (i = 0; i <= 72; i++) { a = Math.PI * 2 * i / 72; var rr = R * (1 + 0.09 * Math.cos(6 * a)); g.lineTo(x + rr * Math.cos(a) * 1.08, cy + rr * Math.sin(a) * (Math.sin(a) < 0 ? 0.78 : 0.5)); }
+    for (i = 0; i <= 72; i++) { a = Math.PI * 2 * i / 72; var rr = R * (1 + 0.09 * Math.cos(LB * a)); g.lineTo(x + rr * Math.cos(a) * 1.08, cy + rr * Math.sin(a) * (Math.sin(a) < 0 ? DM : 0.5)); }
     g.closePath(); g.fill(); g.stroke();
     g.fillStyle = H.css(H.mix(sea, paper, 0.55)); g.beginPath(); oval(g, x - 3 * k, cy - 5 * k, 5 * k, 2.2 * k, 0, 2 * Math.PI); g.fill();
+    if (CL) { mark(g, CL.mark, x, cy, k, R, H, sea, paper, ink); }
     if (rings && !P.other) { // molt rings (molt_law.js marks): one growth ring per title reached, drawn on your own shell only
       g.save(); g.strokeStyle = H.css(paper); g.lineWidth = Math.max(1, 1.1 * k); g.globalAlpha = 0.85;
       for (i = 0; i < rings; i++) { g.beginPath(); g.ellipse(x, cy + 1 * k, R * (0.42 + 0.17 * i), R * (0.3 + 0.12 * i), 0, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
@@ -101,10 +104,22 @@
     g.restore();
   }
 
+  // mark(…) → the class's sign on the shell: a lamp, two scars, a pearl rim, kelp fronds or a spiral.
+  function mark(g, kind, x, cy, k, R, H, sea, paper, ink) {
+    g.save(); g.lineWidth = Math.max(1, 1.4 * k);
+    if (kind === 'lamp') { g.fillStyle = H.css(H.mix(paper, H.rgbOf(H.T.FRONT_DOOR['PROPUESTA.base']), 0.6)); g.beginPath(); g.arc(x + 4 * k, cy - 3 * k, 2.4 * k, 0, 2 * Math.PI); g.fill(); }
+    else if (kind === 'scars') { g.strokeStyle = H.css(paper); [-1, 1].forEach(function (s) { g.beginPath(); g.moveTo(x + s * 2 * k, cy - 7 * k); g.lineTo(x + s * 5 * k, cy - 1 * k); g.stroke(); }); }
+    else if (kind === 'rim') { g.strokeStyle = H.css(H.T.CAPITAL_ART.pearl); g.lineWidth = Math.max(1, 2 * k); g.beginPath(); g.ellipse(x, cy + 1 * k, R * 0.95, R * 0.42, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); }
+    else if (kind === 'kelp') { g.strokeStyle = H.css(H.mix(sea, ink, 0.35)); [-6, 0, 6].forEach(function (o) { g.beginPath(); g.moveTo(x + o * k, cy - 2 * k); g.quadraticCurveTo(x + (o + 3) * k, cy - 9 * k, x + o * k, cy - 14 * k); g.stroke(); }); }
+    else if (kind === 'spiral') { g.strokeStyle = H.css(paper); g.beginPath(); for (var i = 0; i <= 40; i++) { var a = i / 40 * Math.PI * 3.2, r = (1 + i / 40 * 6) * k; g[i ? 'lineTo' : 'moveTo'](x + 1 * k + r * Math.cos(a), cy - 4 * k + r * Math.sin(a) * 0.8); } g.stroke(); }
+    g.restore();
+  }
   // molt(n): how many growth rings your own shell wears (molt_law.js marks), 0..4; set by rare_life.js's book.
   var rings = 0;
   function molt(n) { rings = Math.max(0, Math.min(4, n | 0)); return rings; }
   var api = { molt: molt, GLIDE: GLIDE, GREET: GREET, SETTLE: SETTLE, ease: ease, pose: pose, beat: beat, sink: sink, gazeOf: gazeOf, gaze: gaze, track: track, loop: loop, draw: draw };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasCrabBody = api;
+  // the visit's class (crab_class.js): loaded with the body that wears it
+  var d = root.document; if (d && d.head && !root.AtlasCrabClass && !d.getElementById('crab-class')) { var sc = d.createElement('script'); sc.id = 'crab-class'; sc.src = '/game/crab_class.js'; d.head.appendChild(sc); }
 })(typeof window !== 'undefined' ? window : globalThis);

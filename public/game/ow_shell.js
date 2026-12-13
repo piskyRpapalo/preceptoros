@@ -170,7 +170,7 @@
       hide(cont, !active); hide(sk, !active); hide(rs, stored !== 'skipped' && stored !== 'done');
       // Quest's «!» and the Players/Nodes chip (unknown is «?», never 0)
       var T = root.AtlasTopBar, k = T && T.ready ? T.ready() : 0; hide(bang, !k);
-      var c = counts(), w = 'Crabs ' + c.p + '\nNodes ' + c.q; if (pn.dataset.bh !== w) { word(pn, w, c.line + ' Open the Players and Nodes panel.'); }
+      var c = counts(), w = 'Crabs ' + c.p; if (pn.dataset.bh !== w) { word(pn, w, 'Players ' + (c.p === '?' ? 'NO_DATA (not measured)' : c.p) + '. Open the Players panel.'); }
       if (!quest.hidden && quest.dataset.k !== String(k)) { quest.dataset.k = String(k); quest.fill(); }
       // Chat's channel choice
       var v = $('voices'), cv = chan ? chan.value : 'public';
