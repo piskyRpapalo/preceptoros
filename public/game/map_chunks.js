@@ -70,7 +70,6 @@
   // oval(g, …): an ellipse arc as a polygon (any 2D context, even the test double).
   function oval(g, x, y, rx, ry, a0, a1) { for (var i = 0; i <= 16; i++) { var a = a0 + (a1 - a0) * i / 16; g.lineTo(x + rx * Math.cos(a), y + ry * Math.sin(a)); } }
   // building(g, m, x, top, o): a prism on the cell, ink-outlined, roof by kind; won = a visitor's white «html» page.
-  var halls = null; // the reef halls' script, asked for once
   function building(g, m, x, top, o, H) {
     var C = root.AtlasOwCalm; if (C && C.locked && C.locked(m)) { C.plot(g, x, top, o, H); return; } // ow_calm.js: a foundation until opened
     var LS = root.AtlasLanternsea; if (m.fog && LS && LS.dwelling(g, m, x, top, o)) { return; } // an NPC dwelling (lanternsea.js)
@@ -79,10 +78,6 @@
     var html = m.won && !m.fog; if (html) { base = H.rgbOf(H.T.NEUTRAL.paper); }
     var ring = o.corner.map(function (q) { return [q[0] * 0.5, q[1] * 0.5]; }), hb = (m.roof === 'spire' ? 26 : 16) * k, y0 = top - 2 * k;
     if (k * 48 <= 12) { g.fillStyle = H.css(base); g.beginPath(); g.arc(x, y0 - 3 * k, Math.max(1.5, 5 * k), 0, 7); g.fill(); return; }
-    var RH = root.AtlasReefHalls; // reef_halls.js: each landmark kind stands as its own hall, in the town hall's style (2026-12-13)
-    if (!RH && !halls && root.document) { halls = root.document.createElement('script'); halls.src = '/game/reef_halls.js'; root.document.head.appendChild(halls); }
-    if (RH && !html && RH.spec(m.id)) { var sx = Math.max.apply(0, o.corner.map(function (q) { return Math.abs(q[0]); })), sy = Math.max.apply(0, o.corner.map(function (q) { return Math.abs(q[1]); }));
-      if (sx > 0 && RH.draw(g, m.id, x, top, sx * 0.92, Math.min(1, sy / sx), H, m.tone, !!m.fog, o.lit)) { return; } }
     g.lineWidth = Math.max(0.8, 1.6 * k); g.strokeStyle = ink;
     for (var i = 0; i < 6; i++) {
       var a = ring[i], e = ring[(i + 1) % 6];

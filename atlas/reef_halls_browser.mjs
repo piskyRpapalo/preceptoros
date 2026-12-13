@@ -3,7 +3,7 @@
 // map_chunks.building through reef_halls.js: measured as the painted height of each one on a fresh canvas, against the
 // plain prism it replaced (nine distinct shapes, on average far more built than the plain prisms they replace). A
 // photograph of the town with every building opened is written for the eye (REEF_HALLS_PNG, default /tmp).
-// SABOTAJE=prisma serves map_chunks.js that never calls the halls: it must turn RED.
+// SABOTAJE=prisma serves reef_halls.js that never installs itself over map_chunks: it must turn RED.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url)), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -14,7 +14,7 @@ const server = createServer((req, res) => {
     let n = new URL(req.url, 'http://l').pathname; if (n.endsWith('/')) { n += 'index.html'; }
     if (n === '/sw.js' || n.startsWith('/api/')) { res.writeHead(404); res.end(); return; }
     const f = resolve(PUBLIC, '.' + n); let body = readFileSync(f);
-    if (SAB === 'prisma' && n === '/game/map_chunks.js') { body = Buffer.from(String(body).replace('if (RH && !html && RH.spec(m.id))', 'if (false)')); }
+    if (SAB === 'prisma' && n === '/game/reef_halls.js') { body = Buffer.from(String(body).replace('if (!install())', 'if (false)')); }
     res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
 });
@@ -33,7 +33,7 @@ await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceSca
 await cmd('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/openworld/?colony=alone' });
 if (!(await until("!!(window.AtlasMapPainter&&AtlasMapPainter.view()&&AtlasMapChunks&&document.getElementById('visitor-start'))", 20000))) { fails.push('the map never mounted'); }
 await ev(`(document.getElementById('visitor-start').click(),1)`);
-await until("!!window.AtlasReefHalls", 15000);
+await until("!!(window.AtlasReefHalls&&AtlasMapChunks.reefHalls)", 15000);
 // each kind on a fresh canvas, through the map's own building(): rows of painted pixels above the cell's top
 out.kinds = await ev(`(()=>{const V=AtlasMapPainter.view(),Hh=V.H,LM=AtlasMapChunks,step=40,corner=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;corner.push([step*Math.cos(a),step*Math.sin(a)*0.6])}
   const r={};LM.KINDS.forEach(k=>{if(!k[0])return;const c=document.createElement('canvas');c.width=200;c.height=220;const g=c.getContext('2d');
@@ -48,7 +48,7 @@ if (sig.size < kinds.length) { fails.push('two landmark kinds share one shape (t
 if (mean < 2000) { fails.push('the landmarks are no bigger than the plain prisms (mean ' + Math.round(mean) + ' px): ' + JSON.stringify(out.kinds)); }
 // the photograph: every town building opened, the camera on the town
 await ev(`(()=>{try{AtlasWelcome&&AtlasWelcome.look&&AtlasWelcome.look()}catch(e){}document.querySelectorAll('dialog[open]').forEach(d=>d.close());return 1})()`); await wait(800);
-await ev(`(()=>{const C=AtlasOwCalm;if(C){C.locked=()=>false;}const V=AtlasMapPainter.view();(V.world.markList||[]).forEach(m=>{m.fog=false});V.world.chunks&&V.world.chunks.clear&&V.world.chunks.clear();window.dispatchEvent(new Event('resize'));return 1})()`);
+await ev(`(()=>{const C=AtlasOwCalm;if(C){C.locked=()=>false;}const V=AtlasMapPainter.view();(V.world.markList||[]).forEach(m=>{m.fog=false});AtlasMapPainter.resetCache&&AtlasMapPainter.resetCache();const ow=window.AtlasOpenworldView&&AtlasOpenworldView();ow&&ow.redraw&&ow.redraw();return 1})()`);
 await wait(1500);
 const shot = (await cmd('Page.captureScreenshot', { format: 'png' })).result?.data;
 if (shot) { const { writeFileSync } = await import('node:fs'); writeFileSync(process.env.REEF_HALLS_PNG || '/tmp/reef_halls_map.png', Buffer.from(shot, 'base64')); }

@@ -97,5 +97,22 @@
     g.restore(); return true;
   }
   var api = { KINDS: KINDS, SPEC: SPEC, spec: spec, height: height, draw: draw, grey: grey };
-  if (typeof module === 'object' && module.exports) { module.exports = api; } else { root.AtlasReefHalls = api; }
+  if (typeof module === 'object' && module.exports) { module.exports = api; return; }
+  root.AtlasReefHalls = api;
+  // install(): wrap map_chunks' building() once (as capital_art.js does): a landmark of the reef city that is open, not the
+  // Capital's, not a dwelling and not a far dot stands as its hall; everything else goes through untouched.
+  function install() {
+    var LM = root.AtlasMapChunks; if (!LM || LM.reefHalls) { return !!LM; }
+    var b = LM.building; LM.reefHalls = true;
+    LM.building = function (g, m, x, top, o, H) {
+      var C = root.AtlasOwCalm, LS = root.AtlasLanternsea;
+      if (!m || m.capital || !SPEC[m.id] || (m.won && !m.fog) || !o || !o.corner || !(o.k * 48 > 12) || (C && C.locked && C.locked(m)) || (m.fog && LS && LS.dwelling && LS.dwelling(g, m, x, top, o))) { return b.apply(this, arguments); }
+      var sx = 0, sy = 0; o.corner.forEach(function (q) { sx = Math.max(sx, Math.abs(q[0])); sy = Math.max(sy, Math.abs(q[1])); });
+      if (sx > 0 && draw(g, m.id, x, top, sx * 0.92, Math.min(1, sy / sx), H, m.tone, !!m.fog, o.lit)) { return; }
+      return b.apply(this, arguments);
+    };
+    var MP = root.AtlasMapPainter, ow = root.AtlasOpenworldView && root.AtlasOpenworldView(); if (MP && MP.resetCache) { MP.resetCache(); } if (ow && ow.redraw) { ow.redraw(); } // rebake with the halls
+    return true;
+  }
+  if (!install()) { var tries = 0, t = root.setInterval(function () { if (install() || ++tries > 40) { root.clearInterval(t); } }, 250); }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -93,12 +93,17 @@
   // the Army panel says which crab you lead, and which of its skills are in battle today
   function badge() {
     var d = root.document, box = d && d.getElementById('visitor-play'), c = api.chosen(); if (!box || !c) { return; }
-    var p = d.getElementById('crab-class-line'); if (!p) { p = d.createElement('p'); p.id = 'crab-class-line'; var h = box.querySelector('h2'); if (h && h.nextSibling) { box.insertBefore(p, h.nextSibling); } else { box.appendChild(p); } }
+    var p = d.getElementById('crab-class-line'); if (!p) { p = d.createElement('p'); p.id = 'crab-class-line'; }
+    // under the panel's own title, never inside a folded part (measured 2026-12-13: an h2 inside <details class=tech> hid it)
+    var h = box.querySelector(':scope > h2'), at = h ? h.nextSibling : box.firstChild; if (p.parentNode !== box || (h && p.previousSibling !== h)) { box.insertBefore(p, at); }
     var t = 'Your crab: ' + c.name + ', ' + c.kin + ' (' + c.echo + '). ' + skills(c.id).map(function (s) { return s.name + (s.status === 'DESIGNED' ? ' (coming)' : ''); }).join(' · ') + '.';
     if (p.textContent !== t) { p.textContent = t; }
   }
   api.badge = badge;
   if (root.document) {
+    // the story path (story_path.js) is the crab's story: it comes with the crab, on the map only
+    // and the reef city's halls (reef_halls.js) stand around it: both on the map only, each asked for once
+    [['story-path', 'story_path.js', 'AtlasStoryPath'], ['reef-halls', 'reef_halls.js', 'AtlasReefHalls']].forEach(function (x) { var d = root.document; if (d.getElementById('stage') && !root[x[2]] && !d.getElementById(x[0])) { var sp = d.createElement('script'); sp.id = x[0]; sp.src = '/game/' + x[1]; d.head.appendChild(sp); } });
     root.document.addEventListener('crab:class', badge);
     var hook = function () { badge(); var box = root.document.getElementById('visitor-play'); if (box && !box.dataset.crabHook) { box.dataset.crabHook = '1'; box.addEventListener('visitor:render', badge); } };
     if (root.document.readyState === 'loading') { root.document.addEventListener('DOMContentLoaded', hook); } else { hook(); }
