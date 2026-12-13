@@ -18,7 +18,7 @@
 <style>
 .dayd-doors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}
 .dayd-doors a{min-width:0;padding:8px;font-size:.9rem;line-height:1.25}
-.welcome-card #sound-first{min-height:48px;padding:6px 10px;font-size:.82rem}
+.welcome-card{position:relative}.welcome-card #welcome-title{padding:0 46px}.welcome-card #sound-first{position:absolute;top:8px;right:8px;z-index:2;width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;font-size:0;line-height:0}.welcome-card #sound-first::before{content:'';width:26px;height:26px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15.5 9.5l5 5M20.5 9.5l-5 5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15.5 9.5l5 5M20.5 9.5l-5 5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}.welcome-card #sound-first[aria-pressed='true']::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15 8.5a5 5 0 0 1 0 7M17.8 6a8.5 8.5 0 0 1 0 12' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15 8.5a5 5 0 0 1 0 7M17.8 6a8.5 8.5 0 0 1 0 12' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}.welcome-card #sound-first:disabled::before{opacity:.4}@media (forced-colors:active){.welcome-card #sound-first::before{background:CanvasText}}
 :root{--wc-sun:#ffe58a;--wc-sun2:#fff3c4;--wc-ink:#1d1b26;--wc-paper:#fffdf6;--wc-sea:#0b5d9a;--wc-plum:#5b2fb0;--wc-go:#157a45;--wc-gold:#d49a1c}
 .welcome-card{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:18px 0;padding:18px 14px 20px;background:linear-gradient(180deg,var(--wc-sun2),var(--wc-sun));color:var(--wc-ink);border:3px solid var(--wc-ink);border-radius:28px;box-shadow:0 7px 0 var(--wc-gold)}
 .welcome-card svg{width:56px;height:56px;color:var(--wc-sea)}.welcome-card svg.r{color:var(--wc-plum)}.welcome-card>div{grid-column:1/-1}
@@ -79,7 +79,7 @@
 <section class="welcome-card" aria-labelledby="welcome-title">
 <h2 id="welcome-title">Welcome to OpenWorld</h2>
 <p class="preview-label">Preview · simulated scene</p>
-<p class="go"><button type="button" id="sound-first" class="sound-first" aria-pressed="false">Sound off · press to hear the world</button></p>
+<button type="button" id="sound-first" class="sound-first" aria-pressed="false">Sound off · press to hear the world</button>
 <section id="new-game" aria-labelledby="new-game-h">
 <h3 id="new-game-h">New game · choose your crab</h3>
 <div id="crab-pick" role="radiogroup" aria-labelledby="new-game-h">

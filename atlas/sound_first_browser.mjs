@@ -109,6 +109,11 @@ async function main() {
     'landing: eager iframe was not ready and silent before opt-in: ' + JSON.stringify(preloadedFrame));
   const frio = await lee(); medidas.cold = frio.btn;
   ok(frio.btn && frio.btn.pressed === 'false' && !frio.btn.off && frio.btn.first && frio.btn.box[0] >= 44 && frio.btn.box[1] >= 44 && frio.kept !== 'on', 'landing: no 44 px sound switch, off, before the door: ' + JSON.stringify(frio.btn));
+  // 2026-12-13 (Sovereign: «un icono de altavoz encendido o apagado… más compacto»): a 44–56 px speaker, the words kept for readers
+  const icono = JSON.parse(await ev(`JSON.stringify((() => { const b = document.getElementById('sound-first'), a = getComputedStyle(b, '::before'), off = a.maskImage || a.webkitMaskImage || '';
+    b.setAttribute('aria-pressed', 'true'); const on = getComputedStyle(b, '::before').maskImage || getComputedStyle(b, '::before').webkitMaskImage || ''; b.setAttribute('aria-pressed', 'false');
+    return { off: /svg/.test(off), on: /svg/.test(on), differ: off !== on, words: b.textContent }; })())`));
+  ok(frio.btn.box[0] <= 56 && frio.btn.box[1] <= 56 && icono.off && icono.on && icono.differ && /Sound off/.test(icono.words), 'landing: the sound switch is not a compact speaker icon: ' + JSON.stringify({ box: frio.btn.box, icono }));
   await ev(`document.getElementById('sound-first').scrollIntoView({ block: 'center' })`); await espera(200);
   const xy = (await lee()).btn.xy; await raton(xy[0], xy[1]);
   const on = await hasta((m) => m.kept === 'on'); medidas.on = { pressed: on.btn.pressed, kept: on.kept, said: on.said };
