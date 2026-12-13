@@ -36,7 +36,7 @@
     if (!raiz.Path2D || !raiz.DOMMatrix || !u.t) { return 0; }
     var n = cuantas(u.t.aristas || G.aristas(u.t)), v = vivas(n, u.vida, u.max);
     if (v < 2 || o.alfa <= 0) { return v; }
-    var C = raiz.AtlasCasa, forma = C && C.casa ? C.casa().formacion : null, S = sitios(n, u.t.semilla, forma), p = camino(u.t);
+    var C = raiz.AtlasCasa, CL = raiz.AtlasCrabClass, cf = u.lado === 1 && CL && CL.formation ? CL.formation() : null, forma = cf || (C && C.casa ? C.casa().formacion : null), /* your crab leads the assault in its formation */ S = sitios(n, u.t.semilla, forma), p = camino(u.t);
     var lote = new raiz.Path2D(), s = o.r * ES.unidad, c = Math.cos(o.giro || 0) * s, sn = Math.sin(o.giro || 0) * s, lado = u.lado ? -1 : 1;
     for (var i = 1; i < v; i++) {
       var bx = o.quieto ? 0 : Math.sin((o.t || 0) * 0.003 + i) * o.r * 0.06;

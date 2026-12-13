@@ -1,6 +1,6 @@
 // new_game_browser.mjs · New game (Sovereign 2026-12-13): the landing chooses one of five crabs and the map wears it.
-// Laws: the card shows five crabs drawn from house bands, each a 44 px target, with its three skills and the honest
-// «coming» on the one not in battle yet; choosing one changes the doors' address (?crab=id); entering hands the crab to
+// Laws: the card shows five crabs drawn from house bands, each a 44 px target, with its three skills, all in battle since
+// reef-roles/2 (no «coming» left); choosing one changes the doors' address (?crab=id); entering hands the crab to
 // the mounted world (AtlasCrabClass.chosen) and the map's own crab_body.js draws the class's shell colour; the Army
 // panel names the crab. SABOTAJE=original serves crab_body.js blind to the class; SABOTAJE=muda serves the landing
 // without the hand-over. Both must turn RED.
@@ -38,7 +38,7 @@ if (!out.card || out.card.n !== 5 || out.card.small) { fails.push('the card does
 await ev(`(()=>{const r=document.querySelector('#crab-pick input[value="ironclaw"]');r.click();return 1})()`); await wait(300);
 out.chosen = await ev(`({href:document.getElementById('start').getAttribute('href'),about:document.getElementById('crab-about').textContent})`);
 if (!out.chosen || out.chosen.href !== '/openworld/?crab=ironclaw') { fails.push('choosing Ironclaw does not change the doors: ' + JSON.stringify(out.chosen)); }
-if (!out.chosen || !/Ironclaw/.test(out.chosen.about) || !/Pincer snap/.test(out.chosen.about) || !/Battle cry.*coming/.test(out.chosen.about)) { fails.push('the skills or their honest status are missing: ' + JSON.stringify(out.chosen)); }
+if (!out.chosen || !/Ironclaw/.test(out.chosen.about) || !/Pincer snap/.test(out.chosen.about) || !/Battle cry/.test(out.chosen.about) || /coming/.test(out.chosen.about)) { fails.push('the skills or their honest status are missing: ' + JSON.stringify(out.chosen)); }
 if (!(await until("!!document.getElementById('landing-world').contentWindow.AtlasWelcome", 20000))) { fails.push('the mounted world never loaded'); }
 await ev(`(document.getElementById('look-around').click(),1)`);
 const F = "document.getElementById('landing-world').contentWindow";

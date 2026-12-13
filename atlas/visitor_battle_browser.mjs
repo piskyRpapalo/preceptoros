@@ -1,5 +1,8 @@
 // P3 [1a] in a real browser: the preserved Atlantis/Zombie faces load the comic letters and draw their place names with
 // them, at half size, with no exception. Uso: node atlas/visitor_battle_browser.mjs  (Chrome headless por CDP)
+// CRAB=<class> (2026-12-13, reef-roles/2): the visit's crab leads the fight; the battle names reef-roles/2 and the crab,
+// replays and verifies, and the field marches in the class formation. SABOTAJE=sin_cangrejo serves a battle card that
+// forgets the crab: with CRAB set it must turn red.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
@@ -15,7 +18,8 @@ function sirve(raiz) {
     try {
       let ruta = decodeURIComponent(new URL(req.url, 'http://local').pathname); if (ruta.endsWith('/')) { ruta += 'index.html'; }
       const f = resolve(raiz, '.' + ruta); if (!f.startsWith(resolve(raiz))) { res.writeHead(403); res.end(); return; }
-      const cuerpo = readFileSync(f); res.writeHead(200, { 'Content-Type': tipos[extname(f)] || 'text/plain', 'Cache-Control': 'no-store' }); res.end(cuerpo);
+      let cuerpo = readFileSync(f);
+      if (process.env.SABOTAJE === 'sin_cangrejo' && ruta === '/game/visitor_battle_ui.js') { cuerpo = Buffer.from(String(cuerpo).replace('lead ? lead.id : null', 'null')); } res.writeHead(200, { 'Content-Type': tipos[extname(f)] || 'text/plain', 'Cache-Control': 'no-store' }); res.end(cuerpo);
     } catch { res.writeHead(404); res.end(); }
   });
   return new Promise((r) => s.listen(0, '127.0.0.1', () => r(s)));
@@ -49,7 +53,8 @@ async function main() {
   const hasta = async (e, ms) => { for (let t = 0; t < ms; t += 250) { if (await ev(e)) { return true; } await espera(250); } return false; };
   await cmd('Runtime.enable'); await cmd('Page.enable');
 
-  await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/openworld/?colony=alone` });
+  const CRAB = process.env.CRAB || '';
+  await cmd('Page.navigate', { url: `http://127.0.0.1:${port}/openworld/?colony=alone` + (CRAB ? '&crab=' + CRAB : '') });
   ok(await hasta('!!document.getElementById("surface")', 10000), 'map loaded');
   ok(await hasta('!!document.getElementById("visitor-start")',10000),'visitor controls available');
   await ev('document.getElementById("visitor-start").click()');
@@ -70,6 +75,12 @@ async function main() {
   ok(await hasta('!!document.getElementById("visitor-battle-result")',10000),'existing wave scene opens over the map');
   ok(await ev('!!document.getElementById("surface") && document.querySelectorAll("#surface").length===1'),'one persistent map');
   const battle=await ev('window.measuredBattle');
+  if (CRAB) {
+    const led = await ev(`(async()=>{const b=window.measuredBattle,s=AtlasVisitorAccount.current&&AtlasVisitorAccount.current();return {rules:b&&b.rules,crab:b&&b.crab,acts:b?b.combat.acts.map(a=>a[5]).filter((v,i,x)=>x.indexOf(v)===i):[],form:AtlasCrabClass.formation()}})()`);
+    medidas.crab = led;
+    ok(led && led.rules === 'reef-roles/2' && led.crab === CRAB, 'the fight was not led by the visit\'s crab: ' + JSON.stringify(led));
+    ok(await ev(`(async()=>{const b=window.measuredBattle;const a=await AtlasVisitorAccount.create(true),i=a.info();const x=await AtlasVisitorBattle.run('arrecife',[{tc:'tc1',semilla:'b'.repeat(64)}],i.seed,undefined,'${CRAB}');return x.rules==='reef-roles/2'&&x.crab==='${CRAB}'&&await AtlasVisitorBattle.verify(x,i.seed)&&!(await AtlasVisitorBattle.verify(Object.assign({},x,{crab:undefined}),i.seed))})()`), 'a crab-led battle does not verify, or verifies without its crab');
+  }
   ok(await ev('document.querySelectorAll("[id^=visitor-fight-]").length===0'),'House carries no patrol fight buttons (C2)');
   ok(await ev('window.measuredBattle.place.startsWith("b:")'),'the fight is the NPC building\'s, not a patrol place');
   ok(await ev('window.measuredBattle.combat.gana!=="asalto" || (window.retado.won===true && window.retado.fog===false)'),'a win conquers the building for this visit');

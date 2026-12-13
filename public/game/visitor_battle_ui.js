@@ -29,7 +29,7 @@
     if (running || !cur) { return; } running = true; button.disabled = true;
     try {
       var troops = cur.game.state().troops.slice(0, 10).map(function (x) { return x.adopcion.tropa; });
-      var result = await root.AtlasVisitorBattle.run(placeId, troops, cur.account.info().seed);
+      var lead = root.AtlasCrabClass && root.AtlasCrabClass.chosen && root.AtlasCrabClass.chosen(), result = await root.AtlasVisitorBattle.run(placeId, troops, cur.account.info().seed, undefined, lead ? lead.id : null);
       if (!await root.AtlasVisitorBattle.verify(result, cur.account.info().seed)) { throw new Error('Replay did not verify'); }
       last = result; result.practice = !!practice; var won = result.combat.gana === 'asalto';
       if (!practice) { if (cur.game.fought) { cur.game.fought(won); } if (won && mk) { conquer(mk); } // practice counts nothing
@@ -85,7 +85,7 @@
   root.AtlasVisitorConquer = conquer; // the guard checks the conquest path without depending on a duel's outcome
   // skills(combat) → ' · skills: 2 Pincer snap, 1 Tide song': what the roles did in this fight (reef_roles.js acts).
   function skills(c) {
-    var N = { snap: 'Pincer snap', song: 'Tide song', ink: 'Ink cloud', echo: 'Abyss echo' }, n = {};
+    var N = { snap: 'Pincer snap', song: 'Tide song', ink: 'Ink cloud', echo: 'Abyss echo', spark: 'Spark trail', cry: 'Battle cry', holy: 'Holy shell', shell: 'Echo shells' }, n = {}; // the last four: your crab's doctrine (reef-roles/2)
     (c.acts || []).forEach(function (a) { if (N[a[5]]) { n[a[5]] = (n[a[5]] || 0) + 1; } });
     var t = Object.keys(N).filter(function (k) { return n[k]; }).map(function (k) { return n[k] + ' ' + N[k]; }); return t.length ? ' · skills: ' + t.join(', ') : '';
   }

@@ -78,7 +78,7 @@ async function main() {
     noBuilding: !document.getElementById('dayd-building')
   })`));
   ok(medida.daydHome.appLinks.length === 0 && medida.daydHome.crabs.join() === 'lantern,ironclaw,shellwarden,tidecaller,hermit' &&
-    medida.daydHome.art === 5 && medida.daydHome.small === 0 && /Lantern/.test(medida.daydHome.about) && /\(coming/.test(medida.daydHome.about) &&
+    medida.daydHome.art === 5 && medida.daydHome.small === 0 && /Lantern/.test(medida.daydHome.about) && /Spark trail/.test(medida.daydHome.about) &&
     medida.daydHome.feedback && medida.daydHome.noBuilding,
     'New game card or feedback copy missing: '+JSON.stringify(medida.daydHome));
   ok(medida.restos.length === 0 && medida.tras === 0, 'old landing text is back under the welcome card: ' + JSON.stringify(medida.restos) + ' · after the card: ' + medida.tras);
