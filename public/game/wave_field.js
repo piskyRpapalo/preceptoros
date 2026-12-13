@@ -52,7 +52,7 @@
     op = op || {};
     var stats = function (l) { return l.map(function (x) { var t = G.tirada(x.semilla, x.tc); return { t: t, max: t.stats.vida, vel: t.stats.velocidad, inercia: t.stats.inercia }; }); };
     var T = [stats(def), stats(asa)], log = op.log ? op.log() : [];
-    var c = C.coreografia(log, T, op.semilla, combate.gana);
+    var CL = root.AtlasCrabClass, cf = CL && CL.formation ? CL.formation() : null, c = C.coreografia(log, T, op.semilla, combate.gana, cf ? { lado: 1, formacion: cf } : null); // the assault marches in your crab's formation
     c.hits = log.length; var all = T[0].concat(T[1]), n0 = T[0].length, dead = {}, vt = 0, vel = 1, last = null, raf = 0, vivo = true, done = false, told = -1, quieto = !!op.quieto;
     c.momentos.forEach(function (m) { if (m.tipo === 'cae') { dead[m.lado ? n0 + m.i : m.i] = m.t; } });
     var END = c.fin + 1600, shift = null, dpr = Math.min(2, root.devicePixelRatio || 1);

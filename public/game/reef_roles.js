@@ -16,6 +16,14 @@
 // A Leviathan (rarity «unico») also has Abyss echo: each of its hits strikes a second enemy in reach for half.
 // Molts (molt_law.js) add a percent: the side's attack for its team, its life when it defends.
 // Loot: a won guardian leaves summon material, copper, 20 per level of each wave it held (values.js tc), once per place.
+// Rules 'reef-roles/2' (Sovereign 2026-12-13: «habilidades como en el Diablo… escuadras como en Warhammer/Warcraft»): the same
+// lane, roles and numbers, plus the doctrine of the crab that leads a side (crab_class.js). Without a doctrine a battle is
+// reef-roles/1, bit for bit, so every earlier replay still verifies. A doctrine adds one passive to its whole squad:
+//   lantern     · Spark trail  · a wave that swam this round strikes a second enemy in reach for half
+//   ironclaw    · Battle cry   · while the side holds under half its life, its hits land a quarter harder
+//   shellwarden · Holy shell   · the first hit on each of its waves is halved
+//   tidecaller  · Rooted song  · its Singers reach one place further and sing one point stronger
+//   hermit      · Echo shells  · a wave that falls leaves an ink shell on its nearest living ally (its next hit finds ink)
 (function (root) {
   'use strict';
   var NODE = typeof module === 'object' && module.exports;
@@ -23,7 +31,8 @@
   var G = NODE ? require('./gacha.js') : root.AtlasGacha;
   var K = NODE ? require('./canon.js') : root.AtlasCanon;
   var T = NODE ? require('./combat_ticks.js') : root.AtlasCombateTicks;
-  var RULES = 'reef-roles/1', LANE = 12, LOOT_PER_LEVEL = 20;
+  var RULES = 'reef-roles/1', RULES_DOCTRINE = 'reef-roles/2', LANE = 12, LOOT_PER_LEVEL = 20;
+  var DOCTRINES = { lantern: 'spark', ironclaw: 'cry', shellwarden: 'holy', tidecaller: 'rooted', hermit: 'shells' };
   var ROLES = {
     shell: { name: 'Shell', skill: 'Shell wall', line: 'its armour counts whole against every hit', reach: 1 },
     pincer: { name: 'Pincer', skill: 'Pincer snap', line: 'every third round its hit lands twice as hard', reach: 1 },
@@ -67,7 +76,9 @@
   // moves (target −1, n = new place), heals, snaps, echoes and ink; lanes is every wave's place after each round [side, i, place, alive].
   function battle(def, asa, seed, opt) {
     opt = opt || {}; var P = V.combate, g = K.generador(seed), b = opt.bonus || [null, null];
+    var D = (opt.doctrine || [null, null]).map(function (c) { return DOCTRINES[c] || null; });
     var U = [squad(def, 0, b[0], true), squad(asa, 1, b[1], false)], all = U[0].concat(U[1]), hits = [], acts = [], lanes = [], n = 0;
+    U.forEach(function (us, l) { us.forEach(function (u) { u.doc = D[l]; if (u.doc === 'holy') { u.holy = true; } if (u.doc === 'rooted' && u.role === 'singer') { u.reach += 1; u.aura += 1; } }); });
     function live() { return n < P.rondas && alive(U[0]).length && alive(U[1]).length; }
     while (live()) {
       n++;
@@ -82,13 +93,13 @@
           var f = nearest(u, foes);
           if (gap(u, f) > u.reach) {
             var to = u.lado ? Math.min(u.x + u.step, f.x - 1) : Math.max(u.x - u.step, f.x + 1);
-            if (to !== u.x) { u.x = to; acts.push([n, u.lado, u.i, -1, to, 'move']); }
+            if (to !== u.x) { u.x = to; u.swam = n; acts.push([n, u.lado, u.i, -1, to, 'move']); }
             if (gap(u, f) > u.reach) { return; }
           }
           var near = foes.filter(function (e) { return gap(u, e) <= u.reach; }), t = f;
           if (u.role === 'current') { t = near.slice().sort(function (a, c) { return a.vida - c.vida || gap(u, a) - gap(u, c) || a.i - c.i; })[0]; }
           strike(u, t, n, 1);
-          if (u.echo) { var e2 = near.filter(function (e) { return e !== t && e.vida > 0; })[0]; if (e2) { strike(u, e2, n, 0.5, 'echo'); } }
+          if (u.echo || (u.doc === 'spark' && u.swam === n)) { var e2 = near.filter(function (e) { return e !== t && e.vida > 0; })[0]; if (e2) { strike(u, e2, n, 0.5, u.echo ? 'echo' : 'spark'); } }
         });
       lanes.push(all.map(function (u) { return [u.lado, u.i, u.x, u.vida > 0 ? 1 : 0]; }));
     }
@@ -97,18 +108,21 @@
       if (g.uniforme(1000) < Math.min(P.esquiva.tope, t.sig * P.esquiva.por_sigilo)) { hits.push([r, u.lado, u.i, t.i, -1]); return; }
       var d = Math.max(1, u.atk - (t.role === 'shell' ? t.arm : Math.floor(t.arm / P.armadura_div)));
       if (u.role === 'pincer' && r % 3 === 0) { d *= 2; why = why || 'snap'; }
+      if (u.doc === 'cry' && permil(U[u.lado]) < 500) { k *= 1.25; why = why || 'cry'; }
+      if (t.holy) { t.holy = false; k *= 0.5; acts.push([r, u.lado, u.i, t.i, 0, 'holy']); }
       var c = Math.max(100, Math.floor(d * u.pa * k)), w = Math.max(1, Math.round(c / 100)); t.vida = Math.max(0, t.vida - c); hits.push([r, u.lado, u.i, t.i, w]);
       if (why) { acts.push([r, u.lado, u.i, t.i, w, why]); }
+      if (t.vida <= 0 && t.doc === 'shells') { var keep = alive(U[t.lado]).filter(function (a) { return !a.ink; }).sort(function (a, c2) { return gap(t, a) - gap(t, c2) || a.i - c2.i; })[0]; if (keep) { keep.ink = true; acts.push([r, t.lado, t.i, keep.i, 0, 'shell']); } }
     }
     var vd = alive(U[0]).length, va = alive(U[1]).length, pd = permil(U[0]), pa = permil(U[1]);
     var won = vd && !va ? 'defensa' : va && !vd ? 'asalto' : pd > pa ? 'defensa' : pa > pd ? 'asalto' : 'empate';
-    return { esquema: 'atlas.combate/2', rules: RULES, rondas: n, gana: won, vida_por_mil: [pd, pa], hits: hits, acts: acts, lanes: lanes };
+    return { esquema: 'atlas.combate/2', rules: D[0] || D[1] ? RULES_DOCTRINE : RULES, rondas: n, gana: won, vida_por_mil: [pd, pa], hits: hits, acts: acts, lanes: lanes };
   }
   // loot(result, defenders) → { copper }: what a won guardian leaves (the summon material the visit already spends).
   function loot(result, def) {
     if (!result || result.gana !== 'asalto') { return { copper: 0 }; }
     return { copper: (def || []).reduce(function (s, t) { return s + LOOT_PER_LEVEL * Number(String(t.tc).slice(2) || 0); }, 0) };
   }
-  var api = { RULES: RULES, LANE: LANE, ROLES: ROLES, ORDER: ORDER, LOOT_PER_LEVEL: LOOT_PER_LEVEL, roleOf: roleOf, describe: describe, bonus: bonus, battle: battle, loot: loot };
+  var api = { RULES: RULES, RULES_DOCTRINE: RULES_DOCTRINE, DOCTRINES: DOCTRINES, LANE: LANE, ROLES: ROLES, ORDER: ORDER, LOOT_PER_LEVEL: LOOT_PER_LEVEL, roleOf: roleOf, describe: describe, bonus: bonus, battle: battle, loot: loot };
   if (NODE) { module.exports = api; } else { root.AtlasReefRoles = api; }
 })(typeof window !== 'undefined' ? window : globalThis);

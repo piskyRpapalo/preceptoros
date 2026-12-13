@@ -59,6 +59,9 @@ async function main() {
   await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await cmd('Page.navigate', { url: origen + '/' });
   for (let t = 0; t < 15000 && !(await ev("!!document.getElementById('start')")); t += 250) { await espera(250); }
+  // #start exists while the page still parses; the New game card is drawn by its script at the end (CI pass 2 measured
+  // before it ran: art 0). Wait for the page to finish, then let the law below decide.
+  for (let t = 0; t < 15000 && !(await ev("document.readyState==='complete' && document.querySelectorAll('#crab-pick svg').length===5")); t += 250) { await espera(250); }
   // 2026-11-09 (the Sovereign): the landing keeps only its top: the title, the lead and the «Welcome to OpenWorld» card.
   // The old doors (OpenWorld, Tools), the Tools device list, «Get the app» and the closing note are gone for good.
   medida = JSON.parse(await ev(`JSON.stringify({ h1: (document.querySelector('h1') || {}).textContent,
@@ -78,7 +81,7 @@ async function main() {
     noBuilding: !document.getElementById('dayd-building')
   })`));
   ok(medida.daydHome.appLinks.length === 0 && medida.daydHome.crabs.join() === 'lantern,ironclaw,shellwarden,tidecaller,hermit' &&
-    medida.daydHome.art === 5 && medida.daydHome.small === 0 && /Lantern/.test(medida.daydHome.about) && /\(coming/.test(medida.daydHome.about) &&
+    medida.daydHome.art === 5 && medida.daydHome.small === 0 && /Lantern/.test(medida.daydHome.about) && /Spark trail/.test(medida.daydHome.about) &&
     medida.daydHome.feedback && medida.daydHome.noBuilding,
     'New game card or feedback copy missing: '+JSON.stringify(medida.daydHome));
   ok(medida.restos.length === 0 && medida.tras === 0, 'old landing text is back under the welcome card: ' + JSON.stringify(medida.restos) + ' · after the card: ' + medida.tras);
