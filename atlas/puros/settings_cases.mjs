@@ -4,6 +4,6 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const S = createRequire(import.meta.url)('../../public/game/settings_sheet.js');
 test('the sheet holds the device and notes groups; Build is not here any more (it lives in Node › Conquest)', () => {
-  assert.deepEqual(S.GROUPS.map((g) => g[0]), ['Device', 'Notes']);
+  assert.deepEqual(S.GROUPS.map((g) => g[0]), ['Device', 'Access', 'Notes']); // Access: access_kit.js presets and options (2026-12-13)
   assert.ok(!S.GROUPS.some((g) => g[1].some((o) => /^build:/.test(o[0]))));
 });

@@ -2542,7 +2542,8 @@ class Puerta(unittest.TestCase):
         # Sin color crudo (barrido). P3 [1d] (2026-10-26): las tres puertas se dibujan en Acho language con
         # las piezas declaradas en atlas/test_atlas.py (LANDING_PAGE_DEPENDENCIES), y nada mas.
         self.assertEqual(re.findall(r'<script src="([^"]+)"', self.t),
-                         ["/game/semantic_table.js", "/game/comic_tokens.js", "/game/comic_accents.js", "/game/comic_atoms.js",
+                         ["/game/access_kit.js",  # 2026-12-13: the access kit runs first (XAG 112)
+                          "/game/semantic_table.js", "/game/comic_tokens.js", "/game/comic_accents.js", "/game/comic_atoms.js",
                           "/game/acho_language.js", "/game/acho_letters.js", "/assets/landing_doors.js", "/assets/pwa.js",
                           "/assets/three_actions.js",
                           "/assets/create_companion.js",  # 2026-11-16: Create Companion, drafts on this device only  # 2026-11-16: PWA | App | Update App (APP-MESA-06), no graphic

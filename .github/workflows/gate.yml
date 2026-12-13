@@ -180,6 +180,8 @@ jobs:
             node --test atlas/puros/reef_roles_cases.mjs
             node --test atlas/puros/class_doctrine_cases.mjs
             node --test atlas/puros/story_path_cases.mjs
+            node --test atlas/puros/access_kit_cases.mjs
+            if SABOTAJE=pegado node --test atlas/puros/access_kit_cases.mjs >/dev/null 2>&1; then echo 'access_kit sabotage stayed green'; exit 1; fi
             if SABOTAJE=salto node --test atlas/puros/story_path_cases.mjs >/dev/null 2>&1; then echo 'story_path sabotage stayed green'; exit 1; fi
             if SABOTAJE=sordo node --test atlas/puros/class_doctrine_cases.mjs >/dev/null 2>&1; then echo 'class_doctrine sabotage stayed green'; exit 1; fi
             node --test atlas/puros/reef_path_cases.mjs
@@ -463,6 +465,11 @@ jobs:
             node atlas/story_path_browser.mjs
             if SABOTAJE=muda node atlas/story_path_browser.mjs > /dev/null 2>&1; then
               echo 'A story deaf to the Army panel passed the story path gate'
+              exit 1
+            fi
+            node atlas/access_kit_browser.mjs
+            if SABOTAJE=inquieto node atlas/access_kit_browser.mjs > /dev/null 2>&1; then
+              echo 'A kit that never calms the map passed the access kit gate'
               exit 1
             fi
           done
