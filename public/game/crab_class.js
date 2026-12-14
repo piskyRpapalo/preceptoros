@@ -103,7 +103,7 @@
   if (root.document) {
     // the story path (story_path.js) is the crab's story: it comes with the crab, on the map only
     // and the reef city's halls (reef_halls.js) stand around it: both on the map only, each asked for once
-    [['story-path', 'story_path.js', 'AtlasStoryPath'], ['reef-halls', 'reef_halls.js', 'AtlasReefHalls'], ['game-feel', 'game_feel.js', 'AtlasGameFeel']].forEach(function (x) { var d = root.document; if (d.getElementById('stage') && !root[x[2]] && !d.getElementById(x[0])) { var sp = d.createElement('script'); sp.id = x[0]; sp.src = '/game/' + x[1]; d.head.appendChild(sp); } });
+    [['story-path', 'story_path.js', 'AtlasStoryPath'], ['reef-halls', 'reef_halls.js', 'AtlasReefHalls'], ['game-feel', 'game_feel.js', 'AtlasGameFeel'], ['old-whelk', 'old_whelk.js', 'AtlasOldWhelk']].forEach(function (x) { var d = root.document; if (d.getElementById('stage') && !root[x[2]] && !d.getElementById(x[0])) { var sp = d.createElement('script'); sp.id = x[0]; sp.src = '/game/' + x[1]; d.head.appendChild(sp); } });
     root.document.addEventListener('crab:class', badge);
     var hook = function () { badge(); var box = root.document.getElementById('visitor-play'); if (box && !box.dataset.crabHook) { box.dataset.crabHook = '1'; box.addEventListener('visitor:render', badge); } };
     if (root.document.readyState === 'loading') { root.document.addEventListener('DOMContentLoaded', hook); } else { hook(); }
