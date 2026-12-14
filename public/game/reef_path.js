@@ -16,9 +16,9 @@
     { id: 'invoke', conditions: ['summoned_wave'], actions: ['#visitor-beacon', '#visitor-summon-tc1'],
       story: 'An egg cracks on the sand: your first wave is out.',
       recovery: 'No copper yet? The visitor beacon gives the first copper; then summon from the reef.' },
-    { id: 'know', conditions: ['role_known'], actions: ['#ec-open'],
-      story: 'The Echo Conch answers: your wave has a shape, and the shape has a role.',
-      recovery: 'Not that outline. Compare each one with your card, lobe by lobe, and choose again.' },
+    { id: 'know', conditions: ['role_known'], actions: ['.revela-ok'],
+      story: 'The egg opens and the wave says what it is: its role, and the skill it brings to a fight.',
+      recovery: 'Hatch a wave: the egg names its role and its skill when it opens.' },
     { id: 'meet', conditions: ['met_guardian'], actions: ['#fa-go', '#bs-challenge'],
       story: 'A guardian looks up from its work. Every guardian keeps one lost note of the sea.',
       recovery: 'Walk to a guardian house: the first adventure’s Go takes you there hex by hex.' },
@@ -86,7 +86,6 @@
       update();
     });
     doc.addEventListener('crab:know', function () { F.role_known = true; delete F.failed.know; update(); });
-    doc.addEventListener('crab:know-miss', function () { F.failed.know = true; update(); });
     doc.addEventListener('acho:event', function (e) { var d = e.detail || {}; if (/^molt\//.test(d.id || '')) { F.molt_seen = true; update(); } });
     var sf = surface();
     if (sf && root.MutationObserver) { new root.MutationObserver(function () { var MP = root.AtlasMapPainter, V = MP && MP.view && MP.view(), mk = V && V.world.marks && V.world.marks[sf.dataset.sel || '']; if (mk && /^(tower|doctor|customs|workshop|agora|coliseum|choir|hostel|visitor-house)$/.test(mk.id)) { F.met_guardian = true; update(); } }).observe(sf, { attributes: true, attributeFilter: ['data-sel'] }); }

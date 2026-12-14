@@ -14,7 +14,7 @@
     'holdings_map.js', 'worm_panels.js', 'building_skins.js', 'guide_next.js', 'haptics.js', 'way_by_ear.js',
     'ow_calm.js', 'acho_grammar.js', 'ow_topbar.js', 'echo_feed.js', 'army_plates.js', 'town_echoes.js',
     'crab_stage.js', 'type_scale.js', 'panel_sheet.js', 'capital_walk.js', 'mission_hotspots.js', 'reef_life.js',
-    'rare_life.js', 'molt_law.js', 'crab_book.js', 'reef_path.js', 'echo_conch.js', 'guardian_ritual.js',
+    'rare_life.js', 'molt_law.js', 'crab_book.js', 'reef_path.js', 'guardian_ritual.js',
     'crab_trail.js', 'node_live.js', 'talk.css', 'click_trail.js', 'open_talk.js', 'holdings_live.js',
     'building_skins.css', 'ow_calm.css', 'acho_grammar.css', 'ow_topbar.css', 'beauty_hud.js', 'army_plates.css',
     'interior_scene.js', 'panel_sheet.css', 'holdings_wasm.js', 'beauty_hud.css', 'ow_shell.js', 'army_master.js',
