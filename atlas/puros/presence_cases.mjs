@@ -32,6 +32,6 @@ test('the example is marked example everywhere, with one unverified capsule', ()
   assert.equal(s.games.value.length, 1); assert.equal(s.games.value[0].verify, 'unverified'); assert.match(s.name.value, /\(example\)/);
 });
 test('nothing returned holds a key, a wallet or an address', () => {
-  const r = JSON.stringify(P.read({ v: V, wallet: 'addr-1', api_key: 'sk-1', endpoint: 'http://10.0.0.2', display_name: 'N' }));
-  assert.ok(!/addr-1|sk-1|10\.0\.0\.2|wallet|api_key|endpoint/.test(r), r);
+  const r = JSON.stringify(P.read({ v: V, wallet: 'addr-1', api_key: 'sk-1', endpoint: 'http://rack.invalid:8080', display_name: 'N' }));
+  assert.ok(!/addr-1|sk-1|rack\.invalid|wallet|api_key|endpoint/.test(r), r);
 });
