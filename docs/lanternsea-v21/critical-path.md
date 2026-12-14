@@ -39,6 +39,13 @@ and `#surface[data-path]` holds `{main, optional, done, of, state, scope: 'local
 
 ## 3 · Playable A1–A3: the Echo Conch
 
+> **Retired 2026-12-14 (Sovereign, in chat: «esa parte de "your card" al hacer invocaciones, elimínala… es un poco
+> bottleneck»; the resolution «fuera la Echo Conch y el rol se conoce al eclosionar» accepted the same day).** A3 «know»
+> is now met by the hatch itself: `summon_reveal.js` says «Role: … · Skill: … · …» from `reef_roles.js` (no second rule
+> set), carries `data-role` on the card and dispatches `crab:know`, so `role_known` holds and the path moves to «meet»
+> with no puzzle. `echo_conch.js` and `echo_conch_cases.mjs` are removed; `reef_path_browser` (SABOTAJE=sordo) and
+> `sea_agent_browser` (SABOTAJE=ciego) hold the new law. The text below is kept as the record of what A3 was.
+
 `public/game/echo_conch.js`. After the first hatch (when no reveal card covers the map) the conch opens once:
 
 - **Scene** (Acho, four syllables: the sea + one per outline, max 824 B measured over 400 troops × 6 role states):

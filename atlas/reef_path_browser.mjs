@@ -1,9 +1,9 @@
 // reef_path_browser.mjs · the reef path (Super Prompt V2.1, 2026-12-07) on the real game, in real Chromium: sign the
-// visit, take the beacon, summon one wave, wait for the real hatch (20 s, tc1), and meet the Echo Conch. Laws: the conch
-// opens after the hatch with focus on the first choice; a wrong outline says both point counts and the path goes to
-// Recover; the right one fills in, names the role from reef_roles.js and the path moves to «meet»; Events (echo_feed)
-// holds the path's lines; Escape gives focus back; the panel never covers the top third of the screen. Then the
-// threshold of a guardian house shows the guardian, their roles and one piece of advice. SABOTAJE=nofocus is red. Then the first adventure's own route (Go → the weakest fair guardian), the fight, the loot and Continue (LOOP=0 stops at the threshold; RECOVER=1 first loses at a grey Customs and reads the recovery; Q=?capital-only=1 is the view the public site serves).
+// visit, take the beacon, summon one wave and wait for the real hatch (20 s, tc1). Laws (the Echo Conch's puzzle retired,
+// Sovereign 2026-12-14): the hatch itself says «Role: … · Skill: …» from reef_roles.js, its card carries the role, the
+// path moves to «meet» with no puzzle and no Echo Conch ever opens; focus reaches Continue and comes back when it closes;
+// Events (echo_feed) holds the path's lines. Then the threshold of a guardian house shows the guardian, their roles and
+// one piece of advice. SABOTAJE=sordo (the hatch does not tell the reef path) is red. Then the first adventure's own route (Go → the weakest fair guardian), the fight, the loot and Continue (LOOP=0 stops at the threshold; RECOVER=1 first loses at a grey Customs and reads the recovery; Q=?capital-only=1 is the view the public site serves).
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
@@ -14,7 +14,7 @@ const failures=[], results=[], assert=(condition,message)=>{if(!condition)failur
 let server,chrome,ws,seq=0;const pending=new Map();
 async function main(){
  server=createServer((req,res)=>{try{let name=new URL(req.url,'http://local').pathname;if(name.endsWith('/'))name+='index.html';let f=resolve(PUBLIC,'.'+name);if(!f.startsWith(PUBLIC))throw Error('traversal');let bytes=readFileSync(f);
-   if(process.env.SABOTAJE==='nofocus'&&name==='/game/echo_conch.js')bytes=Buffer.from(String(bytes).split('row.firstChild.focus();').join(''));
+   if(process.env.SABOTAJE==='sordo'&&name==='/game/summon_reveal.js')bytes=Buffer.from(String(bytes).split("new raiz.CustomEvent('crab:know'").join("new raiz.CustomEvent('crab:quiet'"));
    res.writeHead(200,{'Content-Type':{'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'}[extname(f)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes)}catch{res.writeHead(404);res.end()}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));chrome=launchChrome(0);let targets=null;
  for(let i=0;i<70&&!targets&&!chrome.failure();i++){await wait(200);try{targets=await(await fetch('http://127.0.0.1:'+await chrome.debugPort()+'/json')).json()}catch{}}
@@ -34,7 +34,7 @@ async function main(){
  await cmd('Emulation.setFocusEmulationEnabled',{enabled:true});
  await cmd('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/openworld/'+(process.env.Q||'')});
  assert(await until('!!window.AtlasFirstAdventure&&!!document.getElementById("visitor-start")',12000),'no visitor entry');
- assert(await until('!!window.AtlasReefPath&&!!window.AtlasEchoConch&&!!window.AtlasGuardianRitual',15000),'the reef path pieces did not load');
+ assert(await until('!!window.AtlasReefPath&&!!window.AtlasGuardianRitual',15000),'the reef path pieces did not load');
  out.atStart=await ev('JSON.parse(document.getElementById("surface").dataset.path||"{}").main');
  await ev('document.getElementById("visitor-start").click()');await wait(250);
  await ev('document.getElementById("welcome-play").click()');
@@ -47,43 +47,19 @@ async function main(){
  await ev("document.getElementById('visitor-summon-tc1').click()");
  assert(await until("document.getElementById('visitor-play')?.textContent?.includes('Copper 50 ·')",7000),'no summon');
  out.afterSummon=await ev('JSON.parse(document.getElementById("surface").dataset.path||"{}").main');
- // the real hatch: 20 s for tc1; its card is pressed as a player would
- let hatched=false;for(let i=0;i<70&&!hatched;i++){await wait(500);const r=await ev("(()=>{const b=document.querySelector('#stage > .revela .revela-ok');if(b){b.click();return 'pressed'}return document.getElementById('ec')?'conch':''})()");if(r==='conch')hatched=true;}
- assert(hatched,'the Echo Conch never opened after the hatch'); await wait(300);
- const ec=JSON.parse(await ev(`JSON.stringify((()=>{const p=document.getElementById('ec'),r=p.getBoundingClientRect(),a=document.activeElement;return {state:p.dataset.ecState,focus:a&&a.dataset&&a.dataset.pick||a&&a.id||a&&a.tagName,top:Math.round(r.top),bottom:Math.round(r.bottom),h:innerHeight,w:Math.round(r.width),picks:[...p.querySelectorAll('.ec-pick')].map(b=>Math.round(b.getBoundingClientRect().height)),hscroll:document.scrollingElement.scrollWidth>document.scrollingElement.clientWidth}})())`));
- out.conch=ec;
- assert(ec.state==='asking','the conch does not ask: '+ec.state);assert(ec.focus==='A','focus is not on the first choice: '+ec.focus);
- assert(ec.top>=Math.round(H/3)-4,'the conch covers the top third of the map: top '+ec.top);assert(ec.bottom<=H,'the conch falls off the screen');
- assert(ec.picks.every(x=>x>=48),'a choice is under 48 px: '+ec.picks);assert(!ec.hscroll,'horizontal scroll');
- // Later is never lost: Escape before choosing leaves «Echo Conch» in the Army panel, and Enter on it asks again
- const key=async k=>{for(const type of ['keyDown','keyUp'])await cmd('Input.dispatchKeyEvent',Object.assign({type,key:k,code:k,windowsVirtualKeyCode:k==='Escape'?27:13},k==='Enter'&&type==='keyDown'?{text:'\r'}:{}));};
- await key('Escape');await wait(150);
- out.later=JSON.parse(await ev("JSON.stringify({gone:!document.getElementById('ec'),again:!!document.querySelector('#voices #ec-open'),focus:document.activeElement&&(document.activeElement.id||document.activeElement.tagName)})"));
- assert(out.later.gone&&out.later.again,'after Later there is no way back to the conch: '+JSON.stringify(out.later));assert(out.later.focus&&out.later.focus!=='BODY','focus is lost after Later');
- await ev("document.getElementById('ec-open').focus()");await key('Enter');await wait(500);
- out.again=await ev("(()=>{const p=document.getElementById('ec'),a=document.activeElement;return p?p.dataset.ecState+':'+(a&&a.dataset&&a.dataset.pick||a&&a.id):'none'})()");
-assert(out.again==='asking:A','the conch does not open again from Army: '+out.again);
- // the wrong one first, then the right one: which is which is known from the conch's own pure lineup of the real troop
- const pickWrong=await ev(`(()=>{const p=document.getElementById('ec'),L=window.__t0&&AtlasEchoConch.lineup(window.__t0),i=L?L.findIndex(o=>!o.mine):-1;if(i<0)return 'no-troop';const b=p.querySelectorAll('.ec-pick')[i];b.click();return p.dataset.ecState==='missed'?b.dataset.pick:'not-missed:'+p.dataset.ecState})()`);
- assert(/^[ABC]$/.test(pickWrong||''),'a wrong outline is not refused: '+pickWrong);
- out.firstTry=pickWrong;
- if(!/^known/.test(pickWrong||'')){
-  out.missedSay=await ev("document.querySelector('#ec .ec-say').textContent");
-  assert(/has \d+ points; your card has \d+/.test(out.missedSay),'a miss does not say both point counts: '+out.missedSay);
-  out.pathOnMiss=JSON.parse(await ev('document.getElementById("surface").dataset.path')).state;
-  assert(out.pathOnMiss==='Recover','a miss does not put the path in Recover: '+out.pathOnMiss);
-  await ev(`(()=>{const p=document.getElementById('ec');for(const b of p.querySelectorAll('.ec-pick')){b.click();if(p.dataset.ecState==='known')return 1}})()`);
- }
- await wait(100);
- const known=JSON.parse(await ev(`JSON.stringify((()=>{const p=document.getElementById('ec');return {state:p.dataset.ecState,role:p.dataset.role,say:p.querySelector('.ec-say').textContent,cap:p.querySelector('.ec-cap').textContent,picksOff:[...p.querySelectorAll('.ec-pick')].map(b=>b.disabled?(b.getAttribute('aria-pressed')==='true'?'yours':'off'):'on').join(','),focus:document.activeElement&&document.activeElement.id,path:JSON.parse(document.getElementById('surface').dataset.path)}})())`));
- out.known=known;
- assert(known.state==='known'&&/^(shell|pincer|current|ink|singer)$/.test(known.role||''),'the right outline does not name a role: '+JSON.stringify(known));
- assert(/Role: (Shell|Pincer|Current|Ink|Singer) · Skill: /.test(known.say),'the words do not say role and skill: '+known.say);assert(/^(off|yours),(off|yours),(off|yours)$/.test(known.picksOff)&&known.picksOff.split('yours').length===2,'after the choice the outlines still look pickable: '+known.picksOff);assert(/role: (Shell|Pincer|Current|Ink|Singer)$/.test(known.cap),'the card still says the role is unknown: '+known.cap);
- assert(known.focus==='ec-done','focus does not move to Continue');assert(known.path.main==='meet','the path did not move to meet: '+JSON.stringify(known.path));
+ // the real hatch: 20 s for tc1; the egg opens and says what the wave is (no puzzle after it)
+ let rv=null;for(let i=0;i<80&&!rv;i++){await wait(500);rv=JSON.parse(await ev(`JSON.stringify((()=>{const r=document.querySelector('.revela'),w=r&&r.querySelector('.revela-rol');if(!w||w.hidden)return null;const a=document.activeElement;return {role:r.dataset.role,say:w.textContent,focus:a&&a.className||a&&a.tagName,path:JSON.parse(document.getElementById('surface').dataset.path||'{}').main}})())`));}
+ out.hatch=rv;
+ assert(rv&&/^(shell|pincer|current|ink|singer)$/.test(rv.role||''),'the hatch does not carry the role: '+JSON.stringify(rv));
+ assert(rv&&/^Role: (Shell|Pincer|Current|Ink|Singer) · Skill: /.test(rv.say),'the hatch does not say role and skill: '+JSON.stringify(rv));
+ assert(rv&&rv.path==='meet','the path did not move to meet at the hatch: '+JSON.stringify(rv));
+ if(!process.env.SABOTAJE){await until("/revela-ok/.test(document.activeElement&&document.activeElement.className||'')",3000);}
+ out.focusOk=await ev("document.activeElement&&document.activeElement.className");assert(/revela-ok/.test(out.focusOk||''),'focus does not reach Continue: '+out.focusOk);
  const shot=await cmd('Page.captureScreenshot',{format:'png'});if(process.env.SHOT)(await import('node:fs')).writeFileSync(process.env.SHOT,Buffer.from(shot.result.data,'base64'));
- await cmd('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await cmd('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
- out.closed=await ev("!document.getElementById('ec')");assert(out.closed,'Escape does not close the conch');
+ await ev("(document.querySelector('.revela .revela-ok').click(),1)");await wait(400);
+ out.closed=await ev("!document.querySelector('.revela')");assert(out.closed,'Continue does not close the hatch');
  out.focusBack=await ev("document.activeElement&&(document.activeElement.id||document.activeElement.tagName)");assert(out.focusBack&&out.focusBack!=='BODY','focus is lost after closing: '+out.focusBack);
+ await wait(2500);out.noConch=await ev("!document.getElementById('ec')&&!document.getElementById('ec-open')");assert(out.noConch,'an Echo Conch still opened');
  out.events=await ev("(window.AtlasEchoFeed&&AtlasEchoFeed.list?AtlasEchoFeed.list():[]).filter(e=>e.kind==='path').map(e=>e.line)");
  assert((out.events||[]).length>=3,'Events does not hold the path lines: '+JSON.stringify(out.events));
  // the guardian, by the product's own route (first_adventure.js): Go walks to the weakest FAIR guardian near you, the

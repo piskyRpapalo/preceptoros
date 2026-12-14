@@ -48,6 +48,12 @@
     var pie = el('div', 'revela-pie'), txt = el('p', 'revela-txt'), b = el('button', 'boton revela-ok', T('revela_ok', 'Continue'));
     b.type = 'button'; txt.setAttribute('role', 'status');
     pie.appendChild(txt);
+    // the role and its skill, said at the hatch (Sovereign 2026-12-14: the Echo Conch's puzzle retired, «a bottleneck»):
+    // the egg itself tells what the wave does in a fight, and the reef path hears it (crab:know)
+    var RR = raiz.AtlasReefRoles, d = null; try { d = RR && RR.describe && t.semilla && t.tc ? RR.describe(t) : null; } catch (e) { d = null; }
+    var rol = d ? el('p', 'revela-rol', 'Role: ' + d.name + ' · Skill: ' + d.skill + ' · ' + d.line + (d.echo ? ' · and Abyss echo.' : '.')) : null;
+    if (rol) { rol.hidden = true; rol.setAttribute('aria-live', 'polite'); fondo.dataset.role = d.role; pie.appendChild(rol); }
+    if (d && raiz.CustomEvent) { document.dispatchEvent(new raiz.CustomEvent('crab:know', { detail: { role: d.role, troop: t.semilla } })); }
     var chipsEl = statChips(document, t); if (chipsEl) { pie.appendChild(chipsEl); }
     var tarjeta = raiz.AtlasRevelaFicha && raiz.AtlasRevelaFicha.monta(t), personaliza = tarjeta && tarjeta.button;
     if (tarjeta) { pie.appendChild(tarjeta.element); personaliza.addEventListener('click', function () { cierra(); raiz.AtlasRevelaFicha.personaliza(); }); }
@@ -134,7 +140,7 @@
           color: col, grosor: 2.6 * dpr, brillo: 0.6 + 0.4 * crece, estela: q ? 0 : 6, respira: !q, calidad: 2, face: true, eye: O.eyeKind ? O.eyeKind(t) : null, eyes: O.eyeCount ? O.eyeCount(t) : 2, eyeSeed: O.eyeSeed ? O.eyeSeed(t) : 0 });
       }
       if (tarjeta && p >= 1) { tarjeta.element.hidden = false; }
-      if (p >= 1 && !txt.textContent) { txt.textContent = rar + ' · ' + cuenta; if (chipsEl) { chipsEl.hidden = false; } if (inicioCiclo === null) { txt.title = 'NO_DATA (game cycle unavailable; showing the measured final frame)'; } b.focus(); tiembla = ciclo; if (S && S.vozDe) { S.suena(S.vozDe(t)); } }
+      if (p >= 1 && !txt.textContent) { txt.textContent = rar + ' · ' + cuenta; if (chipsEl) { chipsEl.hidden = false; } if (rol) { rol.hidden = false; } if (inicioCiclo === null) { txt.title = 'NO_DATA (game cycle unavailable; showing the measured final frame)'; } b.focus(); tiembla = ciclo; if (S && S.vozDe) { S.suena(S.vozDe(t)); } }
 
       var faseTemblor = tiembla === null || q ? 0 : Math.max(0, 3 - (ciclo - tiembla));
       cv.style.transform = faseTemblor ? 'translate(' + (Math.sin((ciclo - tiembla) * Math.PI / 2) * 3 * faseTemblor / 3).toFixed(1) + 'px,0)' : '';

@@ -1,13 +1,13 @@
 // sea_agent_browser.mjs · an AI player plays the real game through window.AtlasSea only (2026-12-12), and the Sea's Log
 // tells the story in the panels. The player never touches the page itself: it reads look(), presses ids that look()
-// listed, and solves the Echo Conch from the outlines given as numbers (lobes of each ring against its card).
-// Laws: from a cold visit, press Play → Sign → Army → summon, the hatch opens the conch, the player picks by shape and
-// the conch says «known»; a choice not on screen presses nothing; the Song line in look() is the one on the Audio page
+// listed, and reads its wave's role at the hatch (the Echo Conch's puzzle retired, Sovereign 2026-12-14).
+// Laws: from a cold visit, press Play → Sign → Army → summon, the hatch says the wave's role and skill in words that
+// look() gives, and the reef path hears the same role (known); no Echo Conch opens; a choice not on screen presses nothing; the Song line in look() is the one on the Audio page
 // and the shell drawing holds as many notes; Events opens on the Bell Buoy, whose first line is the tide line look() says; the Tide page
 // opens on the film, which starts by itself muted (its words drawn in the picture, an English text track kept), keeps Pause and Sound at hand,
 // stops when Tide closes, and with reduced motion (RM=1) neither starts nor loads; the Events panel is no taller than what it holds; a story page
 // never keeps another panel open (Players and Nodes stays closed under Tide).
-// SABOTAJE=ciego serves a conch that shows nothing as numbers: the player cannot see, the run is red.
+// SABOTAJE=ciego serves a hatch that never says the role: the player cannot see it, the run is red.
 // SABOTAJE=boton serves a film that waits for a button: red.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
@@ -20,7 +20,7 @@ const server = createServer((req, res) => {
     if (n === '/sw.js' || n.startsWith('/api/')) { res.writeHead(404); res.end(); return; }
     const f = resolve(PUBLIC, '.' + n); let body = readFileSync(f);
     if (SAB === 'boton' && n === '/game/sea_log.js') { body = Buffer.from(String(body).replace('if (visible(tl) && !still) {', 'if (false) {')); }
-    if (SAB === 'ciego' && n === '/game/echo_conch.js') { body = Buffer.from(String(body).replace('api.now = function () {', 'api.now = function () { return null;')); }
+    if (SAB === 'ciego' && n === '/game/summon_reveal.js') { body = Buffer.from(String(body).replace('if (rol) { rol.hidden = false; }', '')); }
     res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
 });
@@ -42,7 +42,6 @@ if (!ready) { fails.push('AtlasSea never arrived'); }
 
 // the player: press only what look() lists
 async function press(id) { const L = await ev(`AtlasSea.press(${JSON.stringify(id)})`); steps.push(id + (L && L.error ? ' ✗ ' + L.error : '')); return L; }
-const lobes = (r) => { const n = r.length; let c = 0; for (let i = 0; i < n; i++) { const a = r[(i - 1 + n) % n], b = r[i], d = r[(i + 1) % n]; if (b > a && b >= d) { c++; } } return c; };
 if (ready) {
   const ghost = await press('not-a-button'); if (!ghost || ghost.error !== 'not_a_choice') { fails.push('a choice not on screen was pressed: ' + JSON.stringify(ghost).slice(0, 120)); }
   for (const id of ['gp-play', 'welcome-play', 'cat-Army', 'visitor-summon-tc1']) {
@@ -50,15 +49,11 @@ if (ready) {
     if (!L.choices.some((c) => c.id === id)) { fails.push(`${id} never became a choice (choices: ${L.choices.map((c) => c.id).join(' ')})`); break; }
     const r = await press(id); if (r.error) { fails.push(id + ': ' + r.error); break; }
   }
-  // the hatch takes about 20 s (tc1): the conch opens by itself
-  let conch = null; for (let i = 0; i < 70 && !conch; i++) { await wait(500); const L = await ev('AtlasSea.look()'); conch = L && L.conch; }
-  if (!conch) { fails.push('the player never saw the Echo Conch as numbers'); }
-  else {
-    const want = lobes(conch.card), pick = conch.choices.find((c) => lobes(c.ring) === want) || null;
-    steps.push(`conch: card ${want} lobes · ` + conch.choices.map((c) => c.pick + ' ' + lobes(c.ring)).join(', '));
-    if (!pick) { fails.push('no outline has as many lobes as the card'); }
-    else { await press('conch-' + pick.pick); const L = await ev('AtlasSea.look()'); if (!L.conch || L.conch.state !== 'known') { fails.push(`the conch did not say known after ${pick.pick}: ${L.conch && L.conch.state}`); } }
-  }
+  // the hatch takes about 20 s (tc1): it says the wave's role and skill in words, and the reef path hears that role
+  let hatch = null; for (let i = 0; i < 90 && !(hatch && hatch.words); i++) { await wait(500); const L = await ev('AtlasSea.look()'); hatch = L && L.hatch; }
+  const K = await ev('AtlasSea.look()'); steps.push('hatch: ' + JSON.stringify(hatch) + ' · known ' + K.known);
+  if (!(hatch && hatch.role && /^Role: \w+ · Skill: /.test(hatch.words || '') && K.known === hatch.role)) { fails.push('the hatch did not say the role and skill the reef path heard: ' + JSON.stringify({ hatch, known: K.known })); }
+  if (await ev("!!document.getElementById('ec')")) { fails.push('an Echo Conch still opened'); }
   // the story pages agree with look()
   const L = await ev('AtlasSea.look()');
   await press('tb-sound'); await wait(400);
