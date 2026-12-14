@@ -26,5 +26,7 @@ html[data-motion="calm"] .gf-ring,html[data-motion="calm"] .gf-note,html[data-mo
 #visitor-play [id^="visitor-summon-"]{min-height:64px!important;align-self:start}
 /* while the welcome tour teaches on the map: one call at a time (the Preceptor's «!» waits; his panel keeps the line),
    and the card's news stays one line (the whole line is in the Preceptor's panel and the live region) */
-html:has(#fa[data-stay]:not([hidden])) #sh-bang{display:none!important}
+html:has(#fa[data-stay]:not([hidden])) #sh-bang{visibility:hidden;pointer-events:none}
 #fa[data-stay] #fa-news{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+/* a panel the player opens (Visitors, the shell's panels) takes the place: the tour card waits under it, as it does for sheets */
+html:has(#online-players:not([hidden]),#online-nodes:not([hidden]),.sh-panel:not([hidden]):not(#sh-pre)) #fa[data-stay]{display:none}
