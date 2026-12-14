@@ -402,6 +402,31 @@ jobs:
             fi
           done
 
+  tour_browser:
+    # the welcome tour and its game feel (2026-12-14): its own job, the story job was at 12 of its 30 minutes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Welcome tour walks, two complete passes
+        run: |
+          for pass in 1 2; do
+            echo "Tour pass $pass/2"
+            node atlas/welcome_tour_browser.mjs
+            W=320 H=568 node atlas/welcome_tour_browser.mjs
+            W=1280 H=800 node atlas/welcome_tour_browser.mjs
+          done
+          for sab in salto_skip sin_marca camara salto ruido; do
+            if SABOTAJE=$sab node atlas/welcome_tour_browser.mjs > /dev/null 2>&1; then
+              echo "The welcome tour stayed green under sabotage $sab"
+              exit 1
+            fi
+          done
+          node --test atlas/puros/game_feel_cases.mjs
+          if SABOTAJE=eco node --test atlas/puros/game_feel_cases.mjs > /dev/null 2>&1; then echo 'game_feel sabotage stayed green'; exit 1; fi
   story_browser:
     # split from lanternsea_browser on 2026-12-13: that job took 25:48 of its 30 minutes
     runs-on: ubuntu-latest

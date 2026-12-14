@@ -1,0 +1,32 @@
+/* Game feel (game_feel.js): the gain pop over the map, the one-frame outline, the resting chrome. Acho tokens. */
+#gf-pop{position:absolute;z-index:9;left:50%;top:38%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#gf-pop .gf-chip{padding:4px 12px;border:3px solid var(--a1d1b26);border-radius:999px;background:var(--affe58a);color:var(--a1d1b26);font:800 1rem/1.2 ui-rounded,system-ui,sans-serif;box-shadow:0 3px 0 var(--a1d1b26);animation:gf-rise 1.4s ease-out forwards}
+#gf-pop .gf-note,#gf-pop .gf-win{background:var(--afffdf6)}
+@keyframes gf-rise{0%{opacity:0;transform:translateY(8px) scale(.9)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){#gf-pop .gf-chip{animation:none}}
+.gf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+#surface.gf-flash{outline:4px solid var(--affe58a);outline-offset:-4px}
+html[data-tour-quiet] :is(#tb-lore,#tb-echoes,#tb-line,#tb-pn){opacity:.38;filter:saturate(.4)}
+@media (forced-colors:active){#gf-pop .gf-chip{border-color:CanvasText;background:Canvas;color:CanvasText}}
+.gf-ring{position:fixed;z-index:8;pointer-events:none;border:3px solid var(--a7fd1e8,#7FD1E8);border-radius:50%;box-sizing:border-box;animation:gf-ring .3s ease-out forwards}
+.gf-ring.gf-still{animation:none;opacity:.9}
+@keyframes gf-ring{0%{transform:scale(.35);opacity:1}100%{transform:scale(1);opacity:0}}
+.gf-mote{position:fixed;z-index:9;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--affe58a);box-shadow:0 0 0 1px var(--a1d1b26);pointer-events:none;opacity:0}
+.gf-mote.go{animation:gf-mote .6s ease-out forwards}
+@keyframes gf-mote{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.gf-note{position:fixed;z-index:9;margin:-12px 0 0 -8px;font:800 1.3rem/1 ui-rounded,system-ui,sans-serif;color:var(--a1d1b26);text-shadow:0 0 0 var(--affe58a);pointer-events:none}
+.gf-note.go{transition:transform .42s ease-in-out,opacity .42s ease-in;transform:translate(var(--tx),var(--ty)) scale(.7);opacity:.2}
+#tb-lore.gf-filled{box-shadow:inset 0 0 0 3px var(--affe58a)}
+#tb-quest.gf-next{outline:3px solid var(--affe58a);outline-offset:-3px}
+#fa .fa-row button:active,#sp .sp-row button:active{transform:translateY(1px);box-shadow:inset 0 0 0 1px var(--a1d1b26)}
+html[data-motion="calm"] .gf-ring,html[data-motion="calm"] .gf-note,html[data-motion="calm"] .gf-mote{animation:none!important;transition:none!important}
+/* the Army panel's status line keeps two lines from the start: a summon's message never pushes the summon buttons */
+#visitor-play > p[role="status"]{min-height:2.8em;margin-block:4px}
+/* the summon buttons keep three lines' height: «· needs N copper» after a summon never moves them (measured 51 → 62 px) */
+#visitor-play [id^="visitor-summon-"]{min-height:64px!important;align-self:start}
+/* while the welcome tour teaches on the map: one call at a time (the Preceptor's «!» waits; his panel keeps the line),
+   and the card's news stays one line (the whole line is in the Preceptor's panel and the live region) */
+html:has(#fa[data-stay]:not([hidden])) #sh-bang{visibility:hidden;pointer-events:none}
+#fa[data-stay] #fa-news{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+/* a panel the player opens (Visitors, the shell's panels) takes the place: the tour card waits under it, as it does for sheets */
+html:has(#online-players:not([hidden]),#online-nodes:not([hidden]),.sh-panel:not([hidden]):not(#sh-pre)) #fa[data-stay]{display:none}

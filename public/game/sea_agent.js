@@ -9,7 +9,7 @@
 //                 picture as numbers; which outline is yours is not said (echo_conch.js now()).
 //   press(id)   → presses the choice with that id, then resolves to look() a moment later; an id that is not on
 //                 screen resolves to { error: 'not_a_choice', id } and presses nothing.
-//   walk(dir)   → 'up' | 'down' | 'left' | 'right': one arrow key on the map, then look().
+//   walk(dir)   → 'up' | 'down' | 'left' | 'right': one arrow key on the walking stick, then look().
 //   lobes(ring) → a helper any player may use: how many times an outline swells (its local maxima).
 // No credential, no network: signing a visit is the Sign button, pressed like any other choice.
 (function (root) {
@@ -58,7 +58,9 @@
   api.look = look;
   api.press = function (id) { var b = choices().by[id]; if (!b) { return Promise.resolve({ error: 'not_a_choice', id: id }); } b.click(); return later(350); };
   api.walk = function (dir) {
-    var key = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[dir], sf = doc.getElementById('surface');
+    // the arrow goes to the walking stick (map_view_joystick.js character-joystick), as a keyboard player's does (2026-12-14:
+    // the map surface itself takes no arrows; measured, the crab did not move)
+    var key = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }[dir], sf = doc.querySelector('#character-joystick .view-stick') || doc.getElementById('surface');
     if (!key || !sf) { return Promise.resolve({ error: key ? 'no_map' : 'not_a_direction', dir: dir }); }
     sf.focus(); sf.dispatchEvent(new root.KeyboardEvent('keydown', { key: key, bubbles: true })); sf.dispatchEvent(new root.KeyboardEvent('keyup', { key: key, bubbles: true }));
     return later(450);
