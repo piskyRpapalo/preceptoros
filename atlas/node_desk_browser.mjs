@@ -4,8 +4,10 @@
 // targets; every value's state is a word; the wallet is the owner's text as published; the two nodes differ; Escape, ✕ or «Back to the map» put focus back on
 // the node's spot, also after a mouse tap; no horizontal scroll; reduced motion stills the lamp; without ?node-sample=1
 // no example text is shown; no IP or endpoint in the page.
-// Env: W, H (viewport), SHOT (a folder for screenshots). SABOTAJE=noarrows (tabs deaf to arrows) and SABOTAJE=noback
-// (focus not returned to the spot) are red.
+// Presence (2026-12-14): the Overview shows the owner's presence and live-game capsules with their states; example text
+// only on ?node-sample=1, marked example, with one «unverified» capsule; AtlasSea.look().presence reads the same.
+// Env: W, H (viewport), SHOT (a folder for screenshots). SABOTAJE=noarrows (tabs deaf to arrows), SABOTAJE=noback
+// (focus not returned to the spot) and SABOTAJE=sinsello (a capsule without its verify badge) are red.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { launchChrome } from './chrome_launch.mjs';
 import { serve } from './node_desk_preview.mjs';
@@ -21,6 +23,7 @@ async function main() {
       const p = new URL(req.url, 'http://l').pathname;
       if (SAB === 'noarrows' && p === '/game/node_desk.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(String(readFileSync(new URL('../public/game/node_desk.js', import.meta.url))).replace('if (j == null) { return; }', 'return;')); return; }
       if (SAB === 'noback' && p === '/game/node_page.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(String(readFileSync(new URL('../public/game/node_page.js', import.meta.url))).replace('S.show(page, sp || undefined);', 'S.show(page);')); return; }
+      if (SAB === 'sinsello' && p === '/game/presence.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); res.end(String(readFileSync(new URL('../public/game/presence.js', import.meta.url))).replace("head.appendChild(el('span', 'nd-badge', g.verify === 'verified-local' ? 'verified here' : 'unverified', { 'data-verify': g.verify }));", '')); return; }
       h(req, res);
     });
   }
@@ -66,6 +69,15 @@ async function main() {
   assert(s.roving === 1 && s.wired && s.selected.join() === 'dashboard' && s.focus === 'dashboard', 'tabs are not one ARIA tablist with the focus on Dashboard: ' + JSON.stringify([s.roving, s.wired, s.selected, s.focus]));
   assert(s.banner && s.sample === '1' && /Map chunks.*as told/.test(s.text) && /NeighbourhoodNear the .+ · \d+ hex/.test(s.text), 'Kelp Forge does not show what it offers and where it stands: ' + s.text.slice(0, 300));
   assert(s.lamp === 'none', 'the lamp moves with reduced motion: ' + s.lamp);
+  // Presence and live games (presence.js, 2026-12-14): example text marked example, agents welcome said, one capsule
+  // with its «unverified» badge; an AI player reads the same through AtlasSea.look().presence, states kept
+  out.presence = await ev(`JSON.stringify((()=>{const p=document.querySelector('#node-page .nd-presence');if(!p)return null;const g=p.querySelector('.nd-game');return {text:p.textContent.replace(/\\s+/g,' '),badge:g&&g.querySelector('.nd-badge')?g.querySelector('.nd-badge').textContent:null,verify:g&&g.dataset.verify,label:g&&g.getAttribute('aria-label')}})())`).then(JSON.parse);
+  const P = out.presence || {};
+  assert(P.text && /Presence/.test(P.text) && /Kelp Forge \(example\)/.test(P.text) && /Agents welcome\s*yes\s*example/.test(P.text) && /Live games/.test(P.text) && /Tide Count/.test(P.text) && /Owner text only/.test(P.text), 'the Overview does not show the example presence marked example: ' + JSON.stringify(P).slice(0, 300));
+  assert(P.badge === 'unverified' && P.verify === 'unverified' && /unverified$/.test(P.label || ''), 'the live-game capsule does not wear its unverified badge: ' + JSON.stringify(P).slice(0, 200));
+  await ev(`(document.querySelector('#node-page .nd-game')||document.body).scrollIntoView({block:'center'}),1`); await shot(W + '-1c-kelp-presence');
+  out.seaPresence = await ev(`JSON.stringify((()=>{const L=window.AtlasSea&&AtlasSea.look();const p=L&&L.presence;return p?{node:p.node,states:[p.name.state,p.agents.state,p.games.state],verify:p.games.value&&p.games.value[0]&&p.games.value[0].verify}:null})())`).then(JSON.parse);
+  assert(out.seaPresence && out.seaPresence.node === 'kelp-forge' && out.seaPresence.states.every((x) => x === 'SAMPLE') && out.seaPresence.verify === 'unverified', 'an AI player does not read the desk\'s presence with its states: ' + JSON.stringify(out.seaPresence));
   // what a screen reader is given: the browser's own accessibility tree (CDP Accessibility), not our DOM
   await cmd('Accessibility.enable'); const ax = (await cmd('Accessibility.getFullAXTree')).result.nodes || [];
   const role = (r) => ax.filter((x) => x.role && x.role.value === r && !x.ignored).map((x) => x.name && x.name.value);
@@ -102,6 +114,7 @@ async function main() {
   // 6 · without examples (as the public site would be): every example becomes NO_DATA with its cause
   await visit(''); s = await openByKey('tide-bell');
   assert(s.sample === '0' && !s.banner && !/ · example|Example text/.test(s.all), 'without ?node-sample=1 the desk still shows example text');
+  assert(/Presence.*Name\s*NO_DATA\s*not known yet · NO_DATA · presence_not_published/.test(s.all.replace(/\s+/g, ' ')) && /Live games\s*None listed/.test(s.all.replace(/\s+/g, ' ')), 'a node with no presence does not say NO_DATA with its cause: ' + s.all.replace(/\s+/g, ' ').slice(0, 400));
   await key('ArrowRight'); s = await state(); out.noData = s.states;
   assert(s.tab === 'wallet' && s.states[0] === 'not known yet · NO_DATA · wallet_not_published', 'a node that publishes no address does not say NO_DATA with its cause: ' + JSON.stringify(s.states));
   await shot(W + '-4-tide-wallet-nodata');

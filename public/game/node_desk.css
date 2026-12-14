@@ -47,3 +47,10 @@
 .nd-spots{position:absolute;inset:0;pointer-events:none;z-index:3}
 .nd-spot{position:absolute;padding:0;border:0;border-radius:14px;background:transparent;pointer-events:none;opacity:0}
 .nd-spot:focus,.nd-spot:focus-visible{opacity:1;outline:3px solid rgb(255,196,107);outline-offset:2px;box-shadow:0 0 0 6px rgba(5,8,18,.75),0 0 22px rgba(255,196,107,.6)}
+/* Presence and live games (presence.js, 2026-12-14): the owner's text in the desk's own rows; a capsule is a card */
+.nd-presence{margin-top:12px;padding-top:8px;border-top:2px dashed currentColor}
+.nd-game{margin:8px 0;padding:8px 10px;border:2px solid currentColor;border-radius:12px}
+.nd-game-h{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 4px}
+.nd-badge{padding:2px 8px;border:2px dashed currentColor;border-radius:999px;font-size:.78rem;font-weight:800;white-space:nowrap}
+.nd-badge[data-verify="verified-local"]{border-style:solid}
+.nd-game p{margin:2px 0}.nd-game-meta{font-size:.82rem;opacity:.9}

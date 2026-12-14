@@ -53,6 +53,8 @@
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.AtlasNodeDesk = api;
   var doc = root.document; if (!doc) { return; }
+  // presence.js: the owner's presence and live-game capsules in Overview (2026-12-14, docs/network/presence-and-live-games.md)
+  if (!root.AtlasPresence && !doc.getElementById('nd-presence-js')) { var pj = doc.createElement('script'); pj.id = 'nd-presence-js'; pj.src = '/game/presence.js'; doc.head.appendChild(pj); }
   if (!doc.getElementById('nd-css')) { var css = doc.createElement('link'); css.id = 'nd-css'; css.rel = 'stylesheet'; css.href = '/game/node_desk.css'; doc.head.appendChild(css); }
   function el(t, c, s, at) { var e = doc.createElement(t); if (c) { e.className = c; } if (s != null) { e.textContent = s; } Object.keys(at || {}).forEach(function (k) { e.setAttribute(k, at[k]); }); return e; }
   function rows(list) {
@@ -104,11 +106,12 @@
       var p = el('section', 'nd-pane', null, { role: 'tabpanel', id: 'nd-pane-' + t[0], 'aria-labelledby': 'nd-tab-' + t[0], tabindex: '0', 'data-tab': t[0] });
       p.appendChild(el('h3', 'nd-h', t[1])); p.appendChild(rows(m[t[0]]));
       if (t[0] === 'dashboard' && ctx.talks && ctx.talk) { var tk = el('button', 'sh-row', 'Talk to the rack assistant', { type: 'button' }); tk.addEventListener('click', ctx.talk); p.appendChild(tk); }
+      if (t[0] === 'dashboard' && root.AtlasPresence) { p.appendChild(root.AtlasPresence.block(ctx.raw, S)); }
       if (t[0] === 'dashboard') { var a = el('a', 'np-link', 'Link to ' + ctx.name + '\'s page'); a.href = ctx.url; p.appendChild(a); }
       panes.push(p);
     });
     body.appendChild(list); panes.forEach(function (p) { body.appendChild(p); }); choose(at, false);
-    page.dataset.node = n.id; page.dataset.sample = S ? '1' : '0';
+    page.dataset.node = n.id; page.dataset.sample = S ? '1' : '0'; page.presenceRaw = ctx.raw || null;
   }
   // The map door: a focusable spot over each node tower (node_beacon.js hits, canvas pixels → CSS pixels).
   var box = null, spots = {}, queued = 0, spotSig = '';

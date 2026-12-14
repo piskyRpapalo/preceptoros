@@ -24,9 +24,19 @@ The visitor's temporary profile (`visitor_house_profile.js`) is a different thin
   "services": ["…"],
   "missions": ["…"],
   "workflows": ["…"],
-  "collaborations": ["…"]
+  "collaborations": ["…"],
+  "display_name": "≤ 48 characters (2026-12-14, presence; falls back to name)",
+  "offer": "≤ 120 characters: what I teach, build or play",
+  "mesa": "https://github.com/… a public-mesa page (same allow-list as links)",
+  "agents_welcome": true,
+  "games": [{ "title": "≤ 48", "skill": "≤ 80", "rules": "≤ 240", "play": "/games/<slug>/ or an allow-listed https link", "licence": "≤ 40", "source": "https://…", "verify": "unverified | verified-local" }]
 }
 ```
+
+The presence fields (2026-12-14, PROPOSED, `public/game/presence.js`; design in
+[docs/network/presence-and-live-games.md](network/presence-and-live-games.md)) are optional additions to version 1: a
+reader that does not know them ignores them. `verify` is the publisher's claim; the web keeps «verified-local» only for
+a play path on this site and reads every other claim as «unverified». At most three games are shown.
 
 ## Rules the WEB enforces when rendering (`node_page.js` `clean`, law `atlas/puros/node_page_cases.mjs`)
 
