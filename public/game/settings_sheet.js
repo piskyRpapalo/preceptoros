@@ -6,12 +6,14 @@
   'use strict';
   var GROUPS = [
     ['Device', [['letters', 'Letters size'], ['audio', 'Audio only'], ['pulse', 'Pulse of this page'], ['install', 'Game on the home screen'], ['theme', 'Day or night colours']]],
+    ['Access', [['access:vision', 'Vision preset'], ['access:motor', 'Motor preset'], ['access:calm', 'Calm preset'], ['access:motion', 'Calm motion'], ['access:reach', 'Bigger buttons'], ['access:contrast', 'Strong contrast']]], // access_kit.js
     ['Notes', [['typo', 'Report a typo'], ['notebook', 'Export your notebook']]]
   ];
 
   var sheet = null, line = null, win = null, btn = null;
   function say(t) { line.textContent = t; }
   function run(id, label) {
+    if (id.indexOf('access:') === 0) { var AK = root.AtlasAccessKit; say(AK ? AK.toggle(id.slice(7)) : label + ' · NO_DATA · piece_not_loaded'); return; }
     if (id === 'theme') { var GP = root.AtlasNight, t = GP ? GP.theme(GP.theme() === 'dark' ? 'light' : 'dark') : null; say(t ? label + ' · ' + (t === 'dark' ? 'night' : 'day') + ' · kept on this device' : label + ' · NO_DATA · pad_not_loaded'); return; }
     if (id === 'install') { var a = sheet.ownerDocument.getElementById('app-install'); if (a && !a.hidden) { a.click(); say(label + ' · asked'); } else { say(label + ' · open your browser menu and choose Add to Home screen'); } return; }
     var BS = root.AtlasBuildingSheet, load = function (src, name, then) {
@@ -24,6 +26,8 @@
       TA.run(id, { win: win, doc: sheet.ownerDocument, data: BS && BS.data ? BS.data() : null, load: load }, function (t) { say(label + ' · ' + t); });
     });
   }
+  // the access rows say whether they are on (aria-pressed), as access_kit.js keeps them
+  function pressed(doc) { var AK = root.AtlasAccessKit; if (!AK) { return; } GROUPS[1][1].forEach(function (o) { var b = sheet && sheet.querySelector('#set-' + o[0].replace(':', '-')); if (b) { b.setAttribute('aria-pressed', String(AK.isOn(o[0].slice(7)))); } }); }
   function close() { sheet.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
   function make(doc) {
     var G = root.AtlasGamepad;
@@ -37,11 +41,12 @@
       g[1].forEach(function (o) {
         var li = doc.createElement('li'), b = doc.createElement('button'); b.type = 'button'; b.className = 'bs-card'; b.id = 'set-' + o[0].replace(':', '-'); b.textContent = o[1];
         if (G && G.paint) { G.paint(b, o[1]); }
-        b.addEventListener('click', function () { run(o[0], o[1]); });
+        b.addEventListener('click', function () { run(o[0], o[1]); pressed(doc); });
         li.appendChild(b); ul.appendChild(li);
       });
       sheet.appendChild(ul);
     });
+    pressed(doc);
     line = doc.createElement('p'); line.className = 'bs-line'; line.setAttribute('role', 'status'); line.setAttribute('aria-live', 'polite'); sheet.appendChild(line);
     sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
     var pad = doc.getElementById('gamepad'); pad.parentNode.insertBefore(sheet, pad);

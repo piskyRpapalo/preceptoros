@@ -1,0 +1,8 @@
+/* The access kit (access_kit.js): what the player chose for this device, on the landing and on the map. */
+html[data-motion="calm"] *,html[data-motion="calm"] *::before,html[data-motion="calm"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html[data-reach="big"] button,html[data-reach="big"] [role="button"],html[data-reach="big"] summary,html[data-reach="big"] a.start,html[data-reach="big"] .crab-opt,html[data-reach="big"] .bs-card{min-height:56px!important;min-width:56px!important}
+html[data-reach="big"] .welcome-card #sound-first,html[data-reach="big"] .welcome-card #access-first{width:56px!important;height:56px!important}
+html[data-contrast="strong"] button,html[data-contrast="strong"] [role="button"],html[data-contrast="strong"] summary,html[data-contrast="strong"] .bs-card,html[data-contrast="strong"] .crab-opt{outline:3px solid currentColor!important;outline-offset:-3px}
+html[data-contrast="strong"] *{text-shadow:none!important}
+html[data-contrast="strong"] canvas{filter:contrast(1.25) saturate(1.15)}
+html[data-contrast="strong"] :focus-visible{outline:4px solid currentColor!important;outline-offset:3px!important}
