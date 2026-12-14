@@ -472,4 +472,9 @@ jobs:
               echo 'A kit that never calms the map passed the access kit gate'
               exit 1
             fi
+            node atlas/sea_story_browser.mjs
+            if SABOTAJE=ciega node atlas/sea_story_browser.mjs > /dev/null 2>&1; then
+              echo 'A sea that hides the crab and the story passed the sea story gate'
+              exit 1
+            fi
           done
