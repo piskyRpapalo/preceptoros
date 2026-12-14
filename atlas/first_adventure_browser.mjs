@@ -100,7 +100,7 @@ async function main() {
   await ev(`(()=>{const b=document.querySelector('#building-sheet .bs-bar button:last-child'); if(b) b.click(); return 1})()`); await espera(300);
   // the real fight waits for the whole squad: while an egg hatches Go is off and the card says why (no silent block)
   if (await ev(`document.getElementById('fa-go').disabled`)) {
-    ok(/still hatching/.test(await ev(`document.querySelector('#fa .fa-line').textContent`)), 'Go is off at the real fight without saying the egg is hatching');
+    ok(/second troop/.test(await ev(`document.querySelector('#fa .fa-line').textContent`)), 'Go is off at the real fight without saying the egg is hatching');
     await ev(`(()=>{window.AtlasVisitorEggs.clock.skip(120000); document.getElementById('visitor-play').dispatchEvent(new CustomEvent('visitor:tick')); return 1})()`);
   }
   for (let i = 0; i < 40; i++) { const r = await ev(`(()=>{const b=document.querySelector('#stage > .revela.on-map .revela-ok'); if(b){b.click(); return 1} return document.getElementById('fa-go').disabled?2:0})()`); if (!r) { break; } await espera(500); }
@@ -116,7 +116,7 @@ async function main() {
   } else {
     ok(s.step === 'conquest' && Object.values(s.states).filter((v) => v === 'locked').length === 7, 'a lost fight moved the adventure or opened the town: ' + JSON.stringify(s));
     const said = await ev(`document.querySelector('#fa .fa-line').textContent + ' | ' + document.getElementById('fa-ok').textContent`); medidas.lossSaid = said.slice(0, 90);
-    ok(/^The guardian wins this time \(1 try\): nothing is conquered/.test(said) && /\| Later$/.test(said), 'a loss is not said honestly with a way to put it off: ' + said);
+    ok(/^The guardian won \(1 try\)\. Press Go for the next weakest/.test(said) && /\| Later$/.test(said), 'a loss is not said honestly with a way to put it off: ' + said);
     await ev(`(()=>{const V=AtlasMapPainter.view(); const m=V.world.markList.find(x=>x.fog); m.won=true; m.fog=false; AtlasFirstAdventure.draw(); return 1})()`); // SYNTHETIC win, to walk the rest
     await espera(400);
     s = await st(); ok(s.step === 'town', 'after a win the town step does not come: ' + s.step); medidas.syntheticWin = true;

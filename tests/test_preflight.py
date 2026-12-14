@@ -33,10 +33,11 @@ class Preflight(unittest.TestCase):
         self.assertNotIn("GITHUB_STEP_SUMMARY", todos)
 
     def test_ci_runs_two_passes_rapido_one(self):
-        # the frozen-map step, the full gates, (2026-12-08) the Lanternsea walks and (2026-12-13) the story walks, each in its own job
-        self.assertEqual(len(P.plan(False)), 4)
+        # the frozen-map step, the full gates, (2026-12-08) the Lanternsea walks, (2026-12-13) the story walks and
+        # (2026-12-14) the welcome tour walks, each in its own job
+        self.assertEqual(len(P.plan(False)), 5)
         todos = "\n".join(s for _, s in P.plan(False))
-        self.assertEqual(len(re.findall(r"for pass in 1 2; do", todos)), 3, "the three walking jobs run two complete passes")
+        self.assertEqual(len(re.findall(r"for pass in 1 2; do", todos)), 4, "the four walking jobs run two complete passes")
         rapido = "\n".join(s for _, s in P.plan(True))
         self.assertNotRegex(rapido, r"for \w+ in 1 2; do")
 

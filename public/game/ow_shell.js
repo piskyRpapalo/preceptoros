@@ -88,7 +88,7 @@
     lore.fill = function () { live.textContent = counts().line; };
     var bl = topButton('tb-lore', 'Tide', 'Tide · the story and what Open World is', talk); bl.setAttribute('aria-controls', 'sh-lore');
     bl.addEventListener('click', function () { toggle(lore, bl); });
-    // Quest, between Audio and Events: the visit's quest board and the resources ready to claim (ow_topbar.js).
+    // Quest: the quest board and the resources ready to claim (ow_topbar.js).
     var quest = panel('sh-quest', 'Quest'); var qb = topButton('tb-quest', 'Quest', 'Quest · missions and resources', echoes); qb.setAttribute('aria-controls', 'sh-quest');
     var bang = el('span', { class: 'sh-dot', 'aria-hidden': 'true' }, '!'); qb.appendChild(bang);
     quest.fill = function () {
@@ -111,22 +111,22 @@
     [['public', 'Public chat'], ['chat', 'Guide']].forEach(function (c) { var b = el('button', { type: 'button', 'data-v': c[0], 'aria-pressed': 'false' }, c[1]);
       b.addEventListener('click', function () { if (chan) { chan.value = c[0]; chan.dispatchEvent(new root.Event('change')); } pass(); }); seg.appendChild(b); });
     var other = el('span', { class: 'sh-other' }); seg.appendChild(other);
-    // The Preceptor: a «!» only when he has something new; his panel holds what he says.
-    var pre = panel('sh-pre', 'Preceptor', function () { return said(); }), face = el('img', { class: 'sh-face', alt: '', width: '56', height: '56', decoding: 'async' }); // fetched on first open only (offline shell)
+    // The Preceptor: a «!» only when he has news.
+    var pre = panel('sh-pre', 'Preceptor', function () { return said(); }), face = el('img', { class: 'sh-face', alt: '', width: '56', height: '56', decoding: 'async' }); // fetched on first open
     face.onerror = function () { face.hidden = true; }; pre.querySelector('.sh-head').insertBefore(face, pre.querySelector('h2'));
     var replay = el('button', { type: 'button', class: 'sh-say' }, 'Replay'); replay.setAttribute('aria-label', 'Replay · the Preceptor says it again');
     pre.querySelector('.sh-head').insertBefore(replay, pre.querySelector('.sh-x'));
     replay.addEventListener('click', function () { var fa = $('fa'), l = fa && fa.querySelector('.fa-line'), TH = root.AtlasTalkHead; if (l && !fa.hidden && TH && TH.show) { [].forEach.call(fa.querySelectorAll('.th'), function (h) { h.remove(); }); TH.show(l, l.textContent); } else { speak(said()); } });
     var call = el('button', { type: 'button', id: 'sh-bang', class: 'sh-bang', 'aria-controls': 'sh-pre', 'aria-expanded': 'false' }, '!'); call.hidden = true;
     call.setAttribute('aria-label', 'Preceptor · he has something to tell you'); ($('stage') || doc.body).appendChild(call);
-    var ear = el('p', { id: 'sh-said', class: 'sh-quiet', role: 'status', 'aria-live': 'polite' }); ($('stage') || doc.body).appendChild(ear); // the same line for the ear while his panel is closed
+    var ear = el('p', { id: 'sh-said', class: 'sh-quiet', role: 'status', 'aria-live': 'polite' }); ($('stage') || doc.body).appendChild(ear); // the ear's line
     pre.fill = function () { if (!face.getAttribute('src')) { face.src = '/assets/caras/preceptor-habla0-180.webp'; } };
     call.addEventListener('click', function () { call.hidden = true; show(pre, call); });
     function said() { var fa = $('fa'), pt = $('preceptor-talk'), out = [];
       if (fa && !fa.hidden) { var l = fa.querySelector('.fa-line'), nw = $('fa-news'); if (l) { out.push(l.textContent); } if (nw && nw.textContent) { out.push(nw.textContent); } }
       if (pt && (pt.classList.contains('pt-news') || ['hello', 'rest'].indexOf(pt.dataset.at) < 0)) { var s = pt.querySelector('.pt-line > span'); if (s) { out.push(s.textContent); } }
       said.parts = out.map(function (t) { return t.replace(/\s+/g, ' ').trim(); }).filter(Boolean); return said.parts.join(' · '); }
-    // Tutorial: its state and its choices (Continue · Skip tutorial · Resume) inside the Tutorial panel.
+    // Tutorial: its state and choices (Continue · Skip · Resume).
     var tut = el('li', { id: 'sh-tut', role: 'group', 'aria-label': 'Tutorial' }), tl = el('p', { class: 'sh-live', role: 'status' }), cont = el('button', { type: 'button', class: 'sh-row' }, 'Continue');
     tut.appendChild(tl); tut.appendChild(cont); cont.addEventListener('click', function () { var h = doc.querySelector('.cats [data-cat=Welcome][aria-pressed=true]'); if (h) { h.click(); } call.hidden = true; show(pre, call); });
     var known = '', heard = [], notes = {}, before = [];
@@ -157,8 +157,9 @@
       closing(before, now).forEach(function (k) { PANELS[k][1](); }); before = Object.keys(PANELS).filter(function (k) { return PANELS[k][0](); });
       // the Preceptor's «!» and panel
       var fa = $('fa'), ptk = $('preceptor-talk');
-      if (fa && fa.parentNode !== pre.body) { pre.body.appendChild(fa); } if (ptk && ptk.parentNode !== pre.body) { pre.body.appendChild(ptk); }
-      var sk = $('fa-skip'), rs = $('fa-resume'); if (sk && sk.parentNode !== tut) { tut.appendChild(sk); } if (rs && rs.parentNode !== tut) { tut.appendChild(rs); }
+      var stay = fa && fa.dataset.stay; // the welcome tour keeps its card on the map (game_feel.js, 2026-12-14)
+      if (fa && !stay && fa.parentNode !== pre.body) { pre.body.appendChild(fa); } if (ptk && ptk.parentNode !== pre.body) { pre.body.appendChild(ptk); }
+      var sk = $('fa-skip'), rs = $('fa-resume'); if (sk && !stay && sk.parentNode !== tut) { tut.appendChild(sk); } if (rs && rs.parentNode !== tut) { tut.appendChild(rs); }
       var m = said(), parts = said.parts || []; // the ear hears only what is new, once
       if (m && m !== known) { var fresh = parts.filter(function (t) { return heard.indexOf(t) < 0; }); if (pre.hidden) { hide(call, false); if (fresh.length) { ear.textContent = fresh.join(' · '); } } echo('preceptor', 'Preceptor · ' + (fresh.join(' · ') || m)); }
       heard = parts; if (!m) { hide(call, true); } known = m;
