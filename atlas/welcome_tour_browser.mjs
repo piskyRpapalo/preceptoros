@@ -12,9 +12,11 @@
 //   · Beat 6 the horizon «3 notes light the Lab», Quest outlined; Beat 7 the hand-off: the story card opens;
 //   · Calm: the same gains answer still (no motes, no flight, no flash, a still ring, no sound) with the same words;
 //   · the juice keeps the frame rate: frames in 1.5 s while gains answer ≥ 85 % of an idle 1.5 s;
+//   · Old Whelk speaks the beats from the bottom (the top under 660 px tall): his plate, his portrait (aria-hidden), the
+//     box above sticks and dock and never over the middle of the sea, where the crab stands;
 //   · Skip was at hand at every beat; Skip ends the tour and a reload does not replay it.
-// SABOTAJE=salto_skip|sin_marca|camara|salto|ruido: a dead Skip, no outline, a camera moved by juice, a pop that pushes
-// the card, juice that ignores Calm: each RED. SHOTS=dir writes beats 1, 3 and 4 (and Calm) for the eye.
+// SABOTAJE=salto_skip|sin_marca|camara|salto|ruido|sin_viejo|sobre_stick: a dead Skip, no outline, a camera moved by juice,
+// a pop that pushes the card, juice that ignores Calm, no Old Whelk, his box over the sticks: each RED. SHOTS=dir writes beats 1, 3 and 4 (and Calm) for the eye.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url)), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,7 +31,9 @@ const server = createServer((req, res) => {
       sin_marca: ['/game/first_adventure.js', "el.dataset.faNext = '1';", ''],
       camara: ['/game/game_feel.js', "var t = tier(g.what), still = calm()", "if (root.AtlasMapPan && root.AtlasMapPan.move) { root.AtlasMapPan.move(80, 30); } var t = tier(g.what), still = calm()"],
       salto: ['/game/game_feel.js', "stage.appendChild(pop);", "pop.style.position = 'static'; (doc.getElementById('fa') || stage).appendChild(pop); root.__gfJump = function () { var f = doc.getElementById('fa'); if (f && pop.parentNode !== f) { f.appendChild(pop); } }; root.setInterval(root.__gfJump, 100);"],
-      ruido: ['/game/game_feel.js', "function calm() { return", "function calm() { return false && "] };
+      ruido: ['/game/game_feel.js', "function calm() { return", "function calm() { return false && "],
+      sin_viejo: ['/game/crab_class.js', ", ['old-whelk', 'old_whelk.js', 'AtlasOldWhelk']", ''],
+      sobre_stick: ['/game/old_whelk.js', 'return Math.max(8, Math.round(bottom - t + 8));', 'return 8;'] };
     if (SABS[SAB] && n === SABS[SAB][0]) { body = Buffer.from(String(body).replace(SABS[SAB][1], SABS[SAB][2])); }
     res.writeHead(200, { 'Content-Type': TYPES[extname(f)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
@@ -62,6 +66,9 @@ let s = await fa(); keep(s); out.move = s;
 const bar = await ev(`(()=>{const o=(id)=>{const e=document.getElementById(id);return e?+getComputedStyle(e).opacity:null};return {quiet:document.documentElement.dataset.tourQuiet||null,events:o('tb-echoes'),chat:o('tb-line'),audio:o('tb-sound'),settings:o('gp-letters'),quest:o('tb-quest')}})()`); out.chrome = bar;
 if (!(s && s.line.split(/\s+/).length <= 12 && s.skip && s.next === 'fa-ok')) { fails.push('the Move beat is not one short line with one outlined control and Skip: ' + JSON.stringify(s)); }
 if (!(bar.quiet && bar.events < 0.5 && bar.chat < 0.5 && bar.audio === 1 && bar.settings === 1)) { fails.push('the chrome the Move beat does not need does not rest (or Audio/Settings rest): ' + JSON.stringify(bar)); }
+// Old Whelk (old_whelk.js): the card is his dialogue box at the bottom, above the sticks and the dock, plate and portrait
+await wait(500); out.guide = await ev(`(()=>{const f=document.getElementById('fa'),R=(e)=>e&&e.getClientRects().length?e.getBoundingClientRect():null,b=R(f),n=f.querySelector('.wh-name'),p=f.querySelector('.wh-face'),pr=R(p),st=R(document.getElementById('stage')),tops=['#view-joystick','#character-joystick','#gamepad .gp-mid'].map(q=>R(document.querySelector(q))).filter(r=>r&&r.height).map(r=>Math.round(r.top));return {name:n&&getComputedStyle(n).display!=='none'?n.textContent:null,face:!!(pr&&pr.width>=80&&p.getAttribute('aria-hidden')==='true'),bottom:b&&Math.round(b.bottom),top:b&&Math.round(b.top),stage:st&&Math.round(st.height),stTop:st&&Math.round(st.top),mid:st&&Math.round(st.top+st.height/2),short:innerHeight<=660,tops}})()`);
+{ const g = out.guide, low = Math.min(...g.tops, g.bottom + 1e6); if (!(g.name === 'Old Whelk' && g.face && g.bottom <= low - 4 && (g.short ? g.top - g.stTop < g.stage * 0.3 : g.bottom - g.stTop > g.stage * 0.55) && (g.bottom < g.mid - 30 || g.top > g.mid + 30))) { fails.push('Old Whelk does not speak from the bottom (plate, portrait, box above the sticks and the dock): ' + JSON.stringify(g)); } }
 const cam = () => ev(`(()=>{const G=AtlasMapPainter.view().G;return [Math.round(G.cx),Math.round(G.cy)]})()`);
 out.moveDbg = []; const pos = () => ev(`(()=>{const w=AtlasOpenworldView().controls.walker(),G=AtlasMapPainter.view().G;return [w.q,w.r,Math.round(G.cx),Math.round(G.cy),document.activeElement&&document.activeElement.id]})()`);
 for (const d of ['right', 'down', 'left', 'up']) { out.moveDbg.push(await pos()); await ev(`AtlasSea.walk('${d}')`); await wait(250); s = await fa(); if (s.step !== 'meet') { break; } }
