@@ -3,6 +3,7 @@
 // map_chunks.building through reef_halls.js: measured as the painted height of each one on a fresh canvas, against the
 // plain prism it replaced (nine distinct shapes, on average far more built than the plain prisms they replace). A
 // photograph of the town with every building opened is written for the eye (REEF_HALLS_PNG, default /tmp).
+// At every zoom the map can show a building, Babel is its hall and grows with the zoom; below it the far dot stays.
 // SABOTAJE=prisma serves reef_halls.js that never installs itself over map_chunks: it must turn RED.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
@@ -46,6 +47,18 @@ if (kinds.length < 9) { fails.push('the plan holds ' + kinds.length + ' landmark
 const sig = new Set(Object.values(out.kinds || {}).map((k) => k.tall + 'x' + k.px)), mean = Object.values(out.kinds || {}).reduce((a, k) => a + k.px, 0) / Math.max(1, kinds.length);
 if (sig.size < kinds.length) { fails.push('two landmark kinds share one shape (the plain prism?): ' + JSON.stringify(out.kinds)); }
 if (mean < 2000) { fails.push('the landmarks are no bigger than the plain prisms (mean ' + Math.round(mean) + ' px): ' + JSON.stringify(out.kinds)); }
+// every zoom: through the map's own building(), the Babel hall is drawn at each scale the map can show a building
+// (k · 48 > 12 px), grows with the zoom, and gives way to the far dot below it (2026-12-14)
+out.zoom = await ev(`(()=>{const V=AtlasMapPainter.view(),Hh=V.H,LM=AtlasMapChunks;return [0.2,0.3,0.5,0.75,1,1.5,2].map(k=>{const step=40*k,corner=[];for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;corner.push([step*Math.cos(a),step*Math.sin(a)*0.6])}
+  const c=document.createElement('canvas');c.width=c.height=400;const g=c.getContext('2d');LM.building(g,{id:'tower',roof:'spire',tone:'cyan',town:false},200,330,{k,corner,lit:1},Hh);
+  const d=g.getImageData(0,0,400,400).data;let n=0,top=400;for(let y=0;y<400;y++)for(let x=0;x<400;x++){if(d[(y*400+x)*4+3]>40){n++;if(y<top)top=y}}return {k,px:n,tall:330-top}})})()`);
+const z = out.zoom || [], shown = z.filter((r) => r.k * 48 > 12);
+if (z.length !== 7) { fails.push('the zoom measure did not run: ' + JSON.stringify(z)); }
+else {
+  if (!shown.every((r, i) => i === 0 || r.px > shown[i - 1].px)) { fails.push('the hall does not grow with the zoom: ' + JSON.stringify(z)); }
+  if (!shown.every((r) => r.tall >= 2.2 * 40 * r.k)) { fails.push('a zoom shows the plain prism, not Babel (shorter than 2.2 hex steps): ' + JSON.stringify(z)); }
+  const far = z.filter((r) => r.k * 48 <= 12); if (!far.every((r) => r.tall < 20)) { fails.push('below the building zoom the far dot should stay: ' + JSON.stringify(far)); }
+}
 // the photograph: every town building opened, the camera on the town
 await ev(`(()=>{try{AtlasWelcome&&AtlasWelcome.look&&AtlasWelcome.look()}catch(e){}document.querySelectorAll('dialog[open]').forEach(d=>d.close());return 1})()`); await wait(800);
 await ev(`(()=>{const C=AtlasOwCalm;if(C){C.locked=()=>false;}const V=AtlasMapPainter.view();(V.world.markList||[]).forEach(m=>{m.fog=false});AtlasMapPainter.resetCache&&AtlasMapPainter.resetCache();const ow=window.AtlasOpenworldView&&AtlasOpenworldView();ow&&ow.redraw&&ow.redraw();return 1})()`);

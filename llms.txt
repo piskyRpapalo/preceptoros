@@ -25,7 +25,7 @@ Anything deeper is NO_DATA, cause: beyond declared depth.
 
 ## The ecosystem
 
-- [WEB: preceptoros-web README](https://github.com/piskyRpapalo/preceptoros-web/blob/main/README.md): this repository — the public website; its home page is the OpenWorld door at `/openworld/` plus the install guide; theGame was retired 2026-10-28. Rule (decree 2026-11-07): zero undeclared requests; current behavior NO_DATA, not remeasured.
+- [WEB: preceptoros-web README](https://github.com/piskyRpapalo/preceptoros-web/blob/main/README.md): this repository — the public website; its home page is New game: choose a crab, play OpenWorld at `/openworld/`; theGame was retired 2026-10-28. Rule (decree 2026-11-07): zero undeclared requests; current behavior NO_DATA, not remeasured.
 - [APP: PreceptorOS README](https://github.com/piskyRpapalo/preceptoros-app/blob/main/README.md): the local-first companion app — local memory and experimental local inference; see its limitations.
 - [STATE.md (APP)](https://github.com/piskyRpapalo/preceptoros-app/blob/main/STATE.md): the ecosystem's state card — measured figures with source, NO_DATA with cause.
 - [STATE.md (LAB)](https://github.com/piskyRpapalo/lab/blob/main/STATE.md): the same state card, from the measured record.
