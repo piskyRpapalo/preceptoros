@@ -181,6 +181,8 @@ jobs:
             node --test atlas/puros/class_doctrine_cases.mjs
             node --test atlas/puros/story_path_cases.mjs
             node --test atlas/puros/access_kit_cases.mjs
+            node --test atlas/puros/presence_cases.mjs
+            if SABOTAJE=credulo node --test atlas/puros/presence_cases.mjs >/dev/null 2>&1; then echo 'presence sabotage stayed green'; exit 1; fi
             if SABOTAJE=pegado node --test atlas/puros/access_kit_cases.mjs >/dev/null 2>&1; then echo 'access_kit sabotage stayed green'; exit 1; fi
             if SABOTAJE=salto node --test atlas/puros/story_path_cases.mjs >/dev/null 2>&1; then echo 'story_path sabotage stayed green'; exit 1; fi
             if SABOTAJE=sordo node --test atlas/puros/class_doctrine_cases.mjs >/dev/null 2>&1; then echo 'class_doctrine sabotage stayed green'; exit 1; fi
@@ -388,6 +390,10 @@ jobs:
             fi
             if SABOTAJE=noback node atlas/node_desk_browser.mjs > /dev/null; then
               echo 'A desk that loses the node on the way back passed the gate'
+              exit 1
+            fi
+            if SABOTAJE=sinsello node atlas/node_desk_browser.mjs > /dev/null; then
+              echo 'A live-game capsule without its verify badge passed the node desk gate'
               exit 1
             fi
             node atlas/map_smooth_browser.mjs

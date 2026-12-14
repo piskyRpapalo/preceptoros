@@ -5,6 +5,7 @@
 //                 (sea/2, 2026-12-14) crab: the class you lead, its skills with their status and its formation; story: the
 //                 story path's chapter (story_path.js) when its card shows; next: the id of the one control the tutorial or
 //                 the story points to now; access: this device's access choice (access_kit.js); pressed: a toggle's state.
+//                 presence (2026-12-14): the open node desk's owner presence and live-game capsules, states kept (presence.js).
 //                 conch, while the Echo Conch is open, gives your card and the three outlines as 48 radii each, the
 //                 picture as numbers; which outline is yours is not said (echo_conch.js now()).
 //   press(id)   → presses the choice with that id, then resolves to look() a moment later; an id that is not on
@@ -48,6 +49,7 @@
       conch: EC && EC.now ? EC.now() : null,
       crab: crab(), story: story(), next: next(),
       access: root.AtlasAccessKit && root.AtlasAccessKit.state ? root.AtlasAccessKit.state() : null,
+      presence: root.AtlasPresence && root.AtlasPresence.now ? root.AtlasPresence.now() : null,
       choices: choices().list
     };
   }

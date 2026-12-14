@@ -56,7 +56,7 @@
     var B = root.AtlasNodeBeacon, O = root.AtlasOnlineNodes, t = truth(n, O && O.last); n = t.node; var nm = B && B.NAMES[n.id] || (clean(n.profile).profile || {}).name || n.id; // the owner's own name when published var b = t.building ? { id: t.building } : null;
     var h = doc.getElementById('node-page-h'); if (h) { h.textContent = nm + (n.seal === 'LIVE' ? ' · LIVE' : ' · asleep'); }
     var D = root.AtlasNodeDesk, url = '/openworld/?go=node&id=' + encodeURIComponent(n.id), pr = clean(n.profile).profile; // the desk: five tabs (node_desk.js)
-    if (D && D.render) { D.render(page, n, { name: nm, url: url, services: pr ? pr.services : [], wallet: pr ? pr.wallet : '', talks: B && B.TALKS[n.id], talk: function () { root.AtlasShell.shut(page); B.open(n); } }); return; }
+    if (D && D.render) { D.render(page, n, { name: nm, url: url, raw: n.profile, services: pr ? pr.services : [], wallet: pr ? pr.wallet : '', talks: B && B.TALKS[n.id], talk: function () { root.AtlasShell.shut(page); B.open(n); } }); return; }
     var body = page.body; while (body.firstChild) { body.removeChild(body.firstChild); }
     sections(n, b && b.id, B && B.TALKS[n.id]).forEach(function (s) {
       var sec = el('section', 'np-part'); sec.appendChild(el('h3', null, s.h));
