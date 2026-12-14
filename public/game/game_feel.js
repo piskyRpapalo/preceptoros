@@ -135,7 +135,7 @@
   function stage1() {
     var fa = doc.getElementById('fa'), FA = root.AtlasFirstAdventure, t = ''; if (!fa || !FA) { return; }
     try { t = root.localStorage.getItem('preceptoros.tour') || ''; } catch (e) { t = ''; }
-    var on = t !== 'skipped' && t !== 'done' && !fa.hidden && fa.dataset.step && fa.dataset.step !== 'play';
+    var pre = doc.getElementById('sh-pre'), on = t !== 'skipped' && t !== 'done' && !fa.hidden && fa.dataset.step && fa.dataset.step !== 'play' && !(pre && !pre.hidden); // his panel open: the card speaks there
     if (on) { fa.dataset.stay = '1'; if (fa.parentNode !== stage) { stage.appendChild(fa); if (FA.draw) { root.setTimeout(FA.draw, 0); } } /* marked again where it now stands */ var row = fa.querySelector('.fa-row'), sk = doc.getElementById('fa-skip'); if (row && sk && sk.parentNode !== row) { row.appendChild(sk); } if (sk) { sk.hidden = false; } }
     else if (fa.dataset.stay) { delete fa.dataset.stay; }
   }
