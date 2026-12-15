@@ -51,8 +51,11 @@
     // the role and its skill, said at the hatch (Sovereign 2026-12-14: the Echo Conch's puzzle retired, «a bottleneck»):
     // the egg itself tells what the wave does in a fight, and the reef path hears it (crab:know)
     var RR = raiz.AtlasReefRoles, d = null; try { d = RR && RR.describe && t.semilla && t.tc ? RR.describe(t) : null; } catch (e) { d = null; }
-    var rol = d ? el('p', 'revela-rol', 'Role: ' + d.name + ' · Skill: ' + d.skill + ' · ' + d.line + (d.echo ? ' · and Abyss echo.' : '.')) : null;
-    if (rol) { rol.hidden = true; rol.setAttribute('aria-live', 'polite'); fondo.dataset.role = d.role; pie.appendChild(rol); }
+    var rol = d ? el('p', 'revela-rol') : null;
+    if (rol) { // one skill card: the role's badge and name, the skill, what it does (the words read as one line)
+      var rn = el('b', 'rr-role', 'Role: ' + d.name), sn = el('b', 'rr-skill', 'Skill: ' + d.skill); rn.dataset.role = d.role;
+      rol.append(rn, el('span', 'rr-sep', ' · '), sn, el('span', 'rr-sep', ' · '), el('span', 'rr-line', d.line + (d.echo ? ' · and Abyss echo.' : '.')));
+      rol.hidden = true; rol.setAttribute('aria-live', 'polite'); fondo.dataset.role = d.role; pie.appendChild(rol); }
     if (d && raiz.CustomEvent) { document.dispatchEvent(new raiz.CustomEvent('crab:know', { detail: { role: d.role, troop: t.semilla } })); }
     var chipsEl = statChips(document, t); if (chipsEl) { pie.appendChild(chipsEl); }
     var tarjeta = raiz.AtlasRevelaFicha && raiz.AtlasRevelaFicha.monta(t), personaliza = tarjeta && tarjeta.button;

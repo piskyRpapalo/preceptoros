@@ -19,12 +19,13 @@
   var doc = root.document, troops = [], ownIncubator = false, sel = null, drawn = null;
   var NAMES = { vida: 'Life', armadura: 'Armour', velocidad: 'Speed', sigilo: 'Stealth', inercia: 'Inertia', profundidad: 'Depth', aura: 'Aura' };
   function stat(k) { return NAMES[k] || k; }
+  var AFFIX = { atlante: 'Atlantean', cuprico: 'Cupric', termico: 'Thermal', solar: 'Solar', abismo: 'of the Abyss', sigilo: 'of Stealth', velocidad: 'of Speed', algoritmo: 'of the Algorithm' }; // the affixes in English (2026-12-14)
   // Pure: skills(t, V) → the wave's special powers: each affix it rolled, what values.js lets it grant, what it holds now.
   function skills(t, V) {
     var out = []; if (!t || !V) { return out; }
     [['Prefix', t.prefijo, V.prefijos], ['Suffix', t.sufijo, V.sufijos]].forEach(function (a) {
       var g = a[1] && a[2] && a[2][a[1]]; if (!g) { return; }
-      out.push({ kind: a[0], name: a[1], line: a[0] + ' ' + a[1] + ' · ' + Object.keys(g).map(function (k) { var v = t.stats && t.stats[k]; return stat(k) + ' +' + g[k][0] + '–' + g[k][1] + ' (this wave ' + (Number.isFinite(v) ? v : 'NO_DATA') + ')'; }).join(' · ') });
+      out.push({ kind: a[0], name: a[1], line: a[0] + ' ' + (AFFIX[a[1]] || a[1]) + ' · ' + Object.keys(g).map(function (k) { var v = t.stats && t.stats[k]; return stat(k) + ' +' + g[k][0] + '–' + g[k][1] + ' (this wave ' + (Number.isFinite(v) ? v : 'NO_DATA') + ')'; }).join(' · ') });
     });
     return out;
   }
@@ -38,13 +39,16 @@
   function capacity(n, V) { var top = V && V.army_tope, fight = V && V.combate && V.combate.tropas_max; return n + ' of ' + (top || 'NO_DATA') + ' waves · a fight takes up to ' + (fight || 'NO_DATA'); }
   // Pure: math(t) → the wave's own equation in words: TC, edges, harmonics count and the first [k, a, b, φ] terms.
   function math(t) { var h = t && Array.isArray(t.armonicos) ? t.armonicos : []; return (t && t.tc || 'NO_DATA') + ' · ' + (Number.isSafeInteger(t && t.aristas) ? t.aristas + ' edges' : 'edges NO_DATA') + ' · ' + h.length + ' harmonics' + (h.length ? ' · ' + h.slice(0, 3).map(function (x) { return '[' + x.join(', ') + ']'; }).join(' ') + (h.length > 3 ? ' …' : '') : ''); }
-  // rows(troops) → [{ seed, tc, rarity, life, label }] — pure; tested in army_plates_cases.
+  // the game's own words in English (Sovereign 2026-12-14: the gallery said «pez · magico»): kinds and ranks
+  var KIND = { pez: 'Fish', centinela: 'Sentinel', leviatan: 'Leviathan', heraldo: 'Herald' }, RANK = { normal: 'Normal', magico: 'Magic', raro: 'Rare', unico: 'Leviathan' };
+  // rows(troops) → [{ seed, tc, rarity, rank, life, role, skill, label }] — pure; tested in army_plates_cases.
   function rows(list) {
     return (Array.isArray(list) ? list : []).map(function (x) { return x && x.adopcion && x.adopcion.tropa; }).filter(function (t) { return t && typeof t.semilla === 'string'; })
       .map(function (t) { var life = t.stats && Number.isFinite(t.stats.vida) ? t.stats.vida : null;
         // the wave's role and skill in a fight (reef_roles.js), read from its own stats; absent when the rules are not loaded
         var RR = root.AtlasReefRoles, d = RR && /^tc[1-4]$/.test(t.tc) && /^[0-9a-f]{64}$/.test(t.semilla) ? RR.describe(t) : null;
-        return { seed: t.semilla, tc: t.tc, rarity: t.rareza || 'NO_DATA', life: life, role: d ? d.role : null, label: 'Wave ' + (t.base || '?') + ' · ' + (t.rareza || 'NO_DATA') + ' · ' + t.tc + ' · life ' + (life === null ? 'NO_DATA' : life) + (d ? ' · ' + d.name + ' · ' + d.skill + (d.echo ? ' + Abyss echo' : '') : '') }; });
+        var rank = RANK[t.rareza] || 'NO_DATA';
+        return { seed: t.semilla, tc: t.tc, rarity: t.rareza || 'NO_DATA', rank: rank, life: life, role: d ? d.role : null, skill: d ? d.skill : null, roleName: d ? d.name : null, label: (KIND[t.base] || 'Reef') + ' wave · ' + rank + ' · ' + t.tc + ' · life ' + (life === null ? 'NO_DATA' : life) + (d ? ' · ' + d.name + ' · ' + d.skill + (d.echo ? ' + Abyss echo' : '') : '') }; });
   }
   function tropa(seed) { for (var i = 0; i < troops.length; i++) { var t = troops[i] && troops[i].adopcion && troops[i].adopcion.tropa; if (t && t.semilla === seed) { return t; } } return null; }
   function draw(t, size) {
@@ -57,7 +61,7 @@
     return cv;
   }
   function ficha(t, size) { return draw(t, size || 168); }
-  ficha.nombre = function (t) { return 'Wave ' + (t.base || '?'); };
+  ficha.nombre = function (t) { return (KIND[t.base] || 'Reef') + ' wave'; };
   function need(src, test, done) {
     if (test()) { done(); return; }
     var s = doc.createElement('script'); s.src = src; s.onload = done; s.onerror = done; doc.head.appendChild(s);
@@ -103,7 +107,8 @@
       R.forEach(function (r) {
         var item = el('li'), b = el('button', 'ap-wave'), t = tropa(r.seed);
         b.type = 'button'; b.dataset.seed = r.seed.slice(0, 16); b.dataset.tc = r.tc; b.setAttribute('aria-pressed', String(r.seed === sel)); b.setAttribute('aria-label', r.label + '. Select it for the Workshop.');
-        b.append(draw(t, 64), el('span', null, r.rarity + ' · ' + r.tc));
+        b.append(draw(t, 72), el('span', 'ap-rank', r.rank + ' · ' + r.tc));
+        if (r.role) { var rb = el('span', 'ap-role', r.roleName); rb.dataset.role = r.role; b.append(rb, el('span', 'ap-skill', r.skill)); b.dataset.role = r.role; } // the role and its skill at a glance
         b.addEventListener('click', function () { sel = r.seed; render(); var f = doc.querySelector('#ap-waves [aria-pressed=true]'); if (f) { f.focus(); } say.textContent = r.label + ' · selected for the Workshop'; });
         item.appendChild(b); ol.appendChild(item);
       });

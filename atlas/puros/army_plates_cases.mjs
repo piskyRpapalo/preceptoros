@@ -11,7 +11,7 @@ test('one row per signed troop, in the visit order', () => {
   assert.deepEqual(R.map((r) => [r.seed, r.tc, r.rarity]), [['a', 'tc1', 'normal'], ['b', 'tc2', 'raro']]);
 });
 test('the row says its words: base, rarity, TC and life', () => {
-  assert.equal(A.rows([troop('a')])[0].label, 'Wave pez · normal · tc1 · life 11');
+  assert.equal(A.rows([troop('a')])[0].label, 'Fish wave · Normal · tc1 · life 11');
 });
 test('no life measured → NO_DATA, never a made-up number', () => {
   const r = A.rows([troop('a', { stats: {} })])[0];
