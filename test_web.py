@@ -2583,7 +2583,8 @@ class Puerta(unittest.TestCase):
 
 class DosPuertas(unittest.TestCase):
     """2026-12-15 (Sovereign, BUSINESS + COMMUNITY): `/` offers two doors, equally clear, in the first screen: Business
-    (/business/, Loratelier) and OpenWorld (/community/, the game's landing as it was). No script, no video, one sheet;
+    (/business/, Loratelier) and OpenWorld (/community/, the game's landing as it was). No video, one sheet, and only
+    the scripts that paint the house bands;
     the doors are plain links, so the back button and every deep route work as before. The browser law
     (atlas/business_doors_browser.mjs) measures the first screen, the keyboard order and the shared model contract."""
 
@@ -2593,7 +2594,9 @@ class DosPuertas(unittest.TestCase):
     def test_dos_puertas_y_nada_mas(self):
         puertas = re.findall(r'<h2 id="door-[a-z]+"><a href="([^"]+)"', self.t)
         self.assertEqual(puertas, ["/business/", "/community/"])
-        self.assertEqual(re.findall(r"<script", self.t), [], "the intro runs no script")
+        # its only scripts paint the house bands from the vocabulary (VT9: no raw colour in a new sheet)
+        self.assertEqual(re.findall(r'<script src="([^"]+)"', self.t),
+                         ["/game/semantic_table.js", "/game/comic_tokens.js", "/game/comic_accents.js", "/assets/house_bands.js"])
         self.assertNotRegex(self.t, r"<video|autoplay", "the intro plays nothing by itself")
         self.assertEqual(re.findall(r'rel="stylesheet" href="([^"]+)"', self.t), ["/assets/doors.css"])
         self.assertIn('<link rel="canonical" href="https://preceptoros.org/">', self.t)
