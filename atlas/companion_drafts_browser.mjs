@@ -108,7 +108,7 @@ try {
   await command('Network.enable');
   await command('Emulation.setDeviceMetricsOverride',
     {width:360,height:640,deviceScaleFactor:1,mobile:true});
-  await command('Page.navigate', {url:base + '/'});
+  await command('Page.navigate', {url:base + '/community/'});
   await until("document.readyState==='complete' && !!document.getElementById('start')", true);
   const home = await evalJS("(() => ({absent:!document.getElementById('dayd-companion'),href:(document.querySelector('a[href*=\\'companion-path\\']')||{}).href||null,retired:!!document.getElementById('fa-companion')||!!document.getElementById('four-actions')}))()");
   watching=true;

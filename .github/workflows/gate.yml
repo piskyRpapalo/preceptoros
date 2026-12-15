@@ -183,6 +183,7 @@ jobs:
             node --test atlas/puros/access_kit_cases.mjs
             node --test atlas/puros/presence_cases.mjs
             if SABOTAJE=credulo node --test atlas/puros/presence_cases.mjs >/dev/null 2>&1; then echo 'presence sabotage stayed green'; exit 1; fi
+            node --test atlas/puros/model_card_cases.mjs
             if SABOTAJE=pegado node --test atlas/puros/access_kit_cases.mjs >/dev/null 2>&1; then echo 'access_kit sabotage stayed green'; exit 1; fi
             if SABOTAJE=salto node --test atlas/puros/story_path_cases.mjs >/dev/null 2>&1; then echo 'story_path sabotage stayed green'; exit 1; fi
             if SABOTAJE=sordo node --test atlas/puros/class_doctrine_cases.mjs >/dev/null 2>&1; then echo 'class_doctrine sabotage stayed green'; exit 1; fi
@@ -477,6 +478,13 @@ jobs:
               echo 'A finished duel that stays over the panels passed the duel aside gate'
               exit 1
             fi
+            node atlas/business_doors_browser.mjs
+            for s in vivo dos_fuentes una_puerta; do
+              if SABOTAJE=$s node atlas/business_doors_browser.mjs > /dev/null 2>&1; then
+                echo "business_doors sabotage $s stayed green"
+                exit 1
+              fi
+            done
             node atlas/new_game_browser.mjs
             if SABOTAJE=original node atlas/new_game_browser.mjs > /dev/null 2>&1; then
               echo 'A map blind to the chosen crab passed the new game gate'

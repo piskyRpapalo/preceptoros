@@ -2,138 +2,46 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<script src="/game/access_kit.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PreceptorOS · New game: choose your crab</title>
-<meta name="description" content="PreceptorOS: a sea-floor strategy game in your browser. Choose one of five crabs, build your reef, lead squads into tide battles and win back the song of the sea. No account, no tracking.">
+<title>PreceptorOS · local models you can measure, and a crab world to play</title>
+<meta name="description" content="PreceptorOS has two doors. Business: Loratelier builds small models for one job each, running on your own hardware, with every result measured or marked NO_DATA. OpenWorld: a crab strategy game in your browser, no account.">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
 <link rel="canonical" href="https://preceptoros.org/">
-<meta property="og:title" content="PreceptorOS · a crab strategy game">
-<meta property="og:description" content="PreceptorOS: a sea-floor strategy game in your browser. Choose one of five crabs, build your reef, lead squads into tide battles and win back the song of the sea. No account, no tracking.">
+<meta property="og:title" content="PreceptorOS · Business and OpenWorld">
+<meta property="og:description" content="Loratelier: small local models with honest evidence. OpenWorld: a crab strategy game in your browser.">
 <meta property="og:url" content="https://preceptoros.org/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://preceptoros.org/assets/og-card.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#17131F">
-<link rel="stylesheet" href="/assets/landing.css">
-<style>
-.dayd-doors{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}
-.dayd-doors a{min-width:0;padding:8px;font-size:.9rem;line-height:1.25}
-.welcome-card #access-first{position:absolute;top:8px;left:8px;z-index:2;width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;font-size:0;line-height:0}.welcome-card #access-first::before{content:'';width:26px;height:26px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='4.5' r='2.3'/%3E%3Cpath d='M4 8.2l8 1.6 8-1.6.5 2-6 1.6v3.2l2.3 6.4-2 .8L12 16l-2.8 6.2-2-.8 2.3-6.4v-3.2l-6-1.6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='4.5' r='2.3'/%3E%3Cpath d='M4 8.2l8 1.6 8-1.6.5 2-6 1.6v3.2l2.3 6.4-2 .8L12 16l-2.8 6.2-2-.8 2.3-6.4v-3.2l-6-1.6z'/%3E%3C/svg%3E") center/contain no-repeat}.welcome-card #access-first[aria-expanded='true']{background:var(--wc-sea);color:var(--wc-paper)}#access-panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin:4px 0 8px;text-align:left}#access-panel[hidden]{display:none}#access-panel button{min-height:44px;padding:6px 10px;background:var(--wc-paper);color:var(--wc-ink);border:2px solid var(--wc-ink);border-radius:12px;font:inherit;font-weight:700;font-size:.85rem;cursor:pointer}#access-panel button[aria-pressed='true']{background:var(--wc-sea);color:var(--wc-paper);box-shadow:0 3px 0 var(--wc-ink)}#access-panel button:focus-visible{outline:4px solid var(--wc-sea);outline-offset:2px}#access-line{grid-column:1/-1;margin:2px 0 0;font-size:.82rem;min-height:1em}@media (forced-colors:active){.welcome-card #access-first::before{background:CanvasText}}.welcome-card{position:relative}.welcome-card #welcome-title{padding:0 46px}.welcome-card #sound-first{position:absolute;top:8px;right:8px;z-index:2;width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;font-size:0;line-height:0}.welcome-card #sound-first::before{content:'';width:26px;height:26px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15.5 9.5l5 5M20.5 9.5l-5 5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15.5 9.5l5 5M20.5 9.5l-5 5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}.welcome-card #sound-first[aria-pressed='true']::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15 8.5a5 5 0 0 1 0 7M17.8 6a8.5 8.5 0 0 1 0 12' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3z'/%3E%3Cpath d='M15 8.5a5 5 0 0 1 0 7M17.8 6a8.5 8.5 0 0 1 0 12' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}.welcome-card #sound-first:disabled::before{opacity:.4}@media (forced-colors:active){.welcome-card #sound-first::before{background:CanvasText}}
-:root{--wc-sun:#ffe58a;--wc-sun2:#fff3c4;--wc-ink:#1d1b26;--wc-paper:#fffdf6;--wc-sea:#0b5d9a;--wc-plum:#5b2fb0;--wc-go:#157a45;--wc-gold:#d49a1c}
-.welcome-card{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:18px 0;padding:18px 14px 20px;background:linear-gradient(180deg,var(--wc-sun2),var(--wc-sun));color:var(--wc-ink);border:3px solid var(--wc-ink);border-radius:28px;box-shadow:0 7px 0 var(--wc-gold)}
-.welcome-card svg{width:56px;height:56px;color:var(--wc-sea)}.welcome-card svg.r{color:var(--wc-plum)}.welcome-card>div{grid-column:1/-1}
-.welcome-card path{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linejoin:round}
-.welcome-card h2{margin:0;font-size:1.45rem;text-align:center;line-height:1.2}
-.welcome-card .hi{margin:2px 0 10px;text-align:center;font-size:1.05rem}
-.welcome-card p{margin:8px 0;line-height:1.5}.welcome-card p a{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700}
-.welcome-card ol{list-style:none;counter-reset:s;padding:0;margin:12px 0;display:grid;gap:8px}
-.welcome-card ol li{counter-increment:s;display:flex;gap:10px;align-items:center;background:var(--wc-paper);border:2px solid var(--wc-ink);border-radius:16px;padding:8px 12px}
-.welcome-card ol li::before{content:counter(s);flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:var(--wc-sea);color:var(--wc-paper);font-weight:700}
-.welcome-card ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:8px 0;justify-content:center}
-.welcome-card ul li{border:2px dashed var(--wc-ink);border-radius:999px;padding:2px 10px;font-size:.8rem;background:var(--wc-paper);opacity:.85}
-.welcome-card .go{text-align:center;margin:14px 0 4px}
-.welcome-card .start{display:inline-block;min-height:52px;padding:14px 28px;background:var(--wc-go);color:var(--wc-paper);border:3px solid var(--wc-ink);border-radius:999px;box-shadow:0 5px 0 var(--wc-ink);font-weight:700;font-size:1.1rem;text-decoration:none}
-.welcome-card .start:focus-visible{outline:4px solid var(--wc-sea);outline-offset:3px}
-.three-actions{margin:14px 0 4px;text-align:center}.three-actions h3{margin:0 0 8px;font-size:1.1rem}
-.ta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.ta-btn,.ta-get{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 16px;border:3px solid var(--wc-ink);border-radius:14px;background:var(--wc-paper);color:var(--wc-ink);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
-.ta-btn[aria-expanded="true"]{background:var(--wc-sea);color:var(--wc-paper)}.ta-btn:disabled{border-style:dashed;cursor:default}
-.ta-btn:focus-visible,.ta-get:focus-visible,#ta-panel input:focus-visible{outline:4px solid var(--wc-sea);outline-offset:3px}
-.ta-say{min-height:1.4em;font-size:.9rem}#ta-panel{text-align:left;background:var(--wc-paper);border:2px solid var(--wc-ink);border-radius:16px;padding:10px 12px;margin-top:8px}
-#ta-panel fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}#ta-panel legend{font-weight:700;margin-bottom:4px}
-#ta-panel label{display:inline-flex;align-items:center;gap:6px;min-height:44px}#ta-panel input{width:20px;height:20px}
-#ta-out h3{margin:10px 0 4px;font-size:1rem}.ta-sha code{overflow-wrap:anywhere;font-size:.75rem}
-.welcome-card .sound-first{min-height:48px;padding:10px 20px;background:var(--wc-paper);color:var(--wc-ink);border:3px solid var(--wc-ink);border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
-.welcome-card .sound-first[aria-pressed="true"]{background:var(--wc-sea);color:var(--wc-paper);box-shadow:0 4px 0 var(--wc-ink)}
-.welcome-card .sound-first:focus-visible{outline:4px solid var(--wc-sea);outline-offset:3px}
-.welcome-card .sound-first:disabled{opacity:1;border-style:dashed;cursor:default}
-@media (prefers-reduced-motion:no-preference){.welcome-card svg{animation:creature 24s linear infinite}.welcome-card svg.r{animation-direction:reverse}
-.welcome-card .start{transition:transform .15s,box-shadow .15s}.welcome-card .start:hover{transform:translateY(-2px);box-shadow:0 7px 0 var(--wc-ink)}.welcome-card .start:active{transform:translateY(3px);box-shadow:0 2px 0 var(--wc-ink)}}
-@keyframes creature{to{transform:rotate(360deg)}}
-@media (forced-colors:active){.welcome-card,.welcome-card li,.welcome-card .start,.welcome-card .sound-first,.welcome-card .sound-first[aria-pressed="true"]{background:Canvas;color:CanvasText;border-color:CanvasText;box-shadow:none}.welcome-card ol li::before{background:CanvasText;color:Canvas}}
-
-.atlas-recovery{margin-top:12px;text-align:left}.atlas-recovery p{margin:8px 0;line-height:1.5}
-.atlas-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}
-.atlas-grid article{background:var(--wc-paper);border:2px solid var(--wc-ink);border-radius:14px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:6px}
-.atlas-grid h3{font-size:1rem;margin:0}.atlas-grid p{font-size:.89rem;margin:0;flex:1}
-.atlas-recovery a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
-.atlas-faces{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.atlas-faces img{width:min(29%,110px);height:auto;aspect-ratio:1/1;object-fit:contain;background:var(--wc-paper);border:1px solid var(--wc-ink);border-radius:10px}
-.atlas-provenance{font-size:.86rem}
-@media(forced-colors:active){.atlas-grid article,.atlas-faces img{background:Canvas;color:CanvasText;border-color:CanvasText}}
-#new-game{margin:12px 0 4px;text-align:center}#new-game h3{margin:0 0 8px;font-size:1.15rem}
-#crab-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
-.crab-opt{position:relative;display:flex;flex-direction:column;align-items:center;min-height:44px;padding:6px 4px;background:var(--wc-paper);border:2px solid var(--wc-ink);border-radius:14px;cursor:pointer;font-weight:700;font-size:.85rem}
-.crab-opt input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}#crab-pick svg{width:72px;height:48px;animation:none;color:inherit}.crab-opt small{font-weight:400;font-size:.72rem}
-.crab-opt:has(input:checked){border-width:3px;box-shadow:0 4px 0 var(--wc-ink);background:var(--wc-sun2)}.crab-opt:has(input:focus-visible){outline:4px solid var(--wc-sea);outline-offset:2px}
-#crab-about{text-align:left;font-size:.9rem;margin:8px 0}#crab-about ul{display:block;list-style:disc;padding-left:18px;margin:4px 0}#crab-about ul li{border:0;background:none;padding:0;font-size:.85rem;opacity:1}#crab-about li.soon{font-style:italic}
-</style>
+<link rel="stylesheet" href="/assets/doors.css">
 </head>
-<body class="landing-world">
-<iframe id="landing-world" title="OpenWorld live hex map and chat" src="/openworld/?landing=1" aria-hidden="true" tabindex="-1"></iframe>
-
-<a class="skip" href="#start">Skip to Play</a>
-<main>
-<video id="acho-reel" muted loop playsinline preload="none" poster="/assets/landing-acho.webp" aria-label="Simulated colony. Five crabs walk, pause and look around. Four ghost guardians drift near the central OpenWorld node."></video>
-<header class="hero"><img class="mark" src="/assets/icon-192.png" alt="" width="48" height="48"><h1>PreceptorOS</h1></header>
-<section class="welcome-card" aria-labelledby="welcome-title">
-<h2 id="welcome-title">Welcome to OpenWorld</h2>
-<p class="preview-label">Preview · simulated scene</p>
-<button type="button" id="access-first" class="sound-first" aria-expanded="false" aria-controls="access-panel">Accessibility · presets for vision, motor and calm play</button>
-<button type="button" id="sound-first" class="sound-first" aria-pressed="false">Sound off · press to hear the world</button>
-<div id="access-panel" role="group" aria-label="Accessibility" hidden><p id="access-line" role="status"></p></div>
-<section id="new-game" aria-labelledby="new-game-h">
-<h3 id="new-game-h">New game · choose your crab</h3>
-<div id="crab-pick" role="radiogroup" aria-labelledby="new-game-h">
-<label class="crab-opt"><input type="radio" name="crab" value="lantern" checked><span>Lantern</span></label>
-<label class="crab-opt"><input type="radio" name="crab" value="ironclaw"><span>Ironclaw</span></label>
-<label class="crab-opt"><input type="radio" name="crab" value="shellwarden"><span>Shellwarden</span></label>
-<label class="crab-opt"><input type="radio" name="crab" value="tidecaller"><span>Tidecaller</span></label>
-<label class="crab-opt"><input type="radio" name="crab" value="hermit"><span>Hollow Hermit</span></label>
-</div>
-<div id="crab-about" aria-live="polite"></div>
-<p class="crab-note">Your visit key stays in this browser tab. Feedback stays on the owner’s device: the rack is not a feedback mailbox.</p>
-</section>
-<p class="go"><a class="start" id="start" href="/openworld/">Sign HITL, and take a piece</a></p>
-<p id="landing-result" role="status"></p>
-<p class="entry-options"><a id="look-around" href="/openworld/">Look around</a><label><input id="skip-visit-tutorial" type="checkbox"> Skip tutorial</label></p>
-<details class="honest atlas-recovery" id="visual-review">
-<summary>Atlas visual review · recovered pieces</summary>
-<p>Review the original parts before changing the world. This is a dated guide, not another application or a live hardware dashboard.</p>
-<p><strong>Astra V5.2:</strong> five crabs and four ghost guardians in the simulated 12-second reel above. <a href="/assets/landing-acho.webm">Watch the original reel</a> · <a href="/assets/landing-acho.webp">View the original poster</a>.</p>
-<div class="atlas-grid">
-<article><h3>Hex floor and movement</h3><p><strong>Built and tested.</strong> One integer projection, map zoom and joystick. Camera inertia announces its final position.</p><a href="/openworld/">Open the map</a></article>
-<article><h3>Waves and creatures</h3><p><strong>Built and tested.</strong> Harmonic forms, birth and summoning reuse the existing renderer. No second engine.</p><a href="/openworld/">Inspect the Reef</a></article>
-<article><h3>Combat and replay</h3><p><strong>Built and browser tested.</strong> The Coliseum uses the creature-wave face. Replay supports pause and ×1, ×2 and ×4.</p><a href="/openworld/">Open combat in the world</a></article>
-<article><h3>Acho and the radio</h3><p><strong>Partly verified.</strong> Shapes and words exist. Sound requires a user gesture. A unified signed heartbeat event is not yet proven.</p><a href="/openworld/">Inspect accessible controls</a></article>
-<article><h3>Luna Fourier</h3><p><strong>Preserved experiment.</strong> Browser proof exists, but this work is not a separate deployed renderer.</p><a href="https://github.com/piskyRpapalo/preceptoros-web/tree/rescue/luna-fourier-20261120-snapshot">See the original rescue</a></article>
-<article><h3>Luna heartbeat Acho</h3><p><strong>Preserved, not merged.</strong> The four-reading end-to-end event proof remains red. No invented LIVE state.</p><a href="https://github.com/piskyRpapalo/preceptoros-web/tree/rescue/luna-acho-20261120-snapshot">See the original rescue</a></article>
-</div>
-<p><strong>Existing preceptor speaking frames</strong> · real served assets, not proof that a model is speaking now:</p>
-<div class="atlas-faces">
-<img src="/assets/caras/preceptor-habla0-180.webp" loading="lazy" width="180" height="180" alt="The Preceptor as the blue crab, resting frame">
-<img src="/assets/caras/preceptor-habla1-180.webp" loading="lazy" width="180" height="180" alt="The Preceptor as the blue crab, speaking frame one">
-<img src="/assets/caras/preceptor-habla2-180.webp" loading="lazy" width="180" height="180" alt="The Preceptor as the blue crab, speaking frame two">
-</div>
-<p class="atlas-provenance">Evidence snapshot: 20 November 2026. <a href="https://github.com/piskyRpapalo/preceptoros-web/blob/a779e2ff8a9a3244558cd198d391b290ce1a05d0/odd/JOYAS.md">Original Joyero</a> · <a href="https://github.com/piskyRpapalo/preceptoros-web/blob/a779e2ff8a9a3244558cd198d391b290ce1a05d0/docs/canon-acho-math.md">Acho maths and known pulse conflict</a>. Hardware heartbeats require independent provenance; this visual preview is simulated.</p>
-</details>
-</section>
+<body class="home">
+<a class="skip" href="#doors">Skip to the two doors</a>
+<header class="home-top">
+  <img class="home-mark" src="/assets/icon-192.png" width="48" height="48" alt="">
+  <p class="home-brand">PreceptorOS</p>
+</header>
+<main id="doors" class="home-main">
+  <h1 class="home-title">Two doors, one honest workshop</h1>
+  <p class="home-lead">Choose where to go. Every number on both sides is measured, or it says NO_DATA.</p>
+  <ul class="home-doors">
+    <li class="home-door home-business">
+      <h2 id="door-business"><a href="/business/" aria-describedby="business-promise">Business</a></h2>
+      <p id="business-promise" class="home-promise">Loratelier builds small models for one job each, which run on your own hardware without depending on the cloud.</p>
+      <ul class="home-topics" aria-label="Topics we work on">
+        <li>Local models</li><li>Telemetry</li><li>Solar-first operation</li><li>Software and collaborations</li>
+      </ul>
+      <p class="home-go" aria-hidden="true">Enter Business →</p>
+    </li>
+    <li class="home-door home-world">
+      <img class="home-art" src="/assets/landing-acho.webp" width="960" height="540" alt="" loading="eager" decoding="async">
+      <h2 id="door-world"><a href="/community/" aria-describedby="world-promise">OpenWorld</a></h2>
+      <p id="world-promise" class="home-promise">The crab world you already know: choose one of five crabs, summon waves, win back the song of the sea. No account.</p>
+      <p class="home-go" aria-hidden="true">Enter OpenWorld →</p>
+    </li>
+  </ul>
+  <p class="home-foot">Already playing? <a href="/openworld/">Open the map directly</a>. Models, results and their limits are the same on both doors: <a href="/models/catalog.json">one public catalog</a>.</p>
 </main>
-<script src="/game/semantic_table.js"></script>
-<script src="/game/comic_tokens.js"></script>
-<script src="/game/comic_accents.js"></script>
-<script src="/game/comic_atoms.js"></script>
-<script src="/game/acho_language.js"></script>
-<script src="/game/acho_letters.js"></script>
-<script src="/assets/landing_doors.js"></script>
-<script src="/assets/pwa.js"></script>
-<script src="/assets/three_actions.js"></script>
-<script src="/assets/create_companion.js"></script>
-<script src="/assets/intro.js"></script>
-<script src="/game/crab_class.js"></script>
-<script src="/assets/new_game.js"></script>
-<script src="/assets/landing_world.js"></script>
-<script src="/game/sound_first.js"></script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+/* model_card.css · the one model card (model_card.js), for Business and Community alike. System colours carry the
+   text so the card reads in light, dark and forced colours; the house bands only mark state. Nothing moves. */
+.mc{--radius:14px;--radius-s:10px;text-align:left;margin:16px 0;padding:16px;border:2px solid currentColor;border-radius:var(--radius);background:Canvas;color:CanvasText;line-height:1.5}
+.mc .mc-name{margin:0 0 4px;font-size:1.4rem;line-height:1.2}
+.mc .mc-name+.mc-meta{margin:0 0 10px}
+.mc-meta,.mc-small{font-size:.9rem;color:color-mix(in srgb,CanvasText 72%,Canvas)}
+.mc .mc-states{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.mc .mc-states li{margin:0;padding:3px 10px;border:2px solid currentColor;border-style:solid;border-radius:999px;font-size:.85rem;font-weight:700}
+.mc .mc-states li[data-on="1"]::before{content:"✓ ";font-weight:900}
+.mc .mc-states li[data-on="0"]{border-style:dashed;font-weight:600}
+.mc-does,.mc-not{margin:8px 0}
+.mc-spec{display:grid;grid-template-columns:minmax(7.5em,max-content) 1fr;gap:4px 14px;margin:10px 0}
+.mc-spec dt{font-weight:700}.mc-spec dd{margin:0;min-width:0}
+.mc-evidence{margin-top:12px;padding-top:10px;border-top:1px solid color-mix(in srgb,CanvasText 25%,transparent)}
+.mc-evidence :is(h3,h4,h5){margin:0 0 6px;font-size:1.05rem}
+.mc-table{border-collapse:collapse;width:100%;max-width:34rem}
+.mc-table caption{text-align:left;font-size:.9rem;padding-bottom:4px}
+.mc-table th,.mc-table td{padding:6px 8px;border:1px solid color-mix(in srgb,CanvasText 30%,transparent);text-align:left}
+.mc-table td{font-variant-numeric:tabular-nums;font-weight:700}
+.mc-sha code{overflow-wrap:anywhere;font-size:.85rem}
+.mc-try{margin:12px 0 0}
+.mc-go{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid currentColor;border-radius:var(--radius-s);font-weight:800;color:inherit}
+.mc-nodata{font-weight:700}
+.mc a:focus-visible,.mc-go:focus-visible{outline:3px solid Highlight;outline-offset:2px}
+@media (max-width:420px){.mc-spec{grid-template-columns:1fr}.mc-spec dt{margin-top:6px}}

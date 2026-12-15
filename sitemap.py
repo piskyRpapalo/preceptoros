@@ -95,7 +95,9 @@ def sueltas():
     aduana = ["aduana/"] if (PUBLICO / "aduana" / "index.html").is_file() else []
     # OpenWorld (NORTE 7 · PR 2, 2026-10-28): el mapa global y el chat; la cabana del tutorial siempre, nodos solo si estan vivos.
     mundo = ["openworld/"] if (PUBLICO / "openworld" / "index.html").is_file() else []
-    return sorted(raiz + cara + juego + guia + chat + mini + aduana + mundo)
+    # The two doors (Sovereign 2026-12-15): Business (Loratelier) and Community (the game's landing), each its own page.
+    puertas = [d + "/" for d in ("business", "community") if (PUBLICO / d / "index.html").is_file()]
+    return sorted(raiz + cara + juego + guia + chat + mini + aduana + mundo + puertas)
 
 
 def url(loc, alternativas=()):

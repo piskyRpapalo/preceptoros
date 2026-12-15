@@ -5,7 +5,7 @@
  "description": "A world of waves that runs on your own device. No account, no cloud, no tracking.",
  "lang": "en",
  "dir": "ltr",
- "start_url": "/",
+ "start_url": "/community/",
  "scope": "/",
  "display": "standalone",
  "orientation": "any",

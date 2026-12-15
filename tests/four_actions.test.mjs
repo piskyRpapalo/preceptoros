@@ -39,7 +39,7 @@ export function violations(html, js) {
   return out;
 }
 
-const html = read('public/index.html');
+const html = read('public/community/index.html');
 const js = { three: read('public/assets/three_actions.js'), companion: read('public/assets/create_companion.js'), companion_text: read('public/assets/create_companion.js') };
 
 test('the landing offers no app and the download scripts keep their honest laws', () => {

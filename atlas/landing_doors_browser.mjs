@@ -57,7 +57,7 @@ async function main() {
   const ev = async (e) => (await cmd('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result?.result?.value ?? null;
   await cmd('Runtime.enable'); await cmd('Page.enable'); await cmd('Network.enable');
   await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-  await cmd('Page.navigate', { url: origen + '/' });
+  await cmd('Page.navigate', { url: origen + '/community/' });
   for (let t = 0; t < 15000 && !(await ev("!!document.getElementById('start')")); t += 250) { await espera(250); }
   // #start exists while the page still parses; the New game card is drawn by its script at the end (CI pass 2 measured
   // before it ran: art 0). Wait for the page to finish, then let the law below decide.

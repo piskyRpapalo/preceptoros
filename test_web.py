@@ -2532,7 +2532,9 @@ class Puerta(unittest.TestCase):
               "icon-pwa-512.png", "icon-pwa-512-maskable.png"}
 
     def setUp(self):
-        self.t = (PUBLICO / "index.html").read_text(encoding="utf-8")
+        # 2026-12-15 (Sovereign, BUSINESS + COMMUNITY): the game's landing moved, unchanged, to /community/; `/` is now
+        # the two doors (DosPuertas below). These laws follow the landing to its new address.
+        self.t = (PUBLICO / "community" / "index.html").read_text(encoding="utf-8")
 
     def test_no_carga_ningun_grafico_viejo(self):
         pide = re.findall(r'(?:href|src|content)="([^"]+)"', self.t)
@@ -2550,7 +2552,8 @@ class Puerta(unittest.TestCase):
                           "/assets/intro.js",
                           "/game/crab_class.js", "/assets/new_game.js",  # 2026-12-13: New game, five crabs drawn from house bands
                           "/assets/landing_world.js",
-                      "/game/sound_first.js"])  # 2026-11-11: the sound switch (D10), not a graphic
+                      "/game/sound_first.js",  # 2026-11-11: the sound switch (D10), not a graphic
+                      "/assets/community_models.js"])  # 2026-12-15: the LAB's model cards, loaded only when opened
 
     def test_las_puertas_se_ven(self):
         # 2026-11-09 (el Soberano): la portada solo conserva su parte superior: el titulo, la entradilla y la tarjeta
@@ -2577,6 +2580,31 @@ class Puerta(unittest.TestCase):
         for n in ("favicon.svg", "preceptor-og.png", "icon-pwa-192.png", "icon-pwa-512.png", "icon-pwa-512-maskable.png"):
             with self.subTest(fichero=n):
                 self.assertFalse((PUBLICO / "assets" / n).exists())
+
+class DosPuertas(unittest.TestCase):
+    """2026-12-15 (Sovereign, BUSINESS + COMMUNITY): `/` offers two doors, equally clear, in the first screen: Business
+    (/business/, Loratelier) and OpenWorld (/community/, the game's landing as it was). No script, no video, one sheet;
+    the doors are plain links, so the back button and every deep route work as before. The browser law
+    (atlas/business_doors_browser.mjs) measures the first screen, the keyboard order and the shared model contract."""
+
+    def setUp(self):
+        self.t = (PUBLICO / "index.html").read_text(encoding="utf-8")
+
+    def test_dos_puertas_y_nada_mas(self):
+        puertas = re.findall(r'<h2 id="door-[a-z]+"><a href="([^"]+)"', self.t)
+        self.assertEqual(puertas, ["/business/", "/community/"])
+        self.assertEqual(re.findall(r"<script", self.t), [], "the intro runs no script")
+        self.assertNotRegex(self.t, r"<video|autoplay", "the intro plays nothing by itself")
+        self.assertEqual(re.findall(r'rel="stylesheet" href="([^"]+)"', self.t), ["/assets/doors.css"])
+        self.assertIn('<link rel="canonical" href="https://preceptoros.org/">', self.t)
+
+    def test_cada_puerta_tiene_su_direccion(self):
+        for d, can in (("business", "https://preceptoros.org/business/"), ("community", "https://preceptoros.org/community/")):
+            with self.subTest(puerta=d):
+                t = (PUBLICO / d / "index.html").read_text(encoding="utf-8")
+                self.assertIn(f'<link rel="canonical" href="{can}">', t)
+                self.assertIn(f'<meta property="og:url" content="{can}">', t)
+
 
 class TerminalFamilia(unittest.TestCase):
     """TF-1 (FIRMO HITL 2026-11-02): la terminal abierta habla a la familia. Lo visible no lleva NO_DATA crudo,

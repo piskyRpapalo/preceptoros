@@ -34,7 +34,7 @@ const W = +(process.env.W || 390), H = +(process.env.H || 844), fails = [], out 
 await cmd('Runtime.enable');
 await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 });
 const base = 'http://127.0.0.1:' + server.address().port;
-await cmd('Page.navigate', { url: base + '/' }); await until("document.readyState==='complete'&&!!document.getElementById('access-vision')", 20000);
+await cmd('Page.navigate', { url: base + '/community/' }); await until("document.readyState==='complete'&&!!document.getElementById('access-vision')", 20000);
 await ev(`(localStorage.removeItem('preceptoros.access'),localStorage.removeItem('preceptoros.audio-only'),1)`);
 out.first = await ev(`(()=>{const b=document.getElementById('access-first'),r=b.getBoundingClientRect(),p=document.getElementById('access-panel'),s=document.getElementById('sound-first').getBoundingClientRect();
   b.click();const rows=[...p.querySelectorAll('button')].map(x=>({id:x.id,h:Math.round(x.getBoundingClientRect().height),pressed:x.getAttribute('aria-pressed')}));

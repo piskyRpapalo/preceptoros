@@ -75,7 +75,7 @@ async function main() {
   excepciones.length = 0;
 
   // 3 · touch targets on the landing.
-  await cmd('Page.navigate', { url: origen + '/' }); await espera(1200);
+  await cmd('Page.navigate', { url: origen + '/community/' }); await espera(1200);
   const enLanding = JSON.parse(await ev(PEQUENOS));
   ok(enLanding.length === 0, '/ has targets under 44x44: ' + enLanding.join(' | '));
 
