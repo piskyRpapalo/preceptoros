@@ -70,7 +70,7 @@ test('My Waves counts against the declared capacity and the fight limit the batt
 
 test('Workshop: the math is the wave\'s own, its skills are its affixes with the declared ranges, its upgrades the signed rule', () => {
   assert.equal(P.math(wave), 'tc2 · 10 edges · 4 harmonics · [1, 24, 24, 0] [-3, 9, 9, 10] [9, 2, 2, 44] …');
-  assert.deepEqual(P.skills(wave, V).map((x) => x.line), ['Prefix solar · Life +2–4 (this wave 13) · Armour +1–3 (this wave 4)', 'Suffix abismo · Depth +2–6 (this wave 5)']);
+  assert.deepEqual(P.skills(wave, V).map((x) => x.line), ['Prefix Solar · Life +2–4 (this wave 13) · Armour +1–3 (this wave 4)', 'Suffix of the Abyss · Depth +2–6 (this wave 5)']);
   assert.deepEqual(P.skills({ stats: {} }, V), [], 'no affix, no invented power');
   const up = P.upgrades(wave, V);
   assert.deepEqual(up.map((x) => x.stat), V.taller.lija.stats);

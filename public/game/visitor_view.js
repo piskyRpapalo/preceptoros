@@ -125,7 +125,7 @@
     if (!tech) {
       tech = doc.createElement('details'); tech.className = 'tech';
       var sum = doc.createElement('summary'); sum.textContent = 'Technical details'; tech.append(sum);
-      var data = c.nextElementSibling, notice = box.querySelector(':scope > h2 + p');
+      var data = c.nextElementSibling, notice = box.querySelector(':scope > h2 + p:not(#crab-class-line), :scope > #crab-class-line + p'); // the crab's line (crab_class.js) sits under the h2 since 2026-12-13: the notice still folds
       if (notice) { tech.append(notice); }
       if (data) { tech.append(data); }
       box.append(tech);

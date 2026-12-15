@@ -306,6 +306,10 @@ jobs:
             node atlas/barnacle_door_browser.mjs
             node atlas/room_light_browser.mjs
             node atlas/army_master_browser.mjs
+            if SABOTAJE=espanol node atlas/army_master_browser.mjs > /dev/null 2>&1; then
+              echo 'My Waves in Spanish passed the Army Master gate'
+              exit 1
+            fi
             node atlas/army_compact_browser.mjs
             node atlas/battle_replay_controls_browser.mjs
             node atlas/ephemeral_user_pass_browser.mjs

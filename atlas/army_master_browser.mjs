@@ -2,6 +2,10 @@
 // map (open or closed), a static indicator on the Army button, the odds whole and in sight under the four summons, the
 // hatch never over the map, and Army closed WHILE the reveal is still loading leaves nothing running: no reveal frame
 // loop, no keydown listener, no paint listener, no observer. Then 30 open/close cycles add nothing either.
+// Summon altar (Sovereign 2026-12-14: summons that fill the panel, skills easy to see): the four eggs are stones of at
+// least 80 px with their tier's figure at least 36 px (the panel still fits a phone: army_compact); the visit-key notice folds into Technical details; every card in
+// My Waves says its rank, its role (badge by shape) and its skill, and nothing in Workshop or My Waves is in Spanish.
+// SABOTAJE=espanol serves the plates without their English words: red.
 // Uso: node atlas/army_master_browser.mjs  (Chrome headless por CDP)
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
@@ -18,7 +22,7 @@ function sirve(raiz) {
     try {
       let ruta = decodeURIComponent(new URL(req.url, 'http://local').pathname); if (ruta.endsWith('/')) { ruta += 'index.html'; }
       const f = resolve(raiz, '.' + ruta); if (!f.startsWith(resolve(raiz))) { res.writeHead(403); res.end(); return; }
-      const cuerpo = readFileSync(f); res.writeHead(200, { 'Content-Type': tipos[extname(f)] || 'text/plain', 'Cache-Control': 'no-store' }); res.end(cuerpo);
+      let cuerpo = readFileSync(f); if (process.env.SABOTAJE === 'espanol' && ruta === '/game/army_plates.js') { cuerpo = Buffer.from(String(cuerpo).replace("var rank = RANK[t.rareza] || 'NO_DATA';", 'var rank = t.rareza;')); } res.writeHead(200, { 'Content-Type': tipos[extname(f)] || 'text/plain', 'Cache-Control': 'no-store' }); res.end(cuerpo);
     } catch { res.writeHead(404); res.end(); }
   });
   return new Promise((r) => s.listen(0, '127.0.0.1', () => r(s)));
@@ -81,6 +85,8 @@ async function main() {
   await ev(openArmy); await espera(400);
   // the odds: whole and in sight under the four summons
   medidas.odds = await ev(`(()=>{const a=document.querySelector('#visitor-play .call .odds-all');if(!a)return null;const l=[...a.querySelectorAll('.odds')];return {lines:l.length,seen:l.filter(p=>p.offsetParent&&p.getBoundingClientRect().height>4).length,folded:!!a.closest('details:not([open])')}})()`);
+  medidas.stones = await ev(`(()=>{const e=[...document.querySelectorAll('#visitor-play .call .egg')];const n=[...document.querySelectorAll('#visitor-play > p, #visitor-play details.tech > p')].find(p=>/^Your visit key stays/.test(p.textContent));return {h:e.map(b=>Math.round(b.getBoundingClientRect().height)),svg:e.map(b=>Math.round((b.querySelector('svg.hint')||{getBoundingClientRect:()=>({width:0})}).getBoundingClientRect().width)),notice:n?(n.closest('details.tech')?'folded':'open'):'none'}})()`);
+  { const S = medidas.stones || {}; ok((S.h || []).length === 4 && S.h.every((h) => h >= 80) && S.svg.every((w) => w >= 36), 'the four summons are not altar stones (≥ 80 px, figure ≥ 36 px): ' + JSON.stringify(S)); ok(S.notice === 'folded', 'the visit-key notice is not folded into Technical details: ' + S.notice); }
   ok(medidas.odds && medidas.odds.lines === 4 && medidas.odds.seen === 4 && !medidas.odds.folded, 'the odds are not whole and in sight ' + JSON.stringify(medidas.odds));
   await ev('document.getElementById("visitor-summon-tc1").click()');
   ok(await hasta(`${army}.dataset.amEgg === '1'`, 8000), 'the Army button has no static gestation indicator');
@@ -138,6 +144,8 @@ async function main() {
   await ev(openArmy); await espera(500);
   medidas.waves = await ev(`(()=>{const w=[...document.querySelectorAll('#ap-waves .ap-wave')];const s=document.getElementById('ap-workshop');return {n:w.length,canvas:w.filter(b=>b.querySelector('canvas')).length,pressed:w.filter(b=>b.getAttribute('aria-pressed')==='true').length,cap:(document.querySelector('#ap-waves .ap-cap')||{}).textContent,math:(s.querySelector('.ap-math')||{}).textContent,h4:[...s.querySelectorAll('h4')].map(h=>h.textContent),ups:s.querySelectorAll('h4+ul li').length,nodata:!!s.querySelector('[data-state=NO_DATA]'),order:[...document.querySelectorAll('#am-gest,#visitor-play .call,#ap-workshop,#ap-waves')].map(e=>e.id||'call')}})()`);
   const W = medidas.waves || {};
+  medidas.altar = await ev(`(()=>{const sp=document.getElementById('ap-waves'),wk=document.getElementById('ap-workshop'),c=[...document.querySelectorAll('#ap-waves .ap-wave')];return {cards:c.map(b=>[(b.querySelector('.ap-rank')||{}).textContent,(b.querySelector('.ap-role[data-role]')||{}).textContent,(b.querySelector('.ap-skill')||{}).textContent]),spanish:((sp.textContent||'')+' '+(wk.textContent||'')).match(/\\b(pez|centinela|leviatan|heraldo|magico|raro|unico|atlante|cuprico|termico|abismo|sigilo|velocidad|algoritmo)\\b/gi)}})()`);
+  { const A = medidas.altar || {}; ok((A.cards || []).length >= 1 && A.cards.every((c) => /^(Normal|Magic|Rare|Leviathan) · tc[1-4]$/.test(c[0] || '') && /^(Shell|Pincer|Current|Ink|Singer)$/.test(c[1] || '') && (c[2] || '').length > 3), 'a card in My Waves does not say rank, role and skill: ' + JSON.stringify(A.cards)); ok(!A.spanish, 'Workshop or My Waves speaks Spanish: ' + JSON.stringify(A.spanish)); }
   ok(W.n === 1 && W.canvas === 1 && W.pressed === 1, 'My Waves is not a gallery of drawn, selectable waves ' + JSON.stringify(W));
   ok(/^1 of 30 waves · a fight takes up to 10$/.test(W.cap || ''), 'capacity and fight limit not measured: ' + W.cap);
   ok(/^tc1 · \d+ edges · \d+ harmonics · \[/.test(W.math || ''), 'the Workshop does not show the wave math: ' + W.math);
