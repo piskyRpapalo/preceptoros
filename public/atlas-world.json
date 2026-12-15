@@ -1,9 +1,9 @@
 {
  "esquema": "atlas.mundo/1",
  "procedencia": "medido en local por atlas/world.py; sin rutas, sin nombres",
- "medido_el": "2026-12-15T21:54Z",
+ "medido_el": "2026-12-15T21:55Z",
  "maquina": "Linux x86_64 · Python 3.13.18",
- "pruebas_web": 83,
+ "pruebas_web": 85,
  "lenguas": 0,
  "techo_bloque_b": 26214400,
  "gzip_juego_b": null,
