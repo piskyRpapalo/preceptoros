@@ -251,7 +251,9 @@ ok('el shell trae la identidad y el canal', ['/assets/auth.js', '/assets/send.js
 ok('page-comment.js sale del shell (retirada con /play/, corte Norte 7 D)', !rutas.includes('/assets/page-comment.js'));
 // 2026-11-21: the OpenWorld chats (map, classroom, building; offline device guide) are not the retired hub chat; only these exact paths pass.
 const OW_CHATS = ['/game/map_chat.js', '/game/classroom_chat.js', '/game/building_chat.js'];
-ok('el shell YA NO trae nada del hub', !rutas.some(r => !OW_CHATS.includes(r) && /community|benchmark|playground|onboarding|profile|instalar|hub\.json|hitos|chat|caras\//.test(r)));
+// 2026-12-15: /community/ is the game's landing (the two doors), not the retired hub's community.html; only these exact paths pass.
+const TWO_DOORS = ['/community/', '/assets/community_models.js'];
+ok('el shell YA NO trae nada del hub', !rutas.some(r => !OW_CHATS.includes(r) && !TWO_DOORS.includes(r) && /community|benchmark|playground|onboarding|profile|instalar|hub\.json|hitos|chat|caras\//.test(r)));
 // NINGUNA DE LAS DOS FAMILIAS VIAJA YA, y la segunda cayo el 2026-09-20.
 //
 // Los ojos se fueron el 2026-09-05 --los pintaba solo la portada de la raiz,

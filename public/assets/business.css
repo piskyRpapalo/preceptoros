@@ -1,0 +1,66 @@
+/* business.css · Loratelier, the professional face of PreceptorOS. Editorial type, a 12-column grid with a sticky
+   index, generous air, and a background that follows the section in view, mixed only from the house bands (set by
+   house_bands.js from comic_tokens and comic_accents; system colours without it). One primary action; 44 px targets.
+   With reduced motion the background stays paper and nothing transitions. */
+:root{--radius:6px;--radius-l:10px;color-scheme:light;
+  --display:"Avenir Next","Avenir","Futura","Century Gothic","Montserrat","Helvetica Neue","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --t-paper:var(--paper,Canvas);--t-ink:var(--ink,CanvasText);
+  --t-cyan:color-mix(in srgb,var(--cyan,Canvas) 16%,var(--paper,Canvas));
+  --t-ocean:color-mix(in srgb,var(--ocean,CanvasText) 9%,var(--paper,Canvas));
+  --bg-current:var(--t-paper);--fg-current:var(--t-ink)}
+body[data-tone="cyan"]{--bg-current:var(--t-cyan)}
+body[data-tone="ocean"]{--bg-current:var(--t-ocean)}
+body[data-tone="ink"]{--bg-current:var(--t-ink);--fg-current:var(--t-paper)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body.biz{background-color:var(--bg-current);color:var(--fg-current);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;transition:background-color .6s ease,color .6s ease}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:8px;z-index:3;display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;background:var(--t-ink);color:var(--t-paper)}
+a{color:inherit;text-decoration-thickness:2px;text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--red,Highlight);outline-offset:3px}
+.biz-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;max-width:1240px;margin:0 auto;padding:10px 24px;border-bottom:2px solid currentColor}
+.biz-home{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:800 1.1rem/1 var(--display);letter-spacing:-.02em;text-decoration:none}
+.biz-home img{border-radius:var(--radius)}
+.biz-nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none}
+.biz-nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none}
+.biz-nav a:hover{text-decoration:underline}
+main{max-width:1240px;margin:0 auto;padding:0 24px 64px}
+/* the cover: the promise set large, the one action beside it */
+.biz-hero{padding:clamp(48px,10vh,120px) 0 clamp(40px,8vh,96px);border-bottom:2px solid currentColor}
+.biz-kicker{margin:0 0 18px;font:700 .82rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--red-deep,LinkText)}
+.biz-hero h1{margin:0 0 24px;max-width:17ch;font:800 clamp(2.3rem,6.4vw,5.4rem)/.98 var(--display);letter-spacing:-.02em}
+.biz-lead{margin:0 0 32px;max-width:46ch;font-size:clamp(1.05rem,1.6vw,1.3rem);line-height:1.55}
+.biz-actions{display:flex;flex-wrap:wrap;gap:12px;margin:0}
+.biz-primary,.biz-secondary{display:inline-flex;align-items:center;min-height:52px;padding:12px 22px;border:2px solid var(--t-ink);border-radius:var(--radius);font:800 clamp(1rem,1.3vw,1.15rem)/1 var(--display);letter-spacing:-.01em;text-decoration:none;color:var(--t-ink)}
+.biz-primary{background:var(--sun,Highlight);box-shadow:0 5px 0 var(--t-ink)}
+.biz-primary:active{transform:translateY(3px);box-shadow:0 2px 0 var(--t-ink)}
+.biz-secondary{background:var(--t-paper)}
+/* the grid: a sticky index on the left, the narrative on the right */
+.biz-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding-top:56px}
+.biz-index{grid-column:1/4;align-self:start;position:sticky;top:24px;padding-top:8px}
+.biz-index-h{margin:0 0 10px;font:700 .75rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.biz-index ol{margin:0;padding:0;list-style:none;counter-reset:i;border-left:2px solid currentColor}
+.biz-index li{counter-increment:i}
+.biz-index a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;margin-left:-2px;border-left:3px solid transparent;text-decoration:none;font-weight:600;line-height:1.2}
+.biz-index a::before{content:counter(i,decimal-leading-zero);font:700 .75rem/1 var(--mono);opacity:.7}
+.biz-index a[aria-current="true"]{border-left-color:var(--red,Highlight);font-weight:800}
+.biz-flow{grid-column:4/13;min-width:0}
+.biz-section{padding:clamp(48px,9vh,112px) 0;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.biz-section:first-child{padding-top:8px;border-top:0}
+.biz-section h2{margin:0 0 18px;max-width:20ch;font:800 clamp(1.8rem,3.8vw,3rem)/1.02 var(--display);letter-spacing:-.02em}
+.biz-section>p{max-width:60ch;font-size:1.08rem}
+.biz-num{margin:0 0 6px;font:700 .85rem/1 var(--mono);letter-spacing:.06em;opacity:.75}
+.biz-fn{margin:40px 0 4px;font:800 1.35rem/1.1 var(--display);letter-spacing:-.02em}
+.biz-fnline{margin:0;opacity:.85}
+.biz-legend{display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;margin:0 0 18px;max-width:70ch}
+.biz-legend dt{font:700 .9rem/1.5 var(--mono)}.biz-legend dd{margin:0}
+.biz-links{margin:0;padding:0;list-style:none}
+.biz-links a{display:inline-flex;align-items:center;min-height:44px;font:800 1.15rem/1.2 var(--display);letter-spacing:-.01em}
+body[data-tone="ink"] .biz-links a,body[data-tone="ink"] .biz-section a{color:var(--sun,inherit)}
+.biz-foot{max-width:1240px;margin:0 auto;padding:16px 24px;border-top:2px solid currentColor}
+.biz-foot a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:900px){.biz-grid{display:block;padding-top:24px}.biz-index{display:none}.biz-flow{grid-column:auto}}
+@media (max-width:640px){main{padding:0 16px 40px}.biz-top{padding:10px 16px}.biz-legend{grid-template-columns:1fr}.biz-legend dt{margin-top:8px}}
+@media (prefers-reduced-motion:reduce){body.biz{transition:none}.biz-primary:active{transform:none}}
+@media (forced-colors:active){.biz-primary,.biz-secondary{border-color:ButtonText}}

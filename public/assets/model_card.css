@@ -1,0 +1,47 @@
+/* model_card.css · the one model card (model_card.js), for Business and Community alike: a technical panel with a
+   crisp ink edge, its header, a direct comparison with its reference, the spec in figures and a receipt footer.
+   Colours are the house bands when house_bands.js has run (Business) and system colours otherwise (Community).
+   Figures, digests and NO_DATA use a monospaced face with tabular numbers. Nothing moves. */
+.mc{--radius:6px;--radius-s:4px;--c-ink:var(--ink,CanvasText);--c-paper:var(--paper,Canvas);--c-sun:var(--sun,Highlight);--c-red:var(--red-deep,LinkText);
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  display:grid;gap:12px;text-align:left;margin:20px 0;padding:0;border:2px solid var(--c-ink);border-radius:var(--radius);
+  background:var(--c-paper);color:var(--c-ink);line-height:1.5;overflow:hidden}
+.mc>*{margin:0;padding:0 18px}
+.mc-data,.mc-states,.mc-nd,.mc-frac{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:0}
+.mc-head{display:grid;gap:6px;padding:16px 18px 14px;border-bottom:2px solid var(--c-ink)}
+.mc .mc-name{margin:0;font:800 clamp(1.5rem,3vw,2rem)/1.05 var(--display,system-ui,sans-serif);letter-spacing:-.02em}
+.mc .mc-meta{margin:0;font-size:.82rem;opacity:.8}
+.mc .mc-states{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px;margin:4px 0 0;padding:0;list-style:none;font-size:.74rem}
+.mc .mc-states li{margin:0;padding:3px 8px;border:1px solid var(--c-ink);border-style:solid;border-radius:var(--radius-s);font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.mc .mc-states li[data-on="1"]{background:var(--c-ink);color:var(--c-paper)}
+.mc .mc-states li[data-on="1"]::before{content:"✓ "}
+.mc .mc-states li[data-on="0"]{border-style:dashed;font-weight:600}
+.mc-does,.mc-not{max-width:62ch}
+.mc-spec{display:grid;grid-template-columns:minmax(8.5em,max-content) 1fr;gap:6px 18px}
+.mc-spec dt{font-weight:700}.mc-spec dd{margin:0;min-width:0}
+.mc-evidence{display:grid;gap:10px;padding-top:14px!important;border-top:1px solid var(--c-ink)}
+.mc-evidence :is(h3,h4,h5){margin:0;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.mc-compare{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.mc-bar{display:grid;grid-template-columns:minmax(9em,13em) 1fr max-content;align-items:center;gap:10px}
+.mc-who{font-weight:700}
+.mc-track{position:relative;height:14px;border:1px solid var(--c-ink);border-radius:var(--radius-s);overflow:hidden}
+.mc-fill{position:absolute;inset:0 auto 0 0;width:var(--w,0%);background:color-mix(in srgb,var(--c-ink) 35%,var(--c-paper))}
+.mc-win .mc-fill{background:var(--c-ink)}
+.mc-win .mc-who{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--c-sun);text-underline-offset:3px}
+.mc-frac{font-weight:700}
+.mc-verdict{max-width:62ch}
+.mc-nd{display:inline-block;padding:0 6px;border:1px dashed var(--c-ink);border-radius:var(--radius-s);font-size:.85em;font-weight:700}
+.mc-receipt{display:grid;gap:6px;padding:12px 18px 16px!important;border-top:2px solid var(--c-ink);background:color-mix(in srgb,var(--c-ink) 6%,var(--c-paper))}
+.mc-hash{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.mc-hash code{font-size:.95rem;font-weight:700}
+.mc-k{font-family:var(--mono);font-size:.8rem}
+.mc-copy{min-height:44px;padding:6px 14px;border:2px solid var(--c-ink);border-radius:var(--radius-s);background:var(--c-paper);color:var(--c-ink);font:700 .85rem/1 var(--mono);cursor:pointer}
+.mc-copy:hover{background:var(--c-ink);color:var(--c-paper)}
+.mc-said{font-size:.85rem}
+.mc-small{font-size:.88rem;opacity:.85}
+.mc-try{padding-bottom:16px!important}
+.mc-go{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid currentColor;border-radius:var(--radius-s);font-weight:800;color:inherit}
+.mc-nodata{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700}
+.mc a:focus-visible,.mc-go:focus-visible,.mc-copy:focus-visible{outline:3px solid var(--c-red);outline-offset:2px}
+@media (max-width:520px){.mc-spec{grid-template-columns:1fr}.mc-spec dt{margin-top:6px}.mc-bar{grid-template-columns:1fr max-content}.mc-track{grid-column:1/-1;grid-row:2}}
+@media (forced-colors:active){.mc .mc-states li[data-on="1"]{background:CanvasText;color:Canvas}.mc-fill,.mc-win .mc-fill{background:CanvasText;forced-color-adjust:none}}

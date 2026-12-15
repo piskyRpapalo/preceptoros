@@ -86,7 +86,7 @@ async function main() {
   };
 
   // Landing: off, one press on (welcome spoken, choice kept).
-  await ir('/');
+  await ir('/community/');
   // The focused skip link must be above the scrollable intro, including narrow screens.
   medidas.skipFocus = [];
   for (const width of [320, 360, 420]) {
@@ -173,7 +173,7 @@ async function main() {
     'embedded OpenWorld failed to speak the visible place after Play: ' + JSON.stringify(medidas.embedded.after));
 
   // Off again: kept, and the world stays silent.
-  await ir('/'); await ev(`document.getElementById('sound-first').scrollIntoView({ block: 'center' })`); await espera(200);
+  await ir('/community/'); await ev(`document.getElementById('sound-first').scrollIntoView({ block: 'center' })`); await espera(200);
   const xy2 = (await lee()).btn.xy; await raton(xy2[0], xy2[1]);
   const off = await hasta((m) => m.kept === 'off'); medidas.off = { pressed: off.btn.pressed, kept: off.kept, said: off.said };
   ok(off.btn.pressed === 'false' && off.kept === 'off' && off.said.length === 0, 'landing: a second press does not turn sound off: ' + JSON.stringify(medidas.off));
@@ -187,7 +187,7 @@ async function main() {
   // No voice in this browser: said, never faked.
   await cmd('Page.removeScriptToEvaluateOnNewDocument', { identifier: guion });
   guion = (await cmd('Page.addScriptToEvaluateOnNewDocument', { source: SIN_VOZ })).result.identifier;
-  await ir('/');
+  await ir('/community/');
   const sin = await lee(); medidas.noVoice = sin.btn && { text: sin.btn.text, off: sin.btn.off };
   ok(sin.btn && sin.btn.off && sin.btn.text === 'Sound · NO_DATA · this browser has no voice', 'no voice: the switch does not say NO_DATA: ' + JSON.stringify(medidas.noVoice));
 

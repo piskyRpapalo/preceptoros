@@ -1,4 +1,4 @@
-const VERSION = 'preceptoros-2026-25-qy';
+const VERSION = 'preceptoros-2026-25-qz';
 const SHELL = 'shell-' + VERSION;
 const OBRA = 'obra-' + VERSION;
 
@@ -7,6 +7,7 @@ importScripts('/sw-listas.js?v=' + VERSION);
 function rutasDelShell() {
   // Recencia y canon ingles (2026-10-25): las nueve portadas de lengua son 301 a `/`.
   // Sello 2026-10-28 (corte Norte 7, pieza C): /play/ sale del shell; el juego viejo ya no se precachea.
+  // 2026-12-15: /community/ (the game's landing) and /business/ ride in the landing list of sw-listas.js.
   return ['/', '/manifest.webmanifest'].concat(HUB);
 }
 
@@ -29,7 +30,7 @@ function precachear(cache, rutas) {
 // Other optional assets may fail individually, but these navigations are critical,
 // and each must have arrived fresh in this attempt (not from a previous one).
 function comprobarShellCritico(frescas) {
-  return Promise.all(['/', '/openworld/', '/get-the-app/'].map(r => {
+  return Promise.all(['/', '/community/', '/openworld/', '/get-the-app/'].map(r => {
     if (frescas.indexOf(r) < 0) throw new Error('FAIL_CLOSED(root_shell_missing:' + r + ')');
   }));
 }

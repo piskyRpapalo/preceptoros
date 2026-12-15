@@ -87,7 +87,7 @@ test('D1 · /get-the-app/ only says what release.json says', () => {
 
 test('D1 · the map no longer sends players to the app guide (2026-12-13; was: Settings links it, 2026-11-09)', () => {
   if (leer('public/game/settings_sheet.js').includes("'/get-the-app/'")) { throw new Error('Settings still sends the player to /get-the-app/'); }
-  const portada = leer('public/index.html');
+  const portada = leer('public/community/index.html');
   if (/id="(doors|tools-dispositivo|release)"/.test(portada)) { throw new Error('old landing blocks are back'); }
 });
 
@@ -168,7 +168,7 @@ test('SABOTAGE Android download: absent or fabricated hash keeps APK lane closed
 // downloads and their honest labels, reached by address only. The download page's own laws below are unchanged.
 test('Homepage starts a New game and no longer offers the app; /get-the-app/ keeps the honest downloads', () => {
   const native = R.native;
-  const home = leer('public/index.html'), js = leer('public/assets/three_actions.js');
+  const home = leer('public/community/index.html'), js = leer('public/assets/three_actions.js');
   if (/id="(native-app-cta|dayd-download|dayd-companion|ta-update)"/.test(home)) throw new Error('homepage still offers the app');
   if (home.includes(native.source_url) || /\.apk"/.test(home)) throw new Error('homepage links an APK');
   if (!/<section id="new-game"[\s\S]*?role="radiogroup"/.test(home)) throw new Error('homepage lacks the New game crab choice');
@@ -222,7 +222,7 @@ test('SABOTAGE Native v7 · wrong hash, URL and release status all turn the judg
 
 // Lisbon table: a visitor can reach every honest door without mistaking an accepted PR for a LIVE node.
 test('LISBON · three visitor doors, Companion docs and mapped/online distinction', () => {
-  const home = leer('public/index.html');
+  const home = leer('public/community/index.html');
   const app = leer('public/get-the-app/index.html');
   const CP = createRequire(import.meta.url)('../public/game/colony_page.js');
   const statement = CP.voz({nodes:3, edificios:0, bots:[]}, 0, false)[0];

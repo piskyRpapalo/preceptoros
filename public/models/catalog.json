@@ -1,0 +1,89 @@
+{
+  "schema": "preceptoros.model-card/1",
+  "note": "One public contract for every face of PreceptorOS: Business (/business/) and Community (/community/) read this file through /assets/model_card.js and nothing else. A card is model id + version + task + evaluation version + receipt. Four states stay separate: listed, verified in the LAB, reproducible demo with a receipt, live demo available. A value nobody measured is NO_DATA with its cause. A digest identifies bytes; it is not a signature.",
+  "updated": "2026-12-15",
+  "functions": [
+    { "id": "navigation", "name": "Navigation", "line": "Small models that choose a move on a map, beside a rule that already knows the answer." },
+    { "id": "guidance", "name": "Guidance", "line": "Short help answers grounded in the page you are on." }
+  ],
+  "models": [
+    {
+      "id": "nav0",
+      "name": "NAV0",
+      "version": "2026-12-15",
+      "function": "navigation",
+      "task": "grid-next-move",
+      "does": "Predicts the next move on a grid: two coordinates in, one of five actions out.",
+      "does_not": "It does not beat the deterministic rule it is compared with. It does not move players, change the map or control any service. It is not a chat model.",
+      "architecture": "Dense network 2 → 32 → 32 → 5",
+      "parameters": 1317,
+      "size": "8.09 kB checkpoint (decimal; may include training state)",
+      "runs_on": "CPU. Trained and tested in the owner's LAB; not served from this site.",
+      "compared_with": "The deterministic rule for the same grid",
+      "states": {
+        "listed": true,
+        "lab_verified": true,
+        "reproducible_demo": { "available": false, "cause": "weights_and_evaluation_set_not_published" },
+        "live_demo": { "available": false, "cause": "no_authorized_public_node" }
+      },
+      "evidence": {
+        "eval_version": "lab-2026-12-15",
+        "set": "881 grid cases from the LAB (the set itself is not published: NO_DATA)",
+        "result": { "correct": 878, "total": 881 },
+        "reference": { "name": "Deterministic rule", "correct": 881, "total": 881 },
+        "verdict": "The rule wins. NAV0 is kept as a shadow guide to compare against, never to replace the rule.",
+        "weights": "Own weights trained in the LAB; checkpoint of 2026-12-15; not published.",
+        "limits": "Measured on one grid task and one LAB set. Nothing here measures other maps, other tasks or a live player.",
+        "energy": {
+          "inference_wh": { "value": null, "cause": "not_measured" },
+          "training_wh": { "value": null, "cause": "not_measured" },
+          "observed_note": "Energy observed at the rack and Wh attributable to one run are different numbers; neither is measured for this model yet."
+        }
+      },
+      "receipt": {
+        "source": "LAB relay of 2026-12-15, reported by the owner",
+        "sha256": "cec0a51cfbb793fad35fa217647a9b8485207ca38538ba774ed8f696d89b9ffc",
+        "observed": "2026-12-15"
+      }
+    },
+    {
+      "id": "web-guide",
+      "name": "Map guide",
+      "version": "20261109-Q4_K_M",
+      "function": "guidance",
+      "task": "map-help-answers",
+      "does": "Answers short questions about the OpenWorld map in one or two sentences, using the page's own labels as facts.",
+      "does_not": "It does not play, sign or spend for anyone. Movement and mission answers come from the page, not from the model, and are labelled that way. It can be wrong; when the facts are missing it should say NO_DATA.",
+      "architecture": "SmolLM2-135M-Instruct with a LoRA adapter (r16), quantized Q4_K_M",
+      "parameters": 135000000,
+      "size": "105,453,984 bytes in five chunks",
+      "runs_on": "Your own browser, on your CPU (WebAssembly, wllama 3.8.1), after you consent to the download. Nothing is sent to a server.",
+      "compared_with": "The same base model without the adapter",
+      "states": {
+        "listed": true,
+        "lab_verified": { "value": false, "cause": "score_declared_by_manifest_not_rerun_in_lab" },
+        "reproducible_demo": { "available": true, "where": "/openworld/", "receipt": "/models/web-node/manifest.json" },
+        "live_demo": { "available": false, "cause": "runs_only_in_your_browser" }
+      },
+      "evidence": {
+        "eval_version": "manifest-2026-11-09",
+        "set": "32 strict questions about this map (declared in the manifest; not re-run by the LAB)",
+        "result": { "correct": 19, "total": 32 },
+        "reference": { "name": "Base model without the adapter", "correct": 2, "total": 32 },
+        "verdict": "Declared, not verified: the LAB has not re-run this score.",
+        "weights": "SmolLM2-135M-Instruct (Apache-2.0, Hugging Face) tuned on this map's sourced facts of 2026-11-09; release rights of the tuned weights not independently reviewed: NO_DATA.",
+        "limits": "A 135M model invents when it lacks facts. Page-control and mission answers are the page's, not the model's, and must not be counted as model accuracy.",
+        "energy": {
+          "inference_wh": { "value": null, "cause": "runs_on_visitor_device_not_measured" },
+          "training_wh": { "value": null, "cause": "not_measured" },
+          "observed_note": "Inference runs on your device, so its energy is yours and is not measured here."
+        }
+      },
+      "receipt": {
+        "source": "/models/web-node/manifest.json (SHA-256 for every byte that runs)",
+        "sha256": "9b0472578bcb2c3cf861900d21a09fe533fde659035a902927f54b4425dcf4aa",
+        "observed": "2026-11-09"
+      }
+    }
+  ]
+}

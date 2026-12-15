@@ -31,7 +31,7 @@ const until = async (c, ms = 9000) => { for (let i = 0; i < ms / 150; i++) { if 
 const W = +(process.env.W || 390), H = +(process.env.H || 844), fails = [], out = {};
 await cmd('Runtime.enable');
 await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 });
-await cmd('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/' });
+await cmd('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/community/' });
 if (!(await until("document.querySelectorAll('#crab-pick svg').length===5", 20000))) { fails.push('the five crabs were never drawn on the landing'); }
 out.card = await ev(`(()=>{const o=[...document.querySelectorAll('#crab-pick .crab-opt')];return {n:o.length,small:o.filter(x=>{const r=x.getBoundingClientRect();return r.width<44||r.height<44}).length}})()`);
 if (!out.card || out.card.n !== 5 || out.card.small) { fails.push('the card does not offer five crabs of 44 px: ' + JSON.stringify(out.card)); }

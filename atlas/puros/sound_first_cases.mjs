@@ -55,7 +55,7 @@ test('a queued line does not cancel the one being said', () => {
 });
 
 test('the landing: the switch is a 1-press control placed before the single door', () => {
-  const html = page('index.html');
+  const html = page('community/index.html');
   assert.ok(html.indexOf('id="sound-first"') > 0 && html.indexOf('id="sound-first"') < html.indexOf('id="start"'));
   assert.match(html, /<button type="button" id="sound-first" class="sound-first" aria-pressed="false">/);
   assert.equal((html.match(/class="start"/g) || []).length, 1);

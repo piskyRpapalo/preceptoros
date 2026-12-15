@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(repo, 'public/get-the-app/index.html'), 'utf8');
 const js = fs.readFileSync(process.env.UPDATE_TEST_JS_SOURCE || path.join(repo, 'public/assets/three_actions.js'), 'utf8');
-const landing = fs.readFileSync(path.join(repo, 'public/index.html'), 'utf8');
+const landing = fs.readFileSync(path.join(repo, 'public/community/index.html'), 'utf8');
 const androidStart = js.indexOf('    android: {');
 const ubuntuStart = js.indexOf('    ubuntu: {');
 const android = js.slice(androidStart, ubuntuStart);

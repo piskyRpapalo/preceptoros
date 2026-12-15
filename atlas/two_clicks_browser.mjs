@@ -70,7 +70,7 @@ async function main() {
   };
   await cmd('Runtime.enable'); await cmd('Page.enable'); await cmd('Network.enable');
   await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  await cmd('Page.navigate', { url: origen + '/' }); await espera(1200);
+  await cmd('Page.navigate', { url: origen + '/community/' }); await espera(1200);
 
   // --- Step 1: Verify the landing door label and accessibility ---
   const puerta = await evDirect("(() => { const a = document.querySelector('a.start[href=\"/openworld/\"]'); return a ? a.textContent : null; })()");
@@ -277,7 +277,7 @@ async function main() {
   });
   ok(!!injected.result?.identifier, 'CDP failed to install negative cryptography fixture before navigation');
   // Navigate fresh to landing so the iframe loads with the poisoned crypto
-  await cmd('Page.navigate', { url: origen + '/' });
+  await cmd('Page.navigate', { url: origen + '/community/' });
   await espera(2000);
   // Click Sign HITL — should fail with NO_DATA because crypto.subtle.verify returns false
   await clic('a.start[href="/openworld/"]');
