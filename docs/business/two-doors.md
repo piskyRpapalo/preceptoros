@@ -124,12 +124,34 @@ It has three sabotages, each RED: `vivo` (a catalog that claims a live NAV0), `d
 
 The six landing browser tests navigate to `/community/`.
 
-## Open item that blocks merge: the page ceiling
+## The page ceiling (signed)
 
-`test_web.Estructura.test_maximo_ocho_paginas` allows 10 content pages. That ceiling is a signed limit («subirlo exige firma»), and this candidate counts 12 (`business/` and `community/` are new). The test stays red and the ceiling was not changed. The Sovereign can resolve it in one of two ways:
+`test_web.Estructura.test_maximo_ocho_paginas` allowed 10 content pages, and raising it needs a signature. The Sovereign signed the fourth amnesty in chat on 2026-12-15 (PR #1116): from 10 to 12, for `/business/` and `/community/`. The 13th page still needs a signature.
 
-- sign a raise from 10 to 12;
-- name two pages to retire.
+## Editorial finish of /business/ (Sovereign 2026-12-15)
+
+- **Background that follows the scroll.** Each section names a tone (`paper`, `cyan`, `ocean`, `ink`). One `IntersectionObserver` in `business.js` writes the tone of the section in view on `<body>`, and `business.css` mixes it only from the house bands. The colour changes with a 0.6 s transition.
+  - The tones run: paper for the promise, a soft cyan for the catalog and «Try a model», a soft ocean for «How to read a card», local models and telemetry, paper for solar-first operation and software, and ink inverted for Integration and the public Mesa.
+  - With `prefers-reduced-motion: reduce` the background stays paper and nothing transitions. The index still marks the section in view.
+- **Type.** Headlines use a geometric or grotesque system face at weight 800, tracking −0.02em, sized with `clamp()`. No web font is fetched. Card figures, digests, states and NO_DATA use a monospaced face with `tabular-nums`.
+- **Layout.** A 12-column grid on desktop: a sticky section index on the left (columns 1–3) and the narrative on the right (columns 4–12). Below 900 px it collapses to one column. Every section has generous vertical air.
+- **The shared card, on both faces.** It is a technical panel with a crisp ink edge, laid out in four parts:
+  1. a header with the name, version and states;
+  2. a direct comparison: one bar per side, each the share correct, with the winner named (for NAV0: «Deterministic rule · wins»);
+  3. the spec in figures;
+  4. a receipt footer with the digest shortened (`cec0a51c…9b9ffc`), the whole digest in its title and accessible name, and a native 44 px «Copy SHA-256» button that uses the Clipboard API with a spoken status.
+
+  NO_DATA values wear their own dashed badge. The contract on each card (`data-contract`) did not change, so Community still matches Business byte for byte.
+- **Laws.** `business_doors_browser` now also checks, at 1280×800:
+  - the tone at the catalog is cyan and at Integration is ink, and the background differs between them;
+  - the index is sticky and marks Integration when it is in view;
+  - figures are monospaced with tabular numbers;
+  - the comparison names the rule as the winner;
+  - the digest is shortened, the whole one is available, and the copy button is 44 px;
+  - NO_DATA is marked apart;
+  - with reduced motion the background stays paper with no transition.
+
+  New sabotage: `sin_calma` (reduced motion ignored) is RED.
 
 ## How to retire this
 

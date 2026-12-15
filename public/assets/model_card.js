@@ -33,37 +33,59 @@
   root.AtlasModelCard = api;
   var doc = root.document;
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
-  function row(dl, k, v) { dl.append(el('dt', null, k), el('dd', null, v)); }
-  // card(m, opts) → <article> for one model. opts.level sets the heading level (2 or 3) so each page keeps its outline.
+  // a value nobody measured wears its own badge, so NO_DATA never reads like a number
+  function val(v) { var t = String(v); if (/^NO_DATA/.test(t)) { return el('span', 'mc-nd', t); } return doc.createTextNode(t); }
+  function row(dl, k, v, mono) { var dd = el('dd', mono ? 'mc-data' : null); dd.append(val(v)); dl.append(el('dt', null, k), dd); }
+  function short(h) { return h && h.length > 16 ? h.slice(0, 8) + '…' + h.slice(-6) : h; }
+  // bar(label, r, wins) → one line of the comparison: who, a bar as long as the share correct, the fraction in figures
+  function bar(label, r, wins) {
+    var li = el('li', 'mc-bar' + (wins ? ' mc-win' : '')), share = r && r.total ? r.correct / r.total : 0;
+    var who = el('span', 'mc-who', label + (wins ? ' · wins' : '')), track = el('span', 'mc-track'), fill = el('span', 'mc-fill');
+    track.setAttribute('aria-hidden', 'true'); fill.style.setProperty('--w', (Math.round(share * 1000) / 10) + '%'); track.append(fill);
+    li.append(who, track, el('span', 'mc-data mc-frac', fraction(r))); return li;
+  }
+  // card(m, opts) → <article> for one model: a header (name, version, states), what it does and does not, its spec in
+  // figures, the evidence as a direct comparison with its reference, and a receipt footer with the digest to copy.
+  // opts.level sets the heading level (2 or 3) so each page keeps its outline. The words and figures are the contract's.
   function card(m, opts) {
-    opts = opts || {}; var e = m.evidence || {}, rc = m.receipt || {}, c = contract(m);
+    opts = opts || {}; var e = m.evidence || {}, rc = m.receipt || {}, c = contract(m), L = opts.level || 3;
     var a = el('article', 'mc'); a.id = 'model-' + m.id; a.dataset.model = m.id; a.dataset.version = m.version;
     a.dataset.contract = JSON.stringify(c);
-    var h = el('h' + (opts.level || 3), 'mc-name', m.name); a.setAttribute('aria-labelledby', a.id + '-h'); h.id = a.id + '-h';
-    var meta = el('p', 'mc-meta', 'Version ' + m.version + ' · task ' + m.task + ' · evaluation ' + (e.eval_version || nodata('none')));
+    var head = el('header', 'mc-head'), h = el('h' + L, 'mc-name', m.name); h.id = a.id + '-h'; a.setAttribute('aria-labelledby', h.id);
+    var meta = el('p', 'mc-meta mc-data', 'v ' + m.version + ' · ' + m.task + ' · eval ' + (e.eval_version || nodata('none')));
     var st = el('ul', 'mc-states'); st.setAttribute('aria-label', 'States of ' + m.name);
     states(m).forEach(function (s) { var li = el('li', null, s.text); li.dataset.state = s.key; li.dataset.on = s.on ? '1' : '0'; st.append(li); });
+    head.append(h, meta, st);
     var does = el('p', 'mc-does'); does.append(el('strong', null, 'What it does. '), m.does);
     var not = el('p', 'mc-not'); not.append(el('strong', null, 'What it does not do. '), m.does_not);
     var spec = el('dl', 'mc-spec');
-    row(spec, 'Architecture', m.architecture); row(spec, 'Parameters', m.parameters != null ? Number(m.parameters).toLocaleString('en') : nodata('not stated'));
-    row(spec, 'Size', m.size || nodata('not stated')); row(spec, 'Runs on', m.runs_on); row(spec, 'Compared with', m.compared_with);
+    row(spec, 'Architecture', m.architecture, true); row(spec, 'Parameters', m.parameters != null ? Number(m.parameters).toLocaleString('en') : nodata('not stated'), true);
+    row(spec, 'Size', m.size || nodata('not stated'), true); row(spec, 'Runs on', m.runs_on); row(spec, 'Compared with', m.compared_with);
     var ev = el('section', 'mc-evidence'); ev.setAttribute('aria-label', 'Evidence for ' + m.name);
-    ev.append(el('h' + ((opts.level || 3) + 1), null, 'Evidence'));
-    var t = el('table', 'mc-table'); var cap = el('caption', null, 'Evaluation ' + (e.eval_version || '') + ' · ' + (e.set || nodata('set not stated'))); t.append(cap);
-    var head = el('tr'); head.append(el('th', null, 'Who'), el('th', null, 'Correct')); head.children[0].scope = 'col'; head.children[1].scope = 'col';
-    var r1 = el('tr'), r2 = el('tr'); var th1 = el('th', null, m.name), th2 = el('th', null, (e.reference && e.reference.name) || 'Reference'); th1.scope = 'row'; th2.scope = 'row';
-    r1.append(th1, el('td', null, fraction(e.result))); r2.append(th2, el('td', null, e.reference ? fraction(e.reference) : nodata('no reference')));
-    var tb = el('tbody'); tb.append(r1, r2); var th = el('thead'); th.append(head); t.append(th, tb);
+    ev.append(el('h' + (L + 1), null, 'Evidence'), el('p', 'mc-small mc-data', 'Evaluation ' + (e.eval_version || '') + ' · ' + (e.set || nodata('set not stated'))));
+    var mine = e.result ? e.result.correct / e.result.total : -1, ref = e.reference && e.reference.total ? e.reference.correct / e.reference.total : -1;
+    var cmp = el('ul', 'mc-compare'); cmp.setAttribute('aria-label', 'Correct answers, ' + m.name + ' against its reference');
+    cmp.append(bar(m.name, e.result, mine > ref && ref >= 0), e.reference ? bar(e.reference.name || 'Reference', e.reference, ref > mine) : el('li', 'mc-bar', nodata('no reference')));
+    var verdict = el('p', 'mc-verdict'); verdict.append(el('strong', null, 'Verdict. '), e.verdict || nodata('none'));
     var ed = el('dl', 'mc-spec');
-    row(ed, 'Verdict', e.verdict || nodata('none')); row(ed, 'Weights', e.weights || nodata('not stated')); row(ed, 'Limits', e.limits || nodata('not stated'));
-    var en = e.energy || {}; row(ed, 'Inference energy', energy(en.inference_wh)); row(ed, 'Training energy', energy(en.training_wh));
+    row(ed, 'Weights', e.weights || nodata('not stated')); row(ed, 'Limits', e.limits || nodata('not stated'));
+    var en = e.energy || {}; row(ed, 'Inference energy', energy(en.inference_wh), true); row(ed, 'Training energy', energy(en.training_wh), true);
     if (en.observed_note) { row(ed, 'About energy', en.observed_note); }
-    row(ed, 'Receipt', (rc.source || nodata('no receipt')) + (rc.observed ? ' · ' + rc.observed : ''));
-    var sha = el('dd', 'mc-sha'); var code = el('code', null, rc.sha256 || nodata('no digest')); sha.append(code, el('span', 'mc-small', ' A digest identifies bytes; it is not a signature.'));
-    ed.append(el('dt', null, 'SHA-256'), sha);
-    ev.append(t, ed);
-    a.append(h, meta, st, does, not, spec, ev);
+    ev.append(cmp, verdict, ed);
+    var foot = el('footer', 'mc-receipt'); foot.setAttribute('aria-label', 'Receipt for ' + m.name);
+    var src = el('p', 'mc-small', 'Receipt · ' + (rc.source || nodata('no receipt')) + (rc.observed ? ' · ' + rc.observed : ''));
+    var line = el('p', 'mc-hash');
+    if (rc.sha256) {
+      var code = el('code', 'mc-data', short(rc.sha256)); code.title = rc.sha256; code.setAttribute('aria-label', 'SHA-256 ' + rc.sha256);
+      var copy = el('button', 'mc-copy', 'Copy SHA-256'); copy.type = 'button'; var said = el('span', 'mc-said'); said.setAttribute('role', 'status');
+      copy.addEventListener('click', function () {
+        var done = function (ok) { said.textContent = ok ? 'Copied.' : 'Copy unavailable here: select the digest instead.'; };
+        try { root.navigator.clipboard.writeText(rc.sha256).then(function () { done(true); }, function () { done(false); }); } catch (x) { done(false); }
+      });
+      line.append(el('span', 'mc-k', 'SHA-256 '), code, ' ', copy, ' ', said);
+    } else { line.append(val(nodata('no digest'))); }
+    foot.append(src, line, el('p', 'mc-small', 'A digest identifies bytes; it is not a signature.'));
+    a.append(head, does, not, spec, ev, foot);
     var rd = (m.states || {}).reproducible_demo || {};
     if (rd.available && rd.where && opts.demoLink !== false) { var p = el('p', 'mc-try'); var l = el('a', 'mc-go', 'Try it in your browser'); l.href = rd.where; p.append(l, el('span', 'mc-small', ' · it runs on your device after you consent to the download.')); a.append(p); }
     return a;

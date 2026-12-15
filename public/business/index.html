@@ -31,68 +31,91 @@
   <nav aria-label="Sections">
     <ul class="biz-nav">
       <li><a href="#catalog">Models</a></li>
-      <li><a href="#topics">What we work on</a></li>
+      <li><a href="#local">What we work on</a></li>
       <li><a href="#integrate">Integration</a></li>
       <li><a href="/community/">OpenWorld</a></li>
     </ul>
   </nav>
 </header>
 <main id="main">
-  <section class="biz-hero" aria-labelledby="hero-h">
+  <section class="biz-hero" data-tone="paper" aria-labelledby="hero-h">
     <p class="biz-kicker">Loratelier · a workshop of local models</p>
     <h1 id="hero-h">We build small models for one job each, and they run on your own hardware.</h1>
     <p class="biz-lead">No cloud dependency, no inflated claims: every model comes with what it does, what it does not do, how it compared with a conventional method, and NO_DATA wherever nothing was measured.</p>
     <p class="biz-actions"><a class="biz-primary" href="#try">Try a model</a> <a class="biz-secondary" href="#integrate">Talk about an integration</a></p>
   </section>
-
-  <section id="catalog" class="biz-section" aria-labelledby="catalog-h">
-    <h2 id="catalog-h">Models by function</h2>
-    <p>Each card is one contract: model, version, task, evaluation version and receipt. The same card appears in OpenWorld, from the same file, with the same numbers.</p>
-    <h3 id="fn-navigation" class="biz-fn">Navigation</h3>
-    <p class="biz-fnline">Small models that choose a move on a map, beside a rule that already knows the answer.</p>
-    <div id="cards-navigation" class="biz-cards" data-function="navigation"><p class="mc-nodata">Loading the model card…</p></div>
-    <h3 id="fn-guidance" class="biz-fn">Guidance</h3>
-    <p class="biz-fnline">Short help answers grounded in the page you are on.</p>
-    <div id="cards-guidance" class="biz-cards" data-function="guidance"><p class="mc-nodata">Loading the model card…</p></div>
-    <noscript><p>The cards need JavaScript to draw. Their source is public: <a href="/models/catalog.json">/models/catalog.json</a>.</p></noscript>
-  </section>
-
-  <section id="try" class="biz-section biz-try" aria-labelledby="try-h">
-    <h2 id="try-h">Try a model</h2>
-    <p><strong>Map guide</strong> is the one you can run today: it downloads once, after you agree, and answers on your own CPU inside OpenWorld. Nothing you type leaves your device.</p>
-    <p><a class="biz-primary" href="/openworld/">Open OpenWorld and ask the guide</a></p>
-    <p><strong>NAV0</strong> has no public demo yet: its weights and its test set are not published, and no authorized node serves it. When one exists, this page will say so; until then it says <em>not available</em>, never <em>live</em>.</p>
-  </section>
-
-  <section id="read" class="biz-section" aria-labelledby="read-h">
-    <h2 id="read-h">How to read a card</h2>
-    <dl class="biz-legend">
-      <dt>Listed</dt><dd>The card is published. It says nothing yet about quality.</dd>
-      <dt>Verified in the LAB</dt><dd>The result was measured in the LAB on a stated set, against a stated reference.</dd>
-      <dt>Reproducible demo with receipt</dt><dd>You can run it yourself, and every byte that runs has a published digest.</dd>
-      <dt>Live demo available</dt><dd>An authorized node answers now. No card claims this without such a node.</dd>
-    </dl>
-    <p>Training and inference are separate rows, and so are energy observed at the rack and Wh attributable to one run. A missing value is shown as NO_DATA with its cause.</p>
-  </section>
-
-  <section id="topics" class="biz-section" aria-labelledby="topics-h">
-    <h2 id="topics-h">What we work on</h2>
-    <ul class="biz-topics">
-      <li><h3>Local models</h3><p>Small models with our own weights for a defined task, compared with the conventional method for that task. If the rule wins, the card says the rule wins.</p></li>
-      <li><h3>Telemetry</h3><p>Readings that carry their source and their time. A sensor that did not answer is NO_DATA, not a guess.</p></li>
-      <li><h3>Solar-first operation</h3><p>The rack is planned around solar power. That is a way to operate and to measure, not a label: energy figures appear only when they were measured.</p></li>
-      <li><h3>Software and collaborations</h3><p>Model cards, harnesses and integrations with explicit, limited operations. A model advises; it never signs or spends for you.</p></li>
-    </ul>
-  </section>
-
-  <section id="integrate" class="biz-section" aria-labelledby="integrate-h">
-    <h2 id="integrate-h">Integration</h2>
-    <p>To propose an integration or a collaboration, open a conversation in the public Mesa. To reproduce one of our measurements on your own machine, follow the LAB's contribution guide.</p>
-    <ul class="biz-links">
-      <li><a href="https://github.com/piskyRpapalo/preceptoros-public-mesa">Public Mesa on GitHub</a></li>
-      <li><a href="https://github.com/piskyRpapalo/lab/blob/main/docs/contributing-local-benchmarks.md">Reproduce a benchmark (LAB guide)</a></li>
-    </ul>
-  </section>
+  <div class="biz-grid">
+    <aside class="biz-index" aria-label="On this page">
+      <p class="biz-index-h">On this page</p>
+      <ol>
+        <li><a href="#catalog">Models by function</a></li>
+        <li><a href="#try">Try a model</a></li>
+        <li><a href="#read">How to read a card</a></li>
+        <li><a href="#local">Local models</a></li>
+        <li><a href="#telemetry">Telemetry</a></li>
+        <li><a href="#solar">Solar-first operation</a></li>
+        <li><a href="#software">Software and collaborations</a></li>
+        <li><a href="#integrate">Integration</a></li>
+      </ol>
+    </aside>
+    <div class="biz-flow">
+      <section id="catalog" class="biz-section" data-tone="cyan" aria-labelledby="catalog-h">
+        <h2 id="catalog-h">Models by function</h2>
+        <p>Each card is one contract: model, version, task, evaluation version and receipt. The same card appears in OpenWorld, from the same file, with the same numbers.</p>
+        <h3 id="fn-navigation" class="biz-fn">Navigation</h3>
+        <p class="biz-fnline">Small models that choose a move on a map, beside a rule that already knows the answer.</p>
+        <div id="cards-navigation" class="biz-cards" data-function="navigation"><p class="mc-nodata">Loading the model card…</p></div>
+        <h3 id="fn-guidance" class="biz-fn">Guidance</h3>
+        <p class="biz-fnline">Short help answers grounded in the page you are on.</p>
+        <div id="cards-guidance" class="biz-cards" data-function="guidance"><p class="mc-nodata">Loading the model card…</p></div>
+        <noscript><p>The cards need JavaScript to draw. Their source is public: <a href="/models/catalog.json">/models/catalog.json</a>.</p></noscript>
+      </section>
+      <section id="try" class="biz-section" data-tone="cyan" aria-labelledby="try-h">
+        <h2 id="try-h">Try a model</h2>
+        <p><strong>Map guide</strong> is the one you can run today: it downloads once, after you agree, and answers on your own CPU inside OpenWorld. Nothing you type leaves your device.</p>
+        <p><a class="biz-primary" href="/openworld/">Open OpenWorld and ask the guide</a></p>
+        <p><strong>NAV0</strong> has no public demo yet: its weights and its test set are not published, and no authorized node serves it. When one exists, this page will say so; until then it says <em>not available</em>, never <em>live</em>.</p>
+      </section>
+      <section id="read" class="biz-section" data-tone="ocean" aria-labelledby="read-h">
+        <h2 id="read-h">How to read a card</h2>
+        <dl class="biz-legend">
+          <dt>Listed</dt><dd>The card is published. It says nothing yet about quality.</dd>
+          <dt>Verified in the LAB</dt><dd>The result was measured in the LAB on a stated set, against a stated reference.</dd>
+          <dt>Reproducible demo with receipt</dt><dd>You can run it yourself, and every byte that runs has a published digest.</dd>
+          <dt>Live demo available</dt><dd>An authorized node answers now. No card claims this without such a node.</dd>
+        </dl>
+        <p>Training and inference are separate rows, and so are energy observed at the rack and Wh attributable to one run. A missing value is shown as NO_DATA with its cause.</p>
+      </section>
+      <section id="local" class="biz-section" data-tone="ocean" aria-labelledby="local-h">
+        <p class="biz-num">01</p>
+        <h2 id="local-h">Local models</h2>
+        <p>Small models with our own weights for a defined task, compared with the conventional method for that task. If the rule wins, the card says the rule wins.</p>
+      </section>
+      <section id="telemetry" class="biz-section" data-tone="ocean" aria-labelledby="telemetry-h">
+        <p class="biz-num">02</p>
+        <h2 id="telemetry-h">Telemetry</h2>
+        <p>Readings that carry their source and their time. A sensor that did not answer is NO_DATA, not a guess.</p>
+      </section>
+      <section id="solar" class="biz-section" data-tone="paper" aria-labelledby="solar-h">
+        <p class="biz-num">03</p>
+        <h2 id="solar-h">Solar-first operation</h2>
+        <p>The rack is planned around solar power. That is a way to operate and to measure, not a label: energy figures appear only when they were measured.</p>
+      </section>
+      <section id="software" class="biz-section" data-tone="paper" aria-labelledby="software-h">
+        <p class="biz-num">04</p>
+        <h2 id="software-h">Software and collaborations</h2>
+        <p>Model cards, harnesses and integrations with explicit, limited operations. A model advises; it never signs or spends for you.</p>
+      </section>
+      <section id="integrate" class="biz-section" data-tone="ink" aria-labelledby="integrate-h">
+        <h2 id="integrate-h">Integration</h2>
+        <p>To propose an integration or a collaboration, open a conversation in the public Mesa. To reproduce one of our measurements on your own machine, follow the LAB's contribution guide.</p>
+        <ul class="biz-links">
+          <li><a href="https://github.com/piskyRpapalo/preceptoros-public-mesa">Public Mesa on GitHub</a></li>
+          <li><a href="https://github.com/piskyRpapalo/lab/blob/main/docs/contributing-local-benchmarks.md">Reproduce a benchmark (LAB guide)</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
 </main>
 <footer class="biz-foot">
   <p><a href="/">Back to the two doors</a> · <a href="/community/">OpenWorld</a> · <a href="/models/catalog.json">Model catalog (JSON)</a></p>

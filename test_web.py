@@ -380,9 +380,11 @@ class Estructura(unittest.TestCase):
         # portada y hace scroll hasta un bloque no es la pagina de nadie.
         #
         # Wave Army face commissioned in buzon #30 ·6489884378: ten content pages.
+        # FOURTH AMNESTY, signed by the Sovereign in chat on 2026-12-15 (PR #1116): from 10 to 12, for the two doors:
+        # /business/ (Loratelier) and /community/ (the game's landing, moved from `/`). The 13th still needs a signature.
         paginas = paginas_de_contenido()
-        self.assertLessEqual(len(paginas), 10,
-            "more than 10 content pages: " + ", ".join(p.name for p in paginas))
+        self.assertLessEqual(len(paginas), 12,
+            "more than 12 content pages: " + ", ".join(p.name for p in paginas))
 
     def test_la_tarjeta_social_apunta_a_algo_que_existe(self):
         """og:image, og:url y el favicon, comprobados contra el disco.

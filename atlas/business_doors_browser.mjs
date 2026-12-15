@@ -10,8 +10,12 @@
 //     the same contracts (id, version, task, evaluation, receipt, result) as /business/, byte for byte;
 //   · a missing catalog reads NO_DATA with its cause and draws no card;
 //   · no request leaves the page's own origin.
+//   · /business/ at 1280×800 (Sovereign 2026-12-15, editorial finish): the background follows the section in view,
+//     only from house bands (cyan at the catalog, ink at Integration) and stays paper with reduced motion; a sticky
+//     index marks the section; card figures are monospaced; the comparison names the winner (the rule, for NAV0);
+//     the receipt shows the digest whole on demand and a 44 px copy button.
 // SABOTAJE=vivo serves a catalog that claims a live NAV0; SABOTAJE=dos_fuentes serves Community a second catalog;
-// SABOTAJE=una_puerta hides the OpenWorld door below the fold. Each must turn RED.
+// SABOTAJE=una_puerta hides the OpenWorld door below the fold; SABOTAJE=sin_calma ignores reduced motion. Each RED.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url)), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,6 +33,7 @@ const server = createServer((req, res) => {
     if (SAB === 'vivo' && n === '/models/catalog.json') { const d = JSON.parse(body); d.models[0].states.live_demo = { available: true }; body = Buffer.from(JSON.stringify(d)); }
     if (SAB === 'dos_fuentes' && n === '/models/catalog-b.json') { const d = JSON.parse(body); d.models[0].evidence.result.correct = 881; body = Buffer.from(JSON.stringify(d)); }
     if (SAB === 'dos_fuentes' && n === '/assets/community_models.js') { body = Buffer.from("(function(){var f=window.fetch;window.fetch=function(u,o){return f(u==='/models/catalog.json'?'/models/catalog-b.json':u,o)}}());\n" + String(body)); }
+    if (SAB === 'sin_calma' && n === '/assets/business.js') { body = Buffer.from(String(body).replace("still && still.matches ? 'paper' : tone", 'tone')); }
     if (SAB === 'una_puerta' && n === '/assets/doors.css') { body = Buffer.from(String(body) + '.home-world{margin-top:120vh}'); }
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
@@ -80,6 +85,25 @@ for (const c of (B && B.cards) || []) {
   if (!/Inference energy\s*NO_DATA/.test(c.text)) { fails.push(c.id + ' gives an inference energy figure nobody measured'); }
 }
 if (B && B.small.length) { fails.push('Business links under 44 px: ' + B.small.join(', ')); }
+// 2b · the editorial finish at 1280×800: tones, sticky index, figures, winner, receipt; then reduced motion
+await cmd('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+await go('/business/'); await until("document.querySelectorAll('.mc[data-model]').length>=2", 9000);
+const at = async (id) => { await ev(`(document.getElementById('${id}').scrollIntoView({block:'start'}),1)`); await wait(900); return ev(`({tone:document.body.dataset.tone||'paper',bg:getComputedStyle(document.body).backgroundColor,current:(document.querySelector('.biz-index a[aria-current="true"]')||{}).hash||null,sticky:getComputedStyle(document.querySelector('.biz-index')).position})`); };
+const T0 = await ev(`({tone:document.body.dataset.tone||'paper',bg:getComputedStyle(document.body).backgroundColor})`), T1 = await at('catalog'), T2 = await at('integrate');
+out.tones = { T0, T1, T2 };
+if (!(T1.tone === 'cyan' && T2.tone === 'ink' && T1.bg !== T0.bg && T2.bg !== T1.bg && T2.current === '#integrate' && T1.sticky === 'sticky')) { fails.push('the background or the index does not follow the section in view: ' + JSON.stringify(out.tones)); }
+const D = await ev(`(()=>{const c=document.querySelector('#model-nav0'),f=c.querySelector('.mc-frac'),b=c.querySelector('.mc-copy'),code=c.querySelector('.mc-receipt code'),r=b.getBoundingClientRect();return {mono:getComputedStyle(f).fontFamily,num:getComputedStyle(f).fontVariantNumeric,win:(c.querySelector('.mc-win .mc-who')||{}).textContent,copy:Math.round(r.height),full:code.title,shown:code.textContent,nd:[...c.querySelectorAll('.mc-nd')].map(x=>x.textContent)}})()`);
+out.card = D;
+if (!D || !/monospace/.test(D.mono) || !/tabular-nums/.test(D.num)) { fails.push('card figures are not monospaced with tabular numbers: ' + JSON.stringify(D)); }
+if (!D || D.win !== 'Deterministic rule · wins') { fails.push('the comparison does not name the rule as the winner: ' + JSON.stringify(D && D.win)); }
+if (!D || D.copy < 44 || D.full !== nav.contract.receipt || D.shown.length >= 64) { fails.push('the receipt is not a short digest with the whole one on demand and a 44 px copy: ' + JSON.stringify(D)); }
+if (!D || !D.nd.some((t) => /^NO_DATA/.test(t))) { fails.push('NO_DATA is not marked apart on the card'); }
+await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+await go('/business/'); await until("document.querySelectorAll('.mc[data-model]').length>=2", 9000);
+const R2 = await at('integrate'); const tr = await ev(`getComputedStyle(document.body).transitionDuration`);
+out.calm = { R2, tr };
+if (!(R2.tone === 'paper' && /^0s/.test(tr) && R2.current === '#integrate')) { fails.push('with reduced motion the background does not stay paper and still: ' + JSON.stringify(out.calm)); }
+await cmd('Emulation.setEmulatedMedia', { features: [] });
 // 3 · Community keeps the game landing and shows the same contracts
 await go('/community/');
 out.community = await ev(`({h1:(document.querySelector('h1')||{}).textContent,crabs:document.querySelectorAll('#crab-pick input').length,start:(document.getElementById('start')||{getAttribute:()=>null}).getAttribute('href'),canonical:(document.querySelector('link[rel=canonical]')||{}).href})`);
