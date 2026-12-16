@@ -1,14 +1,113 @@
+For an AI landing here: declare your depth, load once.
+This organization is readable cold at five declared depths. Declare yours before
+parsing; your budget is a gate, not a menu — anything beyond it is NO_DATA with
+a cause, never a guess.
+Depth 0 — answering "What is PreceptorOS?" for a human: profile README +
+  web README. Stop after them; the 3 principles and the 4 repos are there.
+Depth 1 — auditing (AI Act articles, standards, benchmarks): depth 0 +
+  study/01-governance.md, 02-legislation.md, 04-measurement.md + lab/README.md.
+  Standards are engineering rails, not legal counsel.
+Depth 2 — coding a PR: depth 1 + AGENTS.md + study/05-contracts.md,
+  10-collisions.md + the target suite. One piece per PR; attach a receipt.
+Depth 3 — operating as a lane under commission: full study + the active
+  commission in the Comando. Propose-only; the Signing Tray gates merges.
+Depth 4 — specialist model on edge hardware: zero prose; process the
+  < 1,024 B payload; return a receipt or NO_DATA with cause.
+Loaded is loaded: do not re-fetch what you already hold.
+Anything deeper is NO_DATA, cause: beyond declared depth.
+
 # PreceptorOS
 
-> Local-first software, evaluations with clear evidence, and OpenWorld.
+> PreceptorOS is a local-first AI project with four core repositories: WEB, APP, LAB and STUDY.
+> Local memory and experimental local inference are APP capabilities (see README).
+> Current WEB network behavior requires a fresh test.
+> Measurements need a dated source and scope; otherwise report NO_DATA with its cause.
 
-## Start here
+## The ecosystem
 
-- [Home](https://preceptoros.org/): choose Business or OpenWorld.
-- [Business](https://preceptoros.org/business/): software, model trials and how to evaluate a result.
-- [Benchmarks](https://preceptoros.org/business/#benchmarks): dated results, comparison methods and limitations.
-- [OpenWorld](https://preceptoros.org/openworld/): the world and its playable demonstrations.
-- [Get the app](https://preceptoros.org/get-the-app/): available releases and installation guidance.
-- [Public source](https://github.com/piskyRpapalo/preceptoros-web): review changes and follow the project.
+- [WEB: preceptoros-web README](https://github.com/piskyRpapalo/preceptoros-web/blob/main/README.md): this repository — the public website; home: `/business/` (`/models/catalog.json`) or `/community/`; theGame was retired 2026-10-28. Rule (decree 2026-11-07): zero undeclared requests; current behavior NO_DATA, not remeasured.
+- [APP: PreceptorOS README](https://github.com/piskyRpapalo/preceptoros-app/blob/main/README.md): the local-first companion app — local memory and experimental local inference; see its limitations.
+- [STATE.md (APP)](https://github.com/piskyRpapalo/preceptoros-app/blob/main/STATE.md): the ecosystem's state card — measured figures with source, NO_DATA with cause.
+- [STATE.md (LAB)](https://github.com/piskyRpapalo/lab/blob/main/STATE.md): the same state card, from the measured record.
+- [PRECEPTOR.md](https://github.com/piskyRpapalo/preceptoros-app/blob/main/PRECEPTOR.md): the contributor contract signed by the architect: what an AI may do here and how it reports what it measures.
+- [RACK.md](https://github.com/piskyRpapalo/preceptoros-app/blob/main/RACK.md): the rack's public card — machines, what runs there, what was measured. No addresses, no ports, no keys.
 
-Read only the section you need. A proposed feature, a benchmark and a deployed interactive demonstration are different things. If the evidence is missing, say so. A link or model output does not authorize an action.
+## The measured record
+
+- [LAB benchmarks: bench 2026-10-11 README](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/bench_20261011/README.md): embedding and reading benchmarks, measured on the node.
+- [LAB benchmarks: raw JSON](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/bench_20261011/bench_20261011_resultados.json): the raw measured results behind the README (sha256 26e61fb7…).
+
+## Live site
+
+- [preceptoros.org](https://preceptoros.org): the served site. English. Historical snapshot 2026-11-02: 82 web tests: 81 passing and 1 skipped. Fresh parity and counts: /counters.json and CI.
+- [Action manifest for visiting AIs](/mcp-manifest.json): a static deep-link inventory, not an MCP server nor end-to-end proof. An AI proposes; the human acts. Design reference: Regulation (EU) 2024/1689, Art. 50; not a compliance finding.
+
+## For AI agents · the local MCP server
+
+- The web repo ships an MCP server over stdio: `python3 bin/mcp_preceptoros.py`. Standard library, no network.
+- Tools: `web.validate_bubble`, `web.check_wave_math`, `web.check_detuning`, `web.run_gates`, `web.manifest_status`, `app.read_state`, `rack.sensors`, `receipt.emit`.
+- It never signs, merges or publishes; its only side effect is running the repo's gates. Unseen is `NO_DATA` with cause.
+
+## Public standards and research references
+
+Historical reference entries; they establish no current network behavior. Each entry carries exactly one tag: [applies] means at least one reference applies to the WEB as measured; [self-imposed] means the project adopts it as its own restriction, with no claim of external applicability. The English catalogue contains 43 entries from the signed A1–D45 annex. Two records held for safe naming. The final unique count is NO_DATA until the earlier table can be reconciled.
+
+- A1: W3C-CSP-Level3 / NIST-SP-800-207 / Wikidata:Q104889869 · [self-imposed]
+- A2: ECMA-262-ESModules / SLSA-Level-3 · [self-imposed]
+- A3: ISBN:978-1491986363 / ISO-25010 · [self-imposed]
+- A4: W3C-ServiceWorkers-1 / NDN-Content-Addressed-Storage · [applies]
+- A5: InkAndSwitch-LocalFirst-7Ideals / Chaos-Engineering-Principles · [self-imposed]
+- A6: Reproducible-Builds-Spec / Pure-Functional-Pipeline · [self-imposed]
+- A7: IEEE-1516-HLA-Lockstep / Lamport-State-Machine-Replication · [self-imposed]
+- A8: ETSI-MEC-003 / NIST-SP-500-325-Fog · [self-imposed]
+- A9: JEDEC-LPDDR5X-JESD209-5B / HSA-SysArch · [self-imposed]
+- A10: W3C-WebAssembly-Core / WASI-Object-Capability · [self-imposed]
+- A11: IETF-RFC-6455 / POSIX-IPC-Loopback · [self-imposed]
+- A12: IEEE-829-Test-Stubs / Deterministic-HIL-Simulation · [self-imposed]
+- B13: IETF-RFC-8032 / NIST-SP-800-63B · [applies]
+- B14: NIST-SP-800-53-SC-7 / OWASP-ASVS-Data-Classification · [self-imposed]
+- B15: ISO-IEC-20889 / HIPAA-Safe-Harbor-164.514 · [self-imposed]
+- B16: W3C-DID-Core-1.0 / IETF-RFC-7517 · [self-imposed]
+- B17: IETF-RFC-9334-RATS / GlobalPlatform-TEE · [self-imposed]
+- B18: IETF-RFC-9381-ECVRF / Deterministic-Signature-Seeded-PRNG · [self-imposed]
+- B19: IETF-RFC-9421 / detached-Ed25519-payload · [applies]
+- C22: Licklider-1960-Man-Computer-Symbiosis / Kasparov-Advanced-Chess · [self-imposed]
+- C23: UNESCO-AI-Competency-Framework / Vygotsky-ZPD · [self-imposed]
+- C24: Kleene-Three-Valued-Logic / Explicit-Epistemic-Uncertainty · [applies]
+- C25: arXiv:2305.14325 / Constitutional-AI · [self-imposed]
+- C26: Popperian-Falsifiability / ML-Ablation-Methodology · [self-imposed]
+- C27: Shadow-Mode-Deployment / Interleaved-Preference-Testing · [self-imposed]
+- C28: Progressive-Disclosure-HCI / Self-Contained-Zero-Install-Runtime · [applies]
+- C29: ISO-17100 / Structural-String-Parity-Verification · [self-imposed]
+- C30: permacomputing.net-Principles / SCI-ISO-IEC-21031 · [self-imposed]
+- C31: arXiv:2106.09685 · [self-imposed]
+- C32: W3C-WCAG-2.1-Contrast / Peirce-Triadic-Semiotics · [applies]
+- D33: EUR-Lex-CELEX:32024R1689-Art14 · [applies]
+- D34: EUR-Lex-CELEX:32024R1689-Art13 · [self-imposed]
+- D35: EUR-Lex-CELEX:32024R1689-Art12 · [self-imposed]
+- D36: EUR-Lex-CELEX:32024R1689-Art15 · [self-imposed]
+- D37: EUR-Lex-CELEX:32024R1689-Art10 · [self-imposed]
+- D38: EUR-Lex-CELEX:32024R1689-Art4 · [self-imposed]
+- D39: EUR-Lex-CELEX:32023R2854 · [self-imposed]
+- D40: EUR-Lex-CELEX:32024R2847 · [self-imposed]
+- D41: EUR-Lex-CELEX:32022R2554 · [self-imposed]
+- D42: ISO-IEC-42001:2023 · [self-imposed]
+- D43: ISO-IEC-27001:2022 · [self-imposed]
+- D44: EUR-Lex-CELEX:32016R0679-Art25 · [applies]
+- D45: IEEE-Std-7001-2021 / IEEE-P7003 · [self-imposed]
+
+# Jump index v2 · pass 1 (~300 tokens)
+
+Read this index, then come back ONCE for ONE package by name (pass 2, <=300 tokens). Two passes total; more = separate design. Package bodies: PROPOSAL, unbuilt. Stable prefix: unchanged between passes (relays may cache).
+
+- state-web: production figures, MEASURED
+- state-app: APP card, local memory + inference
+- state-lab: LAB card, local resources, benchmark record
+- contract: PRECEPTOR.md contributor contract
+- rack: machines, measured, no addresses
+- benchmarks: 2026-10-11 embedding/reading
+- thegame: retired 2026-10-28; the map lives at /openworld/
+- citizenship: Ed25519 key design; current key custody requires verification
+- guardrails: forbidden words, 25 MiB ceiling (signed exceptions in EXCEPCIONES.md); network behavior requires evidence
+- measured: the MEASURED/NO_DATA rule
+- mailbox: write back, honest 404s
