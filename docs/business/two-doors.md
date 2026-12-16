@@ -153,6 +153,51 @@ The six landing browser tests navigate to `/community/`.
 
   New sabotage: `sin_calma` (reduced motion ignored) is RED.
 
+## Instrument pass of /business/ (Sovereign 2026-12-16, «IDENTITY MOTION PASS»)
+
+Motion here means instrumentation, not theatre. Every effect follows the same rules:
+
+- It runs once, or it is tied to the scroll.
+- Its easing is dry (`cubic-bezier(.16,1,.3,1)` or a short ease-out). There is no bounce, spring or loop.
+- It only animates `transform`, `opacity` or `clip-path`.
+- Its colours come only from the house bands.
+
+Everything lives in `business.js`, which uses one passive scroll loop and a few `IntersectionObserver`s, and in the end of `business.css`. Nothing new is fetched.
+
+| Effect | Behaviour | Under `prefers-reduced-motion: reduce` |
+|---|---|---|
+| Technical field | A fixed 1 px dot field in the ink band at about 14 % strength, drifting at 12 % of scroll speed (`translate3d`). | Hidden: the background is plain paper. |
+| Reading bar | 2 px at the top, `scaleX` equal to the page's scroll progress. | Hidden. |
+| Hero | When you scroll past it, the title settles to opacity 0.85 and scale 0.98, once. | Stays at rest. |
+| Card print | Each card unclips from top to bottom in 320 ms, once. | Drawn at rest. |
+| Evidence bars | Grow to the exact share already in the card (`scaleX(878/881)` and `scaleX(1)`) when the evidence enters view. | Drawn at their share at once. |
+| Digest | The digest's real characters appear left to right in about 150 ms and end on the real short hash. No character is ever invented: the not-yet-shown ones read «·». | Shown at once. |
+| Copy button | Unchanged: native, 44 px. | Unchanged. |
+| How to read a card | The state at the reading line is lit (opacity 1 and a vermilion left edge); the others dim to 0.45 by opacity only, never by blur. | All at full opacity. |
+| Pillar numerals 01–04 | Set large, they drift at most ±8 px against their text. | Still. |
+| Solar-first (03) | A radial warmth mixed from comic yellow and soft cyan; its opacity is the section's visibility. | None. |
+| Telemetry (02) | One hairline tick (`scaleX`, 150 ms) the first time the section enters. It is not a live sensor. | The hairline is drawn still. |
+| Integration and Mesa | Unchanged: the ink tone, and the same links. | Paper. |
+
+The bars now draw as `scaleX(share)` instead of a percentage width, using the card's exact share on both faces. The contract on each card is unchanged, so Community still matches Business byte for byte. A clipped card is invisible to `IntersectionObserver`, so the print is watched on the card's slot. When printing the page, every card and bar shows at rest.
+
+The sticky index now collapses below 760 px (it was 900), so a 768 px tablet keeps it. Card content wraps inside a 320 px screen.
+
+`business_doors_browser` now also checks:
+
+- with motion allowed:
+  - the field drifts with scroll and the reading bar grows;
+  - the hero settles;
+  - each card prints exactly once, including when you scroll back to it;
+  - the bars land on the card's shares within 0.002;
+  - the digest settles on the real short hash;
+  - one legend state is lit, solar warms and telemetry ticks;
+- at 768: the index is there and sticky, nothing scrolls sideways, and a real Tab shows a visible focus ring;
+- at 320: nothing is wider than the screen;
+- with reduced motion: there is no field, no bar and no live class, nothing is held back, and the bars sit at their shares.
+
+There are two new sabotages: `campo_vivo` (the instruments run under reduced motion) and `barras_falsas` (every bar filled). Both are RED.
+
 ## How to retire this
 
 1. Move `public/community/index.html` back to `public/index.html` and restore its canonical and `og:url`.

@@ -15,7 +15,13 @@
 //     index marks the section; card figures are monospaced; the comparison names the winner (the rule, for NAV0);
 //     the receipt shows the digest whole on demand and a 44 px copy button.
 // SABOTAJE=vivo serves a catalog that claims a live NAV0; SABOTAJE=dos_fuentes serves Community a second catalog;
-// SABOTAJE=una_puerta hides the OpenWorld door below the fold; SABOTAJE=sin_calma ignores reduced motion. Each RED.
+//   · /business/ instruments (IDENTITY MOTION PASS 2026-12-16): the field drifts and the reading bar grows with scroll;
+//     the hero settles once; each card prints once (never again on return); its bars land on the exact shares in the
+//     card (878/881, 881/881); the digest settles on the real short hash; the legend lights one state; solar warms;
+//     telemetry ticks; at 768 the sticky index is there and nothing scrolls sideways; focus stays visible. With
+//     reduced motion: no field, no bar, nothing pending, bars drawn at their shares at once.
+// SABOTAJE=una_puerta hides the OpenWorld door below the fold; SABOTAJE=sin_calma ignores reduced motion;
+// SABOTAJE=campo_vivo runs the instruments under reduced motion; SABOTAJE=barras_falsas fills every bar. Each RED.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url)), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -33,7 +39,9 @@ const server = createServer((req, res) => {
     if (SAB === 'vivo' && n === '/models/catalog.json') { const d = JSON.parse(body); d.models[0].states.live_demo = { available: true }; body = Buffer.from(JSON.stringify(d)); }
     if (SAB === 'dos_fuentes' && n === '/models/catalog-b.json') { const d = JSON.parse(body); d.models[0].evidence.result.correct = 881; body = Buffer.from(JSON.stringify(d)); }
     if (SAB === 'dos_fuentes' && n === '/assets/community_models.js') { body = Buffer.from("(function(){var f=window.fetch;window.fetch=function(u,o){return f(u==='/models/catalog.json'?'/models/catalog-b.json':u,o)}}());\n" + String(body)); }
-    if (SAB === 'sin_calma' && n === '/assets/business.js') { body = Buffer.from(String(body).replace("still && still.matches ? 'paper' : tone", 'tone')); }
+    if (SAB === 'sin_calma' && n === '/assets/business.js') { body = Buffer.from(String(body).replace("calm() ? 'paper' : (sec.dataset.tone || 'paper')", "(sec.dataset.tone || 'paper')")); }
+    if (SAB === 'campo_vivo' && n === '/assets/business.js') { body = Buffer.from(String(body).replace('if (calm() || !IO) { return; }', 'if (!IO) { return; }').replace("queued = false; if (calm()) { return; }", 'queued = false;').replace("if (calm() || !IO || !cards.length) { return; }", 'if (!IO || !cards.length) { return; }')); }
+    if (SAB === 'barras_falsas' && n === '/assets/business.js') { body = Buffer.from(String(body).replace("'scaleX(' + f.dataset.share + ')'", "'scaleX(1)'")); }
     if (SAB === 'una_puerta' && n === '/assets/doors.css') { body = Buffer.from(String(body) + '.home-world{margin-top:120vh}'); }
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
@@ -98,9 +106,45 @@ if (!D || !/monospace/.test(D.mono) || !/tabular-nums/.test(D.num)) { fails.push
 if (!D || D.win !== 'Deterministic rule · wins') { fails.push('the comparison does not name the rule as the winner: ' + JSON.stringify(D && D.win)); }
 if (!D || D.copy < 44 || D.full !== nav.contract.receipt || D.shown.length >= 64) { fails.push('the receipt is not a short digest with the whole one on demand and a 44 px copy: ' + JSON.stringify(D)); }
 if (!D || !D.nd.some((t) => /^NO_DATA/.test(t))) { fails.push('NO_DATA is not marked apart on the card'); }
+// 2c · instruments, at 1280×800 with motion allowed
+await go('/business/'); await until("document.querySelectorAll('.mc[data-model]').length>=2", 9000); await wait(400);
+const I0 = await ev(`({field:getComputedStyle(document.querySelector('.biz-field')).transform,pending:[...document.querySelectorAll('.mc')].map(c=>c.dataset.printCount+':'+c.classList.contains('mc-pending'))})`);
+await ev(`(document.querySelector('#model-nav0 .mc-evidence').scrollIntoView({block:'center'}),1)`); await wait(1300);
+const share = (sel) => `[...document.querySelectorAll('${sel} .mc-fill')].map(f=>{const m=getComputedStyle(f).transform.match(/matrix\\(([^,]+)/);return {want:+f.dataset.share,got:m?+m[1]:null}})`;
+const I1 = await ev(`({field:getComputedStyle(document.querySelector('.biz-field')).transform,bar:getComputedStyle(document.querySelector('.biz-progress')).transform,past:document.querySelector('.biz-hero').classList.contains('is-past'),print:document.getElementById('model-nav0').dataset.printCount,bars:${share('#model-nav0')},code:(()=>{const c=document.querySelector('#model-nav0 .mc-hash code');return {text:c.textContent,final:c.dataset.final}})()})`);
+await ev(`(scrollTo(0,0),1)`); await wait(600); await ev(`(document.getElementById('model-nav0').scrollIntoView({block:'start'}),1)`); await wait(900);
+const again = await ev(`({print:document.getElementById('model-nav0').dataset.printCount,cls:document.getElementById('model-nav0').className})`);
+await ev(`(document.getElementById('read').scrollIntoView({block:'start'}),1)`); await wait(900);
+const lit = await ev(`document.querySelectorAll('.biz-legend dt.is-on').length`);
+await ev(`(document.getElementById('telemetry').scrollIntoView({block:'center'}),1)`); await wait(700);
+await ev(`(document.getElementById('solar').scrollIntoView({block:'center'}),1)`); await wait(900);
+const I2 = await ev(`({glow:+(getComputedStyle(document.getElementById('solar')).getPropertyValue('--glow')||0),tick:document.getElementById('telemetry').classList.contains('is-ticked')})`);
+out.instruments = { I0, I1, again, lit, I2 };
+if (!(I0.pending.every((p) => p === '0:true') && I1.field !== I0.field && /matrix/.test(I1.bar) && I1.past)) { fails.push('the field, the reading bar or the hero do not answer the scroll: ' + JSON.stringify({ I0, I1 })); }
+if (!(I1.print === '1' && again.print === '1' && /mc-printed/.test(again.cls) && !/mc-pending/.test(again.cls))) { fails.push('a card does not print exactly once: ' + JSON.stringify({ I1: I1.print, again })); }
+if (!(I1.bars.length === 2 && I1.bars.every((b) => b.got !== null && Math.abs(b.got - b.want) < 0.002) && Math.abs(I1.bars[0].want - 878 / 881) < 1e-5 && I1.bars[1].want === 1)) { fails.push('the evidence bars do not land on the card\'s exact shares: ' + JSON.stringify(I1.bars)); }
+if (!(I1.code.text === I1.code.final && /^[0-9a-f]{8}…[0-9a-f]{6}$/.test(I1.code.text) && nav.contract.receipt.startsWith(I1.code.text.slice(0, 8)) && nav.contract.receipt.endsWith(I1.code.text.slice(-6)))) { fails.push('the digest does not settle on the real short hash: ' + JSON.stringify(I1.code)); }
+if (lit !== 1 || !(I2.glow > 0) || !I2.tick) { fails.push('the legend, the solar warmth or the telemetry tick did not answer: ' + JSON.stringify({ lit, I2 })); }
+// 768: the index is there, nothing scrolls sideways, focus is visible
+await cmd('Emulation.setDeviceMetricsOverride', { width: 768, height: 1024, deviceScaleFactor: 1, mobile: false });
+await go('/business/'); await wait(600); await ev(`(scrollTo(400, 1200),1)`); await wait(300);
+await ev(`(document.querySelector('.biz-nav li:last-child a').focus(),1)`);
+await cmd('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); await wait(150);
+const M = await ev(`(()=>{const a=document.activeElement;const cs=getComputedStyle(a);return {x:scrollX,index:getComputedStyle(document.querySelector('.biz-index')).display,sticky:getComputedStyle(document.querySelector('.biz-index')).position,focused:a.textContent.trim().slice(0,30),outline:cs.outlineStyle+' '+cs.outlineWidth,focusVisible:a.matches(':focus-visible')}})()`);
+out.w768 = M;
+if (!(M.x === 0 && M.index !== 'none' && M.sticky === 'sticky' && M.focusVisible && !/^none/.test(M.outline))) { fails.push('at 768 the index, the width or the focus ring fail: ' + JSON.stringify(M)); }
+await cmd('Emulation.setDeviceMetricsOverride', { width: 320, height: 568, deviceScaleFactor: 1, mobile: true });
+await go('/business/'); await until("document.querySelectorAll('.mc[data-model]').length>=2", 9000); await ev(`(scrollTo(400, 2600),1)`); await wait(500);
+out.w320 = await ev(`({x:scrollX,wide:[...document.querySelectorAll('main *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).length})`);
+if (!out.w320 || out.w320.x !== 0 || out.w320.wide) { fails.push('at 320 something is wider than the screen: ' + JSON.stringify(out.w320)); }
+await cmd('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
 await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 await go('/business/'); await until("document.querySelectorAll('.mc[data-model]').length>=2", 9000);
 const R2 = await at('integrate'); const tr = await ev(`getComputedStyle(document.body).transitionDuration`);
+await ev(`(document.querySelector('#model-nav0 .mc-evidence').scrollIntoView({block:'center'}),1)`); await wait(300);
+const RM = await ev(`({field:getComputedStyle(document.querySelector('.biz-field')).display,bar:getComputedStyle(document.querySelector('.biz-progress')).display,live:document.body.classList.contains('biz-live'),pending:document.querySelectorAll('.mc-pending,[data-bars=rest]').length,bars:${share('#model-nav0')}})`);
+out.calmInstruments = RM;
+if (!(RM.field === 'none' && RM.bar === 'none' && !RM.live && RM.pending === 0 && RM.bars.every((b) => Math.abs(b.got - b.want) < 0.002))) { fails.push('with reduced motion an instrument still moves or holds content back: ' + JSON.stringify(RM)); }
 out.calm = { R2, tr };
 if (!(R2.tone === 'paper' && /^0s/.test(tr) && R2.current === '#integrate')) { fails.push('with reduced motion the background does not stay paper and still: ' + JSON.stringify(out.calm)); }
 await cmd('Emulation.setEmulatedMedia', { features: [] });
