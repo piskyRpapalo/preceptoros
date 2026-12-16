@@ -25,7 +25,7 @@ const server = createServer((req, res) => {
     let file = n, body = readFileSync(resolve(PUBLIC, '.' + file));
     if (SAB === 'foco_mudo' && n === '/assets/brand.css') { body = Buffer.from(String(body).replace('.ps-brand-home:hover,.ps-brand-home:focus-visible,.ps-volume:hover,.ps-volume:focus-visible{', '.ps-brand-home:hover,.ps-volume:hover{')); }
     if (SAB === 'volumen_temprano' && n === '/assets/brand.js') { body = Buffer.from(String(body).replace("  root.AtlasBrand = {", "  root.fetch('/assets/crab-volume.svg');\n  root.AtlasBrand = {")); }
-    if (SAB === 'logo_ancho' && n === '/assets/brand.css') { body = Buffer.from(String(body).replace('.ps-brand--map{position:fixed;z-index:40;left:10px;top:70px;', '.ps-brand--map{position:fixed;z-index:40;left:10px;top:14px;')); }
+    if (SAB === 'logo_ancho' && n === '/assets/brand.css') { body = Buffer.from(String(body).replace('.ps-brand--map{position:fixed;z-index:28;left:10px;top:70px;', '.ps-brand--map{position:fixed;z-index:28;left:10px;top:14px;')); }
     if (SAB === 'sin_calma' && n === '/assets/brand.js') { body = Buffer.from(String(body).replace('function calm() { return !!(mq && mq.matches); }', 'function calm() { return false; }')); }
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }

@@ -13,8 +13,9 @@
 /* hover and keyboard focus are the same state */
 .ps-brand-home:hover,.ps-brand-home:focus-visible,.ps-volume:hover,.ps-volume:focus-visible{background-color:color-mix(in srgb,currentColor 14%,transparent);outline-color:var(--sun,Highlight)}
 .ps-brand-home:hover .ps-word,.ps-brand-home:focus-visible .ps-word{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-/* on the map: a chip at the top left, under the bar on phones, beside it on wide screens */
-.ps-brand--map{position:fixed;z-index:40;left:10px;top:70px;color:var(--paper,CanvasText)}
+/* on the map: a chip at the top left, under the bar on phones, beside it on wide screens; below the Preceptor's «!»
+   (z 29) and the panels (z 30), which cover it while they are open */
+.ps-brand--map{position:fixed;z-index:28;left:10px;top:70px;color:var(--paper,CanvasText)}
 .ps-brand--map .ps-brand-home{background:color-mix(in srgb,var(--ink,Canvas) 78%,transparent);padding-right:2px}
 .ps-brand--map .ps-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the bar is centred and 980 px wide from 1100 px: the crab fits beside it; the name too from 1440 px */
