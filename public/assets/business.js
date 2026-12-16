@@ -77,6 +77,7 @@
       if (started) { return; } started = true;
       (function next(k) { if (k >= srcs.length) { var w = trial.querySelector('.tr-wait'); if (w) { w.remove(); } return; } var sc = doc.createElement('script'); sc.src = srcs[k]; sc.onload = function () { next(k + 1); }; sc.onerror = function () { var w = trial.querySelector('.tr-wait'); if (w) { w.textContent = 'NO_DATA · the test could not load (' + srcs[k] + ').'; } }; doc.head.appendChild(sc); }(0));
     };
+    root.AtlasTrialLoad = go; // help.js opens the test in its window and starts the same loader
     if (IO) { var near = new IO(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { near.disconnect(); go(); } }, { rootMargin: '600px 0px' }); near.observe(trial); } else { go(); }
     doc.getElementById('try').addEventListener('focusin', go);
     if (root.location.hash === '#try') { go(); }

@@ -11,9 +11,9 @@
   // The three stand in the Capital buildings that are open from the first visit (ow_calm.js OPEN: hostel, coliseum,
   // doctor), so a tap on the map reaches them as Places does; the other houses stay locked until conquests, as before.
   var NODES = [
-    { id: 'node-hostel-guide', building: 'hostel', place: 'Hostel', option: 'guide-node', kind: 'guide', name: 'Innkeeper Mossback\'s front desk', what: 'ask the Map guide a bounded task' },
-    { id: 'node-coliseum-manifest', building: 'coliseum', place: 'Coliseum', option: 'manifest', kind: 'game', game: 'manifest', name: 'Captain Ringtail\'s harbour manifest', what: 'name the house a supply crate is going to, from its harbour clues' },
-    { id: 'node-doctor-riddle', building: 'doctor', place: 'Doctor on duty', option: 'riddle', kind: 'game', game: 'riddle', name: 'The Lab\'s Tide riddles', what: 'answer a riddle from the notes of The Silent Tide, kept in the Lab' }
+    { id: 'node-hostel-guide', building: 'hostel', place: 'Hostel', option: 'guide-node', kind: 'guide', wave: [[1, 10, 10, 0], [3, 3, 2, 0]], name: 'Innkeeper Mossback\'s front desk', what: 'put a bounded task to the Map guide, a small test model' },
+    { id: 'node-coliseum-manifest', building: 'coliseum', place: 'Coliseum', option: 'manifest', kind: 'game', game: 'manifest', wave: [[1, 10, 10, 0], [5, 4, 3, 8]], name: 'Captain Ringtail\'s harbour manifest', what: 'name the house a supply crate is going to, from its harbour clues' },
+    { id: 'node-doctor-riddle', building: 'doctor', place: 'Doctor on duty', option: 'riddle', kind: 'game', game: 'riddle', wave: [[1, 10, 10, 0], [7, 3, 4, 16]], name: 'The Lab\'s Tide riddles', what: 'answer a riddle from the notes of The Silent Tide, kept in the Lab' }
   ];
   // Every clue and every key comes from text already served: the guardians of silent_tide.js and the buildings of
   // building_interiors.json. The why line names that source.
@@ -37,6 +37,18 @@
   };
   var L = ['A', 'B', 'C', 'D'];
   function node(id) { return NODES.filter(function (n) { return n.id === id; })[0] || null; }
+  // sealPath(n, r) → the SVG path of the node's Acho seal: its harmonic table drawn as acho_bestiary.js draws a wave
+  // (x = Σ ax·cos(k·u + ph·π/32), y = Σ ay·sin(…)), scaled to radius r. The same table is the seal's sound
+  // (acho_sonify.js): one table, seen and heard.
+  function sealPath(n, r) {
+    var h = n.wave, lim = h.reduce(function (s, x) { return s + Math.max(Math.abs(x[1]), Math.abs(x[2])); }, 0), pts = [];
+    for (var i = 0; i <= 96; i++) {
+      var u = i / 96 * 2 * Math.PI, x = 0, y = 0;
+      h.forEach(function (q) { var f = q[0] * u + q[3] * Math.PI / 32; x += q[1] * Math.cos(f); y += q[2] * Math.sin(f); });
+      pts.push((x / lim * r + r).toFixed(1) + ' ' + (y / lim * r + r).toFixed(1));
+    }
+    return 'M' + pts.join('L') + 'Z';
+  }
   // prompt(c) → the text the model reads: the clue, the four options with letters, and the one form of reply asked.
   function prompt(c, ask) {
     return ask + ' ' + c.clue + ' Options: ' + c.options.map(function (o, i) { return L[i] + ') ' + o; }).join('; ') + '. Reply with one letter.';
@@ -86,7 +98,7 @@
     if (typeof win.fetch !== 'function' || typeof win.Blob !== 'function') { out.push('no fetch or Blob'); }
     return out;
   }
-  var api = { NODES: NODES, GAMES: GAMES, node: node, prompt: prompt, parse: parse, score: score, tally: tally, weight: weight, mb: mb, compat: compat, LETTERS: L };
+  var api = { NODES: NODES, GAMES: GAMES, node: node, sealPath: sealPath, prompt: prompt, parse: parse, score: score, tally: tally, weight: weight, mb: mb, compat: compat, LETTERS: L };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   // ── browser: the brain, shared by every face ──
@@ -110,64 +122,13 @@
   }
   api.brain = brain; api.manifest = manifest; api.ready = ready; api.install = install; api.ask = ask; api.MANIFEST = MANIFEST;
   root.AtlasNodeTrials = api;
+  // OpenWorld's half (node_places.js: seals, Places' list, the cards in the buildings) loads the first time the building
+  // sheet opens, so the map's first load does not carry it (web_shell_browser's initial-load budget).
+  (function wait(k) {
+    var d = root.document, sh = d && d.getElementById('building-sheet');
+    if (!sh || !root.MutationObserver) { if (d && d.getElementById('map') && k < 100) { root.setTimeout(function () { wait(k + 1); }, 200); } return; }
+    var mo = new root.MutationObserver(function () { if (sh.hidden) { return; } mo.disconnect(); var sc = d.createElement('script'); sc.src = '/game/node_places.js'; d.head.appendChild(sc); });
+    mo.observe(sh, { attributes: true, attributeFilter: ['data-at', 'hidden'] }); // the first time the sheet is shown
+  }(0));
 
-  // ── OpenWorld: Places lists the nodes; each goes to its building, the same sheet a tap on that building opens ──
-  // building_sheet.js marks the place it shows (data-at: '' for Places, else the building id). On Places the three
-  // nodes are listed after the buildings; a node's panel leaves when its building does.
-  var doc = root.document, sheet = null, waits = 0;
-  function go(id) {
-    var n = node(id), BS = root.AtlasBuildingSheet; if (!n || !BS || !BS.open(n.building)) { return false; }
-    var tries = 0, from = doc.activeElement;
-    // focus the node's card once it is drawn, unless the person has already moved the focus elsewhere
-    (function focus() {
-      var moved = doc.activeElement && doc.activeElement !== from && doc.activeElement !== doc.body && sheet.contains(doc.activeElement) && !doc.activeElement.classList.contains('bs-card');
-      if (moved) { return; }
-      var o = sheet.dataset.at === n.building && sheet.querySelector('[data-option="' + n.option + '"]'); if (o) { o.focus(); } else if (tries++ < 40) { root.setTimeout(focus, 50); }
-    }());
-    return true;
-  }
-  function paint(b, name) { var G = root.AtlasGamepad; if (G && G.paint) { G.paint(b, name); } }
-  // card(n) → the node's own card; pressing it opens the panel (node_panel.js, loaded on the first press).
-  function card(n) {
-    var b = doc.createElement('button'); b.type = 'button'; b.className = 'bs-card bs-node-card';
-    b.textContent = 'Node \u00B7 ' + n.what; b.dataset.option = n.option; b.dataset.nodeId = n.id; paint(b, n.id);
-    b.addEventListener('click', function () {
-      var say = function (t) { var l = sheet.querySelector('.bs-line'); if (l) { l.textContent = t; } };
-      if (root.AtlasNodePanel) { root.AtlasNodePanel.open(n.id, sheet, say); return; }
-      var s = doc.createElement('script'); s.src = '/game/node_panel.js'; s.onload = function () { root.AtlasNodePanel.open(n.id, sheet, say); };
-      s.onerror = function () { say('NO_DATA \u00B7 piece_not_loaded'); }; doc.head.appendChild(s);
-    });
-    return b;
-  }
-  // places() → after the sheet's own list (never inside it: the list is the signed contract's): on Places the three
-  // nodes, each going to its building; inside a node's building, that node's card.
-  function places() {
-    var at = sheet.dataset.at, np = sheet.querySelector('.np'), list = sheet.querySelector('.bs-list'), box = sheet.querySelector('.bs-nodes');
-    if (np && (!node(np.dataset.node) || node(np.dataset.node).building !== at)) { np.remove(); }
-    var here = NODES.filter(function (x) { return x.building === at; })[0], want = at === '' ? 'places' : here ? at : '';
-    if (box && box.dataset.for === want) { return; }
-    if (box) { box.remove(); }
-    if (!want || !list) { return; }
-    box = doc.createElement('section'); box.className = 'bs-nodes'; box.dataset.for = want; box.setAttribute('aria-labelledby', 'bs-nodes-h');
-    var h = doc.createElement('h3'); h.id = 'bs-nodes-h'; h.className = 'bs-nodes-h'; h.textContent = here ? 'Node in this building' : 'Nodes'; box.appendChild(h);
-    var ul = doc.createElement('ul'); ul.className = 'bs-nodes-list'; ul.style.cssText = 'list-style:none;margin:0;padding:0;display:grid;gap:6px';
-    (here ? [here] : NODES).forEach(function (n) {
-      var li = doc.createElement('li'), b;
-      if (here) { b = card(n); } else {
-        b = doc.createElement('button'); b.type = 'button'; b.className = 'bs-card bs-node';
-        b.textContent = n.name + ' \u00B7 ' + n.place; b.dataset.nodeId = n.id; b.dataset.building = n.building;
-        b.setAttribute('aria-description', 'Node ' + n.id + ': ' + n.what);
-        paint(b, n.id); b.addEventListener('click', function () { go(n.id); });
-      }
-      li.appendChild(b); ul.appendChild(li);
-    });
-    box.appendChild(ul); list.parentNode.insertBefore(box, list.nextSibling);
-  }
-  // The sheet is mounted by building_sheet.js, which the pad loads alongside this file: wait for it a little.
-  (function watch() {
-    sheet = doc && doc.getElementById('building-sheet');
-    if (sheet && root.MutationObserver) { new root.MutationObserver(places).observe(sheet, { attributes: true, attributeFilter: ['data-at'], childList: true }); places(); }
-    else if (doc && waits++ < 100) { root.setTimeout(watch, 200); }
-  }());
-  api.go = go;
 })(typeof window !== 'undefined' ? window : globalThis);

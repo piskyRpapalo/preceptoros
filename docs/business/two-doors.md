@@ -334,3 +334,30 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
 - **The Business test loads near its section** (`business.js`). It starts when `#try` comes within 600 px, when focus enters it or when `#try` is linked; until then it shows one line saying so.
   - Business's initial load measured 54,676 B gzip with the test eager, over web_shell's budget of 48,504 B: the law caught it.
   - Deferred, it is now 39,947 B, below main before the shell (44,920 B).
+
+## SHOWCASE-HELP-1216 · PreceptorOS Help, node seals, conquest houses (2026-12-16, for review)
+
+- **«PreceptorOS Help»** (`assets/help.js/.css`, Business only). A launcher sits bottom right, closed at load.
+  - **Size.** The window is about a quarter of a phone's screen (clamp(264 px, 62 vw, 340 px) × min(52 vh, 460 px); full width minus 12 px at 320 px). On a computer it is 420 px × min(60 vh, 560 px). It sits inside the safe area and scrolls inside.
+  - **Content.** It presents the project, gives short answers that point to each section, and offers «Try a model».
+  - **The test.** «Try a model» shows the existing browser test: the one `#trial`, moved into the window, never copied.
+    - Its scripts load only then (`AtlasTrialLoad`), and its weights only after its own consent.
+    - The «Try» section keeps its text and limits, plus a button that opens the window at the test.
+  - **Labels.** Every answer is labelled «PreceptorOS · written text».
+  - **Queen (BLOCKED, documented).** Queen is the intended presenter, but no approved connection exists for the web. So nothing here is labelled Queen, the window says it is not a live model, and the Map guide is named as a different, comparative model. No rack, remote route or permission was added.
+  - **Voice.** «Read aloud» only after a press, with local voices only; there is no microphone.
+  - **Keyboard and screen readers.** Enter opens it with focus on its heading. Escape or Close shuts it and focus returns to what opened it (the launcher or the hero's «Try»). The accessibility tree names it a dialog «PreceptorOS Help».
+  - **Reduced motion.** It appears without moving.
+- **Map guide.** It is labelled everywhere as a comparative test model, with the 2026-12-16 evaluation (A every time it answered, 2 of 12 right): in Help, in the Business limits and in every node panel. It is not retrained.
+- **Node seals.**
+  - Each node has an Acho harmonic table: Hostel [[1,10,10,0],[3,3,2,0]], Coliseum [[1,10,10,0],[5,4,3,8]], Doctor [[1,10,10,0],[7,3,4,16]].
+  - The same table is drawn as its seal (`sealPath`, as `acho_bestiary` draws a wave) in Places, on the node card and in the panel.
+  - It is heard through `acho_sonify` on a new AudioContext, only when «Listen to its seal» is pressed. With no sound module or no audio output, it says NO_DATA with its cause.
+- **Conquest houses.** The Choir, Customs and Agora show «Nodes of the Capital».
+  - While `ow_calm` says the house is locked, they say it opens with a conquest and link nothing.
+  - Once the visitor's own conquest has opened it, they link the three nodes.
+  - The lock is read from the map as it is: nothing is stored, owned or promised. With no lock information, they fail closed.
+  - The unlocked path was not exercised by a real conquest in the law: **NOT RUN**. The locked path and a sabotage that opens it without a conquest are tested.
+- **Law.** `atlas/help_seal_browser.mjs`. Sabotages, each red: `ayuda_abierta`, `foco_perdido`, `test_duplicado`, `queen_falsa`, `conquista_inventada`.
+- **File split.** `node_trials.js` grew past the 7,168 B gzip budget with the seals, so its OpenWorld half moved to `node_places.js` (3.3 KB gzip). The engine (5.2 KB gzip) loads it the first time the building sheet is shown. Same names, same contract.
+  - **Initial load at 390 px (gzip):** OpenWorld 601,132 B, under #1121's 601,811 B. Business 44,778 B, with the Help launcher and the test deferred until opened.

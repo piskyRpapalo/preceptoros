@@ -72,8 +72,8 @@ for (const [W, H] of [[1280, 800], [390, 844]]) {
   const s0 = await ev(`document.querySelector('.ss-light').getAttribute('transform')`); await ev(`(scrollTo(0, 2400), 1)`); await wait(400);
   const s1 = await ev(`[document.querySelector('.ss-light').getAttribute('transform'),document.querySelector('.ss-near').getAttribute('transform')]`);
   if (!s1 || s1[0] !== s0 || s1[1] !== 'translate(0 0.0)') { fails.push(W + ': with reduced motion the scene still moves: ' + JSON.stringify([s0, s1])); }
-  await ev(`(document.getElementById('try').scrollIntoView(),1)`); await until(`!!(document.querySelector('.tr-run')&&document.querySelector('.tr-run').dataset.bytes)`, 8000); // the test loads near its section (SOLAR-D3)
-  const t = await ev(`(()=>{const r=document.querySelector('.tr-run');return {text:r.textContent,bytes:+r.dataset.bytes,hidden:r.hidden,note:document.querySelector('.tr-note').textContent,in:!!document.querySelector('#try #trial'),scroll:document.documentElement.scrollWidth<=innerWidth}})()`);
+  await ev(`(AtlasHelp.show(),AtlasHelp.ask('try'),1)`); await until(`!!(document.querySelector('.tr-run')&&document.querySelector('.tr-run').dataset.bytes)`, 8000); // the test loads near its section (SOLAR-D3)
+  const t = await ev(`(()=>{const r=document.querySelector('.tr-run');return {text:r.textContent,bytes:+r.dataset.bytes,hidden:r.hidden,note:document.querySelector('.tr-note').textContent,in:!!document.querySelector('#ph #trial'),scroll:document.documentElement.scrollWidth<=innerWidth}})()`);
   out['trial' + W] = t;
   if (!t || t.hidden || t.bytes !== BYTES || !t.note.includes((BYTES / 1e6).toFixed(1) + ' MB') || !t.in) { fails.push(W + ': the Business test does not name the exact download before consent: ' + JSON.stringify(t) + ' vs ' + BYTES); }
   if (!t.scroll) { fails.push(W + ': Business scrolls sideways'); }
@@ -82,7 +82,7 @@ for (const [W, H] of [[1280, 800], [390, 844]]) {
 if (heavy().length) { fails.push('weights or the engine were fetched before any consent: ' + heavy().join(', ')); }
 // 1b · a device without WebAssembly: told so, no run button, nothing pretended
 await cmd('Page.enable'); await cmd('Page.addScriptToEvaluateOnNewDocument', { source: 'try { Object.defineProperty(window, "WebAssembly", { value: undefined, configurable: true }); } catch (e) {}' }).then(async (r) => {
-  await go('/business/'); await ev(`(document.getElementById('try').scrollIntoView(),1)`); await until(`!!document.getElementById('trial').dataset.device`, 8000);
+  await go('/business/'); await ev(`(AtlasHelp.show(),AtlasHelp.ask('try'),1)`); await until(`!!document.getElementById('trial').dataset.device`, 8000);
   const x = await ev(`({dev:document.getElementById('trial').dataset.device,hidden:document.querySelector('.tr-run').hidden,note:document.querySelector('.tr-note').textContent,out:document.querySelector('.tr-out').children.length})`);
   if (!x || x.dev !== 'incompatible' || !x.hidden || !/cannot run/.test(x.note) || x.out) { fails.push('a device without WebAssembly is not told plainly, or something is shown in its place: ' + JSON.stringify(x)); }
   await cmd('Page.removeScriptToEvaluateOnNewDocument', { identifier: r.result.identifier });
@@ -140,7 +140,7 @@ if (heavy().length) { fails.push('weights or the engine were fetched without con
 
 // 3 · REAL=1: the model itself, once in Business and once in a game (local evidence; ~115 MB)
 if (process.env.REAL) {
-  await size(1280, 800); await go('/business/'); await ev(`(document.getElementById('try').scrollIntoView(),1)`); await until(`!!(document.querySelector('.tr-run')&&document.querySelector('.tr-run').dataset.bytes)`, 8000);
+  await size(1280, 800); await go('/business/'); await ev(`(AtlasHelp.show(),AtlasHelp.ask('try'),1)`); await until(`!!(document.querySelector('.tr-run')&&document.querySelector('.tr-run').dataset.bytes)`, 8000);
   await ev(`(document.querySelector('.tr-run').click(),1)`);
   await until(`!!document.querySelector('.tr-out').dataset.result`, 600000);
   out.realBusiness = await ev(`({result:document.querySelector('.tr-out').dataset.result,out:document.querySelector('.tr-out').innerText})`);

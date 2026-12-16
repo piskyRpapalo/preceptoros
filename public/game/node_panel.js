@@ -1,6 +1,6 @@
-// node_panel.js · the three nodes inside their buildings (Sovereign 2026-12-16): Madame Conch's listening post in the
-// Choir (bounded tasks for the Map guide), Clerk Barnacle's harbour manifest in Customs and Speaker Dulse's Tide
-// riddles in the Agora (two games: decision, result, rematch). Cases, scoring and the model come from node_trials.js,
+// node_panel.js · the three nodes inside their buildings (Sovereign 2026-12-16): Innkeeper Mossback's front desk in the
+// Hostel (bounded tasks for the Map guide, a comparative test model), Captain Ringtail's harbour manifest in the
+// Coliseum and the Lab's Tide riddles at the Doctor on duty (two games: decision, result, rematch). Cases, scoring and the model come from node_trials.js,
 // the same engine as the Business test. The panel opens inside the building sheet; its heading takes the focus and one
 // polite status line says every change. SOLAR-D3: every model step is a span of the page's timeline (timeline.js),
 // and each result can be read aloud with a voice of this device. Rounds live in page memory only: no progress, no reward, nothing stored or sent.
@@ -122,8 +122,13 @@
     var sec = el(doc, 'section', 'np'); sec.id = 'np-' + n.id; sec.dataset.node = n.id; sec.setAttribute('aria-labelledby', 'np-h');
     var h = el(doc, 'h3', 'np-h', n.name); h.id = 'np-h'; h.tabIndex = -1;
     var what = el(doc, 'p', 'np-what', 'Node ' + n.id + ' · ' + n.what + '.'), body = el(doc, 'div', 'np-body');
+    // The node's Acho seal (node_trials.js: one harmonic table, drawn here and heard on a press) and what the model is.
+    h.insertBefore(NT.seal(doc, n, 28), h.firstChild);
+    var sealRow = el(doc, 'p', 'np-row'), hear = btn(doc, 'Listen to its seal');
+    hear.addEventListener('click', function () { NT.listen(n, status); }); sealRow.appendChild(hear);
+    var note = el(doc, 'p', 'np-note', 'The Map guide here is a small comparative test model, not a guide: in our evaluation (2026-12-16) it chose A every time it answered and got 2 of 12 right. The rules score it as it is.');
     var st = el(doc, 'p', 'np-status'); st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
-    sec.appendChild(h); sec.appendChild(what); sec.appendChild(body); sec.appendChild(st);
+    sec.appendChild(h); sec.appendChild(what); sec.appendChild(note); sec.appendChild(sealRow); sec.appendChild(body); sec.appendChild(st);
     var line = sheet.querySelector('.bs-line'); sheet.insertBefore(sec, line || null);
     function status(t) { st.textContent = t; }
     if (n.kind === 'game') { game(doc, win, n, body, status); } else { guide(doc, win, n, body, status); }
