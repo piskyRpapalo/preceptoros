@@ -11,9 +11,9 @@
   // The three stand in the Capital buildings that are open from the first visit (ow_calm.js OPEN: hostel, coliseum,
   // doctor), so a tap on the map reaches them as Places does; the other houses stay locked until conquests, as before.
   var NODES = [
-    { id: 'node-hostel-guide', building: 'hostel', option: 'guide-node', kind: 'guide', name: 'Innkeeper Mossback\'s front desk', what: 'ask the Map guide a bounded task' },
-    { id: 'node-coliseum-manifest', building: 'coliseum', option: 'manifest', kind: 'game', game: 'manifest', name: 'Captain Ringtail\'s harbour manifest', what: 'name the house a supply crate is going to, from its harbour clues' },
-    { id: 'node-doctor-riddle', building: 'doctor', option: 'riddle', kind: 'game', game: 'riddle', name: 'The Lab\'s Tide riddles', what: 'answer a riddle from the notes of The Silent Tide, kept in the Lab' }
+    { id: 'node-hostel-guide', building: 'hostel', place: 'Hostel', option: 'guide-node', kind: 'guide', name: 'Innkeeper Mossback\'s front desk', what: 'ask the Map guide a bounded task' },
+    { id: 'node-coliseum-manifest', building: 'coliseum', place: 'Coliseum', option: 'manifest', kind: 'game', game: 'manifest', name: 'Captain Ringtail\'s harbour manifest', what: 'name the house a supply crate is going to, from its harbour clues' },
+    { id: 'node-doctor-riddle', building: 'doctor', place: 'Doctor on duty', option: 'riddle', kind: 'game', game: 'riddle', name: 'The Lab\'s Tide riddles', what: 'answer a riddle from the notes of The Silent Tide, kept in the Lab' }
   ];
   // Every clue and every key comes from text already served: the guardians of silent_tide.js and the buildings of
   // building_interiors.json. The why line names that source.
@@ -110,4 +110,64 @@
   }
   api.brain = brain; api.manifest = manifest; api.ready = ready; api.install = install; api.ask = ask; api.MANIFEST = MANIFEST;
   root.AtlasNodeTrials = api;
+
+  // ── OpenWorld: Places lists the nodes; each goes to its building, the same sheet a tap on that building opens ──
+  // building_sheet.js marks the place it shows (data-at: '' for Places, else the building id). On Places the three
+  // nodes are listed after the buildings; a node's panel leaves when its building does.
+  var doc = root.document, sheet = null, waits = 0;
+  function go(id) {
+    var n = node(id), BS = root.AtlasBuildingSheet; if (!n || !BS || !BS.open(n.building)) { return false; }
+    var tries = 0, from = doc.activeElement;
+    // focus the node's card once it is drawn, unless the person has already moved the focus elsewhere
+    (function focus() {
+      var moved = doc.activeElement && doc.activeElement !== from && doc.activeElement !== doc.body && sheet.contains(doc.activeElement) && !doc.activeElement.classList.contains('bs-card');
+      if (moved) { return; }
+      var o = sheet.dataset.at === n.building && sheet.querySelector('[data-option="' + n.option + '"]'); if (o) { o.focus(); } else if (tries++ < 40) { root.setTimeout(focus, 50); }
+    }());
+    return true;
+  }
+  function paint(b, name) { var G = root.AtlasGamepad; if (G && G.paint) { G.paint(b, name); } }
+  // card(n) → the node's own card; pressing it opens the panel (node_panel.js, loaded on the first press).
+  function card(n) {
+    var b = doc.createElement('button'); b.type = 'button'; b.className = 'bs-card bs-node-card';
+    b.textContent = 'Node \u00B7 ' + n.what; b.dataset.option = n.option; b.dataset.nodeId = n.id; paint(b, n.id);
+    b.addEventListener('click', function () {
+      var say = function (t) { var l = sheet.querySelector('.bs-line'); if (l) { l.textContent = t; } };
+      if (root.AtlasNodePanel) { root.AtlasNodePanel.open(n.id, sheet, say); return; }
+      var s = doc.createElement('script'); s.src = '/game/node_panel.js'; s.onload = function () { root.AtlasNodePanel.open(n.id, sheet, say); };
+      s.onerror = function () { say('NO_DATA \u00B7 piece_not_loaded'); }; doc.head.appendChild(s);
+    });
+    return b;
+  }
+  // places() → after the sheet's own list (never inside it: the list is the signed contract's): on Places the three
+  // nodes, each going to its building; inside a node's building, that node's card.
+  function places() {
+    var at = sheet.dataset.at, np = sheet.querySelector('.np'), list = sheet.querySelector('.bs-list'), box = sheet.querySelector('.bs-nodes');
+    if (np && (!node(np.dataset.node) || node(np.dataset.node).building !== at)) { np.remove(); }
+    var here = NODES.filter(function (x) { return x.building === at; })[0], want = at === '' ? 'places' : here ? at : '';
+    if (box && box.dataset.for === want) { return; }
+    if (box) { box.remove(); }
+    if (!want || !list) { return; }
+    box = doc.createElement('section'); box.className = 'bs-nodes'; box.dataset.for = want; box.setAttribute('aria-labelledby', 'bs-nodes-h');
+    var h = doc.createElement('h3'); h.id = 'bs-nodes-h'; h.className = 'bs-nodes-h'; h.textContent = here ? 'Node in this building' : 'Nodes'; box.appendChild(h);
+    var ul = doc.createElement('ul'); ul.className = 'bs-nodes-list';
+    (here ? [here] : NODES).forEach(function (n) {
+      var li = doc.createElement('li'), b;
+      if (here) { b = card(n); } else {
+        b = doc.createElement('button'); b.type = 'button'; b.className = 'bs-card bs-node';
+        b.textContent = n.name + ' \u00B7 ' + n.place; b.dataset.nodeId = n.id; b.dataset.building = n.building;
+        b.setAttribute('aria-description', 'Node ' + n.id + ': ' + n.what);
+        paint(b, n.id); b.addEventListener('click', function () { go(n.id); });
+      }
+      li.appendChild(b); ul.appendChild(li);
+    });
+    box.appendChild(ul); list.parentNode.insertBefore(box, list.nextSibling);
+  }
+  // The sheet is mounted by building_sheet.js, which the pad loads alongside this file: wait for it a little.
+  (function watch() {
+    sheet = doc && doc.getElementById('building-sheet');
+    if (sheet && root.MutationObserver) { new root.MutationObserver(places).observe(sheet, { attributes: true, attributeFilter: ['data-at'], childList: true }); places(); }
+    else if (doc && waits++ < 100) { root.setTimeout(watch, 200); }
+  }());
+  api.go = go;
 })(typeof window !== 'undefined' ? window : globalThis);

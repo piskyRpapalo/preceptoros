@@ -36,7 +36,6 @@
     odds: ['/game/gacha.js', 'AtlasGacha', function (G, doc, done) {
       done('per thousand ' + G.RAREZAS.join('/') + ' · ' + Object.keys(G.TCS).map(function (t) { return t + ' ' + G.odds(t).join('/'); }).join(' · '));
     }],
-    node: ['/game/node_panel.js', 'AtlasNodePanel', function (P, d, f) { P.here(d, f) }],
     notebook: ['/game/notebook_export.js', 'AtlasNotebook', function (N, doc, done, c) {
       var nb = N.build(c.store(), new Date().toISOString());
       done(N.line(nb) + (N.download(c.win, nb) ? ' · saved' : ' · NO_DATA · notebook_download_failed'));
@@ -46,7 +45,7 @@
   function run(name, c, done) {
     var a = ACTIONS[name], w = c.win || {};
     if (!a) { done('NO_DATA · action_unknown'); return; }
-    // One way to read the network (no cookies), one to reach this device's storage.
+    // One way to read the network (no cookies), one way to reach this device's storage.
     c.get = function (u, j) {
       if (!w.fetch) { return Promise.reject(new Error('fetch_unavailable')); }
       return w.fetch(u, { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.ok ? (j ? r.json() : r.text()) : null; });

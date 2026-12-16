@@ -1,3 +1,3 @@
 
-huella=895377b4b2a21658
+huella=30225a0fcae2ed48
 version=preceptoros-2026-25-rb

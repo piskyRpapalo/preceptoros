@@ -38,7 +38,7 @@ test('pure: no clock, no randomness, no network', () => {
 
 test('an action is declared in the contract and needs its real piece', () => {
   const acts = doc.buildings.flatMap((b) => b.options.filter((o) => o.action).map((o) => [b.id, o.id, o.action, o.piece]));
-  assert.deepEqual(acts.map((a) => a[2]).sort(), ['audio', 'gaps', 'inhabitants', 'letters', 'node', 'node', 'node', 'notebook', 'odds', 'pulse', 'tower', 'typo']);
+  assert.deepEqual(acts.map((a) => a[2]).sort(), ['audio', 'gaps', 'inhabitants', 'letters', 'notebook', 'odds', 'pulse', 'tower', 'typo']);
   assert.ok(acts.every((a) => a[3] && doc.actions[a[2]]));
   const bad = JSON.parse(JSON.stringify(doc)); bad.buildings[0].options[0].action = 'teleport';
   assert.ok(B.valida(bad, existe).some((f) => f.startsWith('action_unknown:')));
@@ -52,7 +52,7 @@ test('an option is LIVE only with an action or a door; a piece alone is NO_DATA'
   const can = all.filter(([, o]) => o.action || D.DOORS[o.id]);
   assert.deepEqual(B.cuenta(doc, D.live), { live: can.length, no_data: all.length - can.length });
   assert.equal(all.filter(([, o]) => D.live(o) && !o.action && !D.DOORS[o.id]).length, 0, 'false LIVE');
-  assert.equal(can.length, 18); // 12 actions (3 of them the nodes of 2026-12-16) + 6 doors (no lottery roll door, 2026-11-24)
+  assert.equal(can.length, 15); // 9 actions + 6 doors (no lottery roll door, 2026-11-24)
 });
 test('sabotage: a piece with no operation can never count as LIVE', () => {
   assert.equal(D.live({ id: 'ghost', piece: 'public/game/gacha.js' }), false);

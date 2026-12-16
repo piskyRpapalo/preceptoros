@@ -118,13 +118,5 @@
     h.focus(); say(n.name + ' · open');
     return sec;
   }
-  // here(doc, say) → the node of the building the sheet shows (town_actions.js 'node'), after the engine has loaded.
-  function here(doc, say) {
-    var sheet = doc.getElementById('building-sheet'), at = sheet && sheet.dataset.at;
-    function go() { var n = T().NODES.filter(function (x) { return x.building === at; })[0]; if (n) { open(n.id, sheet, say); } else { say('NO_DATA \u00B7 no node in this building'); } }
-    if (!sheet) { say('NO_DATA \u00B7 piece_not_loaded'); return; }
-    if (T()) { go(); return; }
-    var s = doc.createElement('script'); s.src = '/game/node_trials.js'; s.onload = go; s.onerror = function () { say('NO_DATA \u00B7 piece_not_loaded'); }; doc.head.appendChild(s);
-  }
-  root.AtlasNodePanel = { open: open, here: here };
+  root.AtlasNodePanel = { open: open };
 })(typeof window !== 'undefined' ? window : globalThis);

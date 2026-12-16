@@ -253,12 +253,13 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
   - `node-doctor-riddle`: Tide riddles game.
   - **Why these buildings:** they stand in the Capital buildings open from the first visit (ow_calm `OPEN`). Choir, Customs and Agora are locked until conquests, so a tap on the map would not reach a node there.
   - **Access:** Places lists the three nodes; each goes to its building with the node focused. A tap on that building on the map opens the same building.
-  - **Hostel:** its room gained a fifth piece, a listening conch on a stone, for the guide.
+  - **Signed contract unchanged:** the node cards sit after each sheet's own list. `building_interiors.json` (8,192 B ceiling) and `town_actions.js` (4,096 B) stay as signed; `building_sheet.js` only marks the place it shows (`data-at`), at 7,997 of 8,000 B.
+  - **Hostel:** its room shows a listening conch on a stone at the front desk. It is decoration only: the four pieces still match the four options.
   - **A round:**
     - decision, result, then rematch or next case;
     - the person answers first, then the model gets the same case;
     - the rule scores both and explains with the line from the lore.
-  - **Scoring rules:**
+  - **Scoring rules (the guide node is a bounded task, not a game, and has no score):**
     - a model that did not run is NOT RUN, 0 points;
     - no option in the reply, NO_DATA, several options, or an answer from the page instead of the model, all count as abstained, 0 points;
     - a letter it names counts, even when wrong.

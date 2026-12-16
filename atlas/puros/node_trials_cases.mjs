@@ -10,14 +10,15 @@ const raiz = new URL('../../', import.meta.url);
 const doc = JSON.parse(readFileSync(new URL('public/game/building_interiors.json', raiz), 'utf8'));
 const all = [...N.GAMES.manifest.cases, ...N.GAMES.riddle.cases];
 
-test('three nodes with stable ids, each an option of its own building, with an action and its piece', () => {
+test('three nodes with stable ids, in three buildings open from the first visit, none of them a contract option', () => {
   const calm = req('../../public/game/ow_calm.js');
-  N.NODES.forEach((n) => assert.ok(calm.OPEN.includes(n.building), n.id + ' stands in a building open from the first visit'));
   assert.deepEqual(N.NODES.map((n) => n.id), ['node-hostel-guide', 'node-coliseum-manifest', 'node-doctor-riddle']);
   assert.equal(new Set(N.NODES.map((n) => n.building)).size, 3);
   N.NODES.forEach((n) => {
-    const b = doc.buildings.find((x) => x.id === n.building), o = b.options.find((x) => x.id === n.option);
-    assert.ok(o, n.id); assert.ok(o.action === 'node' && doc.actions.node && o.piece === 'public/game/node_panel.js', n.id);
+    const b = doc.buildings.find((x) => x.id === n.building);
+    assert.ok(b && calm.OPEN.includes(n.building), n.id + ' stands in a building open from the first visit');
+    assert.equal(b.name, n.place, n.id + ': its place name is the building\'s');
+    assert.ok(!b.options.some((o) => o.id === n.option), n.id + ': the node is added by node_trials.js, the contract stays as signed');
   });
   assert.equal(N.NODES.filter((n) => n.kind === 'game').length, 2);
 });

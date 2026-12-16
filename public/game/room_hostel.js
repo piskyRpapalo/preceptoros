@@ -2,7 +2,7 @@
 // crab's inn is a burrow, not a human bedroom: a cave of rounded stones on a rippled sand floor, two sleeping hollows in
 // the rock lined with sea-grass, a driftwood balance with two clam-shell pans, a lantern jelly hanging from a coral twig
 // by the round burrow mouth, a natural window in the rock where the fog drifts, and a listening conch on a stone at the
-// front desk (the Map guide's node, 2026-12-16). Five pieces, one per Hostel option
+// front desk, where the Map guide's node is (node_trials.js, 2026-12-16). Four pieces, one per Hostel option
 // (building_interiors.json), each wearing its option's seal, the same figure as its card (○ LIVE, □ NO_DATA), never
 // colour alone. Colours are Acho roles resolved from the --a<hex> bands by room_light.js, so the room follows Day or night.
 // Soft shapes only. A 480×360 room; the floor's back edge is y = 236.
@@ -196,8 +196,7 @@
     { option: 'play-without-account', box: [14, 140, 164, 194], tag: [92, 130], floor: [92, 336] },
     { option: 'what-you-need', box: [176, 200, 90, 106], tag: [221, 190], floor: [221, 304] },
     { option: 'welcome-again', box: [344, 120, 44, 80], tag: [366, 110], floor: [356, 252] },
-    { option: 'fog', box: [398, 104, 68, 94], tag: [432, 94], floor: [420, 306] },
-    { option: 'guide-node', box: [392, 288, 66, 50], tag: [425, 280], floor: [425, 342] }
+    { option: 'fog', box: [398, 104, 68, 94], tag: [432, 94], floor: [420, 306] }
   ];
   var room = {
     id: 'hostel', W: 480, H: 360, roi: [0, 4, 480, 344], pieces: PIECES,
