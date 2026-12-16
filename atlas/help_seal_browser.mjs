@@ -24,7 +24,7 @@ const server = createServer((req, res) => {
     if (SAB === 'foco_perdido' && n === '/assets/help.js') { body = Buffer.from(String(body).replace('back.focus(); opener = null;', 'opener = null;')); }
     if (SAB === 'test_duplicado' && n === '/assets/help.js') { body = Buffer.from(String(body).replace('trySlot.appendChild(trial);', 'trySlot.appendChild(trial.cloneNode(true));')); }
     if (SAB === 'queen_falsa' && n === '/assets/help.js') { body = Buffer.from(String(body).replace("'PreceptorOS · written text'", "'Queen · live'")); }
-    if (SAB === 'conquista_inventada' && n === '/game/node_trials.js') { body = Buffer.from(String(body).replace('return !(C && C.locked && m) || C.locked(m);', 'return false;')); }
+    if (SAB === 'conquista_inventada' && n === '/game/node_places.js') { body = Buffer.from(String(body).replace('return !(C && C.locked && m) || C.locked(m);', 'return false;')); }
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
 });
