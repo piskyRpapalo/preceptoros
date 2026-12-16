@@ -26,9 +26,6 @@
 <script src="/assets/business.js" defer></script>
 <script src="/assets/solar_scene.js" defer></script>
 <script src="/assets/brand.js" defer></script>
-<script src="/game/node_trials.js" defer></script>
-<script src="/assets/timeline.js" defer></script>
-<script src="/assets/business_trial.js" defer></script>
 <script src="/assets/pwa.js" defer></script>
 </head>
 <body class="biz">
@@ -181,7 +178,7 @@
       <section id="try" class="biz-section" data-tone="cyan" aria-labelledby="try-h">
         <h2 id="try-h">Try our locally crafted models</h2>
         <p>One concrete task, run by the model itself on your device: route a short request to one of four destinations. It is the same model and the same engine that live inside OpenWorld, with a working interface here.</p>
-        <div id="trial" class="tr"></div>
+        <div id="trial" class="tr" data-load="/game/node_trials.js /assets/timeline.js /assets/business_trial.js"><p class="tr-note tr-wait">The test loads when you reach it: nothing about the model is fetched before.</p></div>
         <h3 class="tr-h">Limits</h3>
         <ul class="tr-limits">
           <li>A small model (135M parameters) tuned on the facts of our own map: it knows these destinations, not your business.</li>

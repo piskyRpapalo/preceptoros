@@ -51,7 +51,7 @@ await cmd('Page.enable');
 await cmd('Page.addScriptToEvaluateOnNewDocument', { source: `try { const fake = [{ name: 'Cloud voice', lang: 'en-US', localService: false, voiceURI: 'cloud' }]; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => fake, cancel() {}, speak(u) { window.__spoken = (window.__spoken || 0) + 1; } } }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; } catch (e) {}` });
 for (const [W, H] of [[390, 844], [1280, 800]]) {
   await size(W, H); await rm(false); requests.length = 0;
-  await go('/business/');
+  await go('/business/'); await ev(`(document.getElementById('try').scrollIntoView(),1)`);
   await until(`!!document.querySelector('#trial .tl')&&AtlasTimeline.list().some(s=>/manifest/.test(s.name)&&s.status==='done')`, 6000);
   const b = await ev(`(()=>{const st=[...document.querySelectorAll('.tr-steps li')].map(l=>l.dataset.state||'');const L=AtlasTimeline.list();const m=L.find(s=>/manifest/.test(s.name));let j=null;try{j=JSON.parse(AtlasTimeline.json())}catch(e){}return {st,m,schema:j&&j.schema,n:j&&j.steps.length,open:document.querySelector('#trial .tl').open,more:document.querySelector('.tr-more').children.length,sum:document.querySelector('.tl-sum').textContent}})()`);
   out['biz' + W] = b;
@@ -76,7 +76,7 @@ for (const [W, H] of [[390, 844], [1280, 800]]) {
   if (!o || !o.s.length || o.s[0].status !== 'NOT RUN' || o.s[0].note !== 'model not on this device' || !o.read) { fails.push(W + ': a round with no model is not a NOT RUN span with Read aloud: ' + JSON.stringify(o)); }
   if (requests.some((u) => HEAVY.test(u))) { fails.push(W + ': weights or the engine fetched without consent in OpenWorld'); }
   // reduced motion: bars at their length at once
-  await rm(true); await go('/business/'); await until(`AtlasTimeline.list().some(s=>/manifest/.test(s.name)&&s.status==='done')`, 6000); await wait(100);
+  await rm(true); await go('/business/'); await ev(`(document.getElementById('try').scrollIntoView(),1)`); await until(`AtlasTimeline.list().some(s=>/manifest/.test(s.name)&&s.status==='done')`, 6000); await wait(100);
   const bar = await ev(`(()=>{const f=document.querySelector('.tl-fill');return f?[f.style.transform,f.dataset.share]:null})()`);
   if (!bar || Math.abs(parseFloat(bar[0].slice(7)) - parseFloat(bar[1])) > 1e-4) { fails.push(W + ': with reduced motion a bar is not drawn at its length: ' + JSON.stringify(bar)); }
   await rm(false);

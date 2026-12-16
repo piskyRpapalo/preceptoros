@@ -331,3 +331,6 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
   - Each run took 18–24 s; the whole evaluation took 239 s. «Check the stored model»: 7 of 7 pieces match, in 354 ms.
   - Reading: on this task the Map guide answers «A» whatever the request. Its two «correct» answers are the cases whose key is A. This is position bias, not understanding.
   - The page now lets anyone see this for themselves. The catalog's figures are unchanged (not this package's to change).
+- **The Business test loads near its section** (`business.js`). It starts when `#try` comes within 600 px, when focus enters it or when `#try` is linked; until then it shows one line saying so.
+  - Business's initial load measured 54,676 B gzip with the test eager, over web_shell's budget of 48,504 B: the law caught it.
+  - Deferred, it is now 39,947 B, below main before the shell (44,920 B).
