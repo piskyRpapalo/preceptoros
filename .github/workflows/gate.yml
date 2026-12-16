@@ -479,7 +479,7 @@ jobs:
               exit 1
             fi
             node atlas/business_doors_browser.mjs
-            for s in vivo dos_fuentes una_puerta sin_calma campo_vivo barras_falsas; do
+            for s in vivo dos_fuentes una_puerta sin_calma campo_vivo barras_falsas sin_limites; do
               if SABOTAJE=$s node atlas/business_doors_browser.mjs > /dev/null 2>&1; then
                 echo "business_doors sabotage $s stayed green"
                 exit 1

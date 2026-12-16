@@ -21,7 +21,11 @@
 //     telemetry ticks; at 768 the sticky index is there and nothing scrolls sideways; focus stays visible. With
 //     reduced motion: no field, no bar, nothing pending, bars drawn at their shares at once.
 // SABOTAJE=una_puerta hides the OpenWorld door below the fold; SABOTAJE=sin_calma ignores reduced motion;
-// SABOTAJE=campo_vivo runs the instruments under reduced motion; SABOTAJE=barras_falsas fills every bar. Each RED.
+//   · /business/#benchmarks (2026-12-16): five foldable cards in their editorial order (NAV0, Ollama, Context Fusion,
+//     TRAIN-01, Maxwell EOS), each with date, question, technique and control, sample, result, what it does not show
+//     and a public evidence link; a summary opens with the keyboard; no card is ever hidden while it prints.
+// SABOTAJE=campo_vivo runs the instruments under reduced motion; SABOTAJE=barras_falsas fills every bar;
+// SABOTAJE=sin_limites drops a benchmark's limits. Each RED.
 import { createServer } from 'node:http'; import { readFileSync } from 'node:fs'; import { resolve, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { launchChrome } from './chrome_launch.mjs';
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url)), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -42,6 +46,7 @@ const server = createServer((req, res) => {
     if (SAB === 'sin_calma' && n === '/assets/business.js') { body = Buffer.from(String(body).replace("calm() ? 'paper' : (sec.dataset.tone || 'paper')", "(sec.dataset.tone || 'paper')")); }
     if (SAB === 'campo_vivo' && n === '/assets/business.js') { body = Buffer.from(String(body).replace('if (calm() || !IO) { return; }', 'if (!IO) { return; }').replace("queued = false; if (calm()) { return; }", 'queued = false;').replace("if (calm() || !IO || !cards.length) { return; }", 'if (!IO || !cards.length) { return; }')); }
     if (SAB === 'barras_falsas' && n === '/assets/business.js') { body = Buffer.from(String(body).replace("'scaleX(' + f.dataset.share + ')'", "'scaleX(1)'")); }
+    if (SAB === 'sin_limites' && n === '/business/index.html') { body = Buffer.from(String(body).replace(/<dt>What it does not show<\/dt><dd>[^<]*<\/dd>/, '')); }
     if (SAB === 'una_puerta' && n === '/assets/doors.css') { body = Buffer.from(String(body) + '.home-world{margin-top:120vh}'); }
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(body);
   } catch { res.writeHead(404); res.end(); }
@@ -109,6 +114,16 @@ if (!D || !D.nd.some((t) => /^NO_DATA/.test(t))) { fails.push('NO_DATA is not ma
 // 2c · instruments, at 1280×800 with motion allowed
 await go('/business/'); await until("document.querySelectorAll('.mc[data-model]').length>=2", 9000); await wait(400);
 const I0 = await ev(`({field:getComputedStyle(document.querySelector('.biz-field')).transform,pending:[...document.querySelectorAll('.mc')].map(c=>c.dataset.printCount+':'+c.classList.contains('mc-pending'))})`);
+const hidden = await ev(`[...document.querySelectorAll('.mc')].filter(c=>{const cs=getComputedStyle(c);return cs.clipPath!=='none'||+cs.opacity<1||cs.visibility!=='visible'}).map(c=>c.id)`);
+if (hidden.length) { fails.push('a card hides its words or figures while it waits to print: ' + hidden.join(', ')); }
+const BM = await ev(`(()=>{const b=[...document.querySelectorAll('#benchmarks details.bench:not(.bench-more)')];return {ids:b.map(d=>d.id),cards:b.map(d=>({date:(d.querySelector('.bench-date')||{}).textContent,q:(d.querySelector('.bench-q')||{}).textContent,fields:[...d.querySelectorAll('.bench-dl dt')].map(t=>t.textContent+'='+(t.nextElementSibling&&t.nextElementSibling.textContent.trim().length>3)),href:(d.querySelector('.bench-dl a')||{}).href})),indexed:!!document.querySelector('.biz-index a[href="#benchmarks"]')}})()`);
+out.benchmarks = BM;
+const BFIELDS = ['Technique and control=true', 'Sample=true', 'Result=true', 'What it does not show=true', 'Evidence=true'];
+if (!BM || BM.ids.join(' ') !== 'bench-nav0 bench-ollama bench-fusion bench-train01 bench-eos' || !BM.indexed || !BM.cards.every((c) => /^\d{4}-\d{2}-\d{2}$/.test(c.date || '') && (c.q || '').length > 20 && JSON.stringify(c.fields) === JSON.stringify(BFIELDS) && /^(https:\/\/github\.com\/piskyRpapalo\/lab\/|http:\/\/127\.0\.0\.1:\d+\/models\/catalog\.json$)/.test(c.href || ''))) { fails.push('the benchmarks are not five whole cards in order (date, question, technique, sample, result, limits, evidence): ' + JSON.stringify(BM)); }
+await ev(`(document.querySelector('#bench-ollama summary').focus(),1)`); await cmd('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', unmodifiedText: '\r' }); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }); await wait(200);
+const opened = await ev(`document.getElementById('bench-ollama').open`);
+if (!opened) { fails.push('a benchmark card does not open from the keyboard'); }
+await ev(`(scrollTo(0,0),1)`); await wait(400);
 await ev(`(document.querySelector('#model-nav0 .mc-evidence').scrollIntoView({block:'center'}),1)`); await wait(1300);
 const share = (sel) => `[...document.querySelectorAll('${sel} .mc-fill')].map(f=>{const m=getComputedStyle(f).transform.match(/matrix\\(([^,]+)/);return {want:+f.dataset.share,got:m?+m[1]:null}})`;
 const I1 = await ev(`({field:getComputedStyle(document.querySelector('.biz-field')).transform,bar:getComputedStyle(document.querySelector('.biz-progress')).transform,past:document.querySelector('.biz-hero').classList.contains('is-past'),print:document.getElementById('model-nav0').dataset.printCount,bars:${share('#model-nav0')},code:(()=>{const c=document.querySelector('#model-nav0 .mc-hash code');return {text:c.textContent,final:c.dataset.final}})()})`);

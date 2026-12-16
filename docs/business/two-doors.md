@@ -209,3 +209,20 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
 4. Restore `start_url` to `/`.
 5. Revert the service-worker list, the sitemap rule, the `llms.txt` line, the test paths, the `DosPuertas` class and the gate step.
 6. Reseal. `git revert` of this branch's commits does all of it.
+
+## Story and Benchmarks (2026-12-16, PR #1117, for review)
+
+- **Hero:** "Local software. Solar-first engineering. Human control." with the owner's lead. The first action is still *Try a model*; the second is *Bring us a workflow* (#integrate).
+- **Story:** #offer (custom software, specialised models, private execution), #method (one task, one reference, one evaluation, one documented delivery), #governance (explicit limits, traceability, human supervision; no certification promised; "Measured or NO_DATA" stated as the rule of evidence).
+- **Proof:** Loratelier keeps the shared catalog cards. A NAV0 note says 1,317 params, 878/881 vs 881/881 on the same set, the rule won, and that solar input without the grid was observed in one test but no Wh is attributable to the run.
+- **#benchmarks:** five `details` cards in editorial order (NAV0 2026-12-15, Ollama 2026-11-11, Context Fusion 2026-11-20, TRAIN-01/H02 2026-11-23, Maxwell EOS 2026-11-23). Each has date, question, technique and control, sample, result, what it does not show, and a public evidence link. No ranking. A fold holds the second batch (M1–M4, TRAIN-02) and Theta as research in progress, not a result. Figures were checked against the public LAB clone. Links are plain outbound anchors: nothing is fetched on load.
+- **#doors:** "Two doors, one proof": OpenWorld and Business point to the same card and evidence.
+- **Visual:**
+  - `.biz-sun`, a fixed radial light, is moved by scroll progress (transform only). It is a light, not a gauge, and is hidden under reduced motion.
+  - The card print is now a 2 px ink scan line on `::after`. The card itself is never clipped or faded, so every word and figure stays readable while it waits.
+- **Laws (business_doors_browser):**
+  - No card hides content before printing.
+  - The five benchmark cards are complete and in order, with LAB or catalog links.
+  - A summary opens with the keyboard.
+  - New sabotage `sin_limites`, which drops a card's limits, turns red.
+- **Vocabulary clash:** the brief writes "tokens/s". `\btoken` is a forbidden word in served copy, so the card writes "tok/s" and defines "tok" as the unit Ollama counts. This is reported for the owner to sign or overrule; the gate was not changed.
