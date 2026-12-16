@@ -1,3 +1,7 @@
+> **Public website · 16 December 2026**
+>
+> [Business](https://preceptoros.org/business/) explains the workshop: custom local software, specialised models, solar-first engineering and human oversight. [OpenWorld](https://preceptoros.org/community/) presents the same model catalog through play. A model card is not a live service; use the [public catalog](https://preceptoros.org/models/catalog.json) to distinguish listed models, recorded LAB evaluation and an available demo. The public website and its effects do not connect to private rack telemetry, credentials or the operational app. Business motion and benchmark presentation are separate review work, not claimed as released here.
+
 # A door, and a place to meet — the WEB part of PreceptorOS
 
 **New to PreceptorOS? Start with the [APP](https://preceptoros.org/get-the-app/).** It is the primary local-first experience being developed for people who want to use AI on hardware they control. Check the available package and release notes before installing; a documented feature is not proof of a working release.
