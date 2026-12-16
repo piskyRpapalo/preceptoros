@@ -225,4 +225,4 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
   - The five benchmark cards are complete and in order, with LAB or catalog links.
   - A summary opens with the keyboard.
   - New sabotage `sin_limites`, which drops a card's limits, turns red.
-- **Vocabulary clash:** the brief writes "tokens/s". `\btoken` is a forbidden word in served copy, so the card writes "tok/s" and defines "tok" as the unit Ollama counts. This is reported for the owner to sign or overrule; the gate was not changed.
+- **Vocabulary exception, signed by the owner (2026-12-16 01:07):** "tokens/s" and "tokens" are allowed as a measurement unit in the Ollama benchmark card on /business/. The forbidden-word rule still applies everywhere else.
