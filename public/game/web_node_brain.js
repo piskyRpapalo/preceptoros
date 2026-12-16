@@ -1,11 +1,13 @@
 // The web node brain (2026-11-01): a small model that lives IN the web, served by this same origin in chunks, and runs
-// on the visitor's own CPU (WebAssembly; no WebGPU needed, so it reaches the Doogee). Model: SmolLM2-135M-Instruct tuned on this
+// on the visitor's own CPU (WebAssembly; no WebGPU needed, so it reaches modest phones). Model: SmolLM2-135M-Instruct tuned on this
 // map (LoRA, 2026-11-09), Q4_K_M (Apache-2.0), 105,453,984 bytes in 5 chunks under 25 MiB. Runtime: wllama 3.8.1 (MIT), vendored in
 // /vendor/wllama/. /models/web-node/manifest.json pins one SHA-256 for every byte that runs: the runtime script, the
 // wasm and each chunk. Nothing is fetched without an explicit consent; a byte that does not match is NO_DATA with its
 // cause, never a guess. Verified bytes are kept in CacheStorage by hash, so a second visit downloads nothing.
-// Answers are greedy (temperature 0, top_k 1) and grounded on the page's own labels; the runtime reuses its prompt cache,
-// so wording may vary between turns (measured 2026-11-01). The model advises;
+// Answers are greedy (temperature 0, top_k 1) and grounded on the page's own labels. Since SOLAR-D3 (2026-12-16) every
+// question starts from an empty prompt cache (cache_prompt: false): measured on this engine, the same question asked again
+// after another one gave a different answer with the cache (sha 06104ffe… then 562410270a…) and the same answer
+// without it (06104ffe… twice), at the cost of ~10 s more per repeated question on a laptop CPU. Same input, same bytes. The model advises;
 // it never signs, plays or spends for the visitor.
 (function (root) {
   'use strict';
@@ -136,7 +138,7 @@
     state.status = 'busy';
     return state.engine.createChatCompletion({
       messages: [{ role: 'system', content: SYSTEM + ' Selected on the map: ' + String(context || 'The map').slice(0, 160) + '.' }, { role: 'user', content: text }],
-      temperature: 0, temp: 0, top_k: 1, seed: 1, max_tokens: 56, stream: false
+      temperature: 0, temp: 0, top_k: 1, seed: 1, max_tokens: 56, stream: false, cache_prompt: false
     }).then(function (r) {
       var out = (r && r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content || '').trim();
       // Keep the first paragraph and at most two sentences: a small model drifts after that.

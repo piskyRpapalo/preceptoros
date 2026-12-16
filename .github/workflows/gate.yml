@@ -501,6 +501,13 @@ jobs:
                 exit 1
               fi
             done
+            node atlas/timeline_browser.mjs
+            for s in tiempo_inventado voz_remota paso_solo; do
+              if SABOTAJE=$s node atlas/timeline_browser.mjs > /dev/null 2>&1; then
+                echo "timeline sabotage $s stayed green"
+                exit 1
+              fi
+            done
             node atlas/new_game_browser.mjs
             if SABOTAJE=original node atlas/new_game_browser.mjs > /dev/null 2>&1; then
               echo 'A map blind to the chosen crab passed the new game gate'

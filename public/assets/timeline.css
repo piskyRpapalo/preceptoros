@@ -1,0 +1,20 @@
+/* timeline.css · the eyes' view of timeline.js: one row per measured step, a bar scaled to the slowest one.
+   Colours: the text colour only. Bars grow once when a step ends; with reduced motion they are drawn at length. */
+.tl{margin:12px 0 0;border:2px solid currentColor;border-radius:12px;padding:0 12px}
+.tl-sum{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.tl-sum:focus-visible,.tl-sum:hover{outline:3px solid currentColor;outline-offset:2px}
+.tl-note{margin:0 0 6px;font-size:.88rem}
+.tl-list{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.tl-row{display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(40px,30%) max-content;gap:8px;align-items:center;font-size:.88rem;min-height:28px}
+.tl-at,.tl-ms{font-family:var(--mono,ui-monospace,monospace);font-size:.8rem}
+.tl-name{min-width:0;overflow-wrap:anywhere}
+.tl-bar{position:relative;height:10px;border:1px solid currentColor;border-radius:3px;overflow:hidden}
+.tl-fill{position:absolute;inset:0;background:currentColor;transform-origin:0 50%;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.tl-row[data-status=running] .tl-fill{opacity:.35}
+.tl-row:not([data-status=done]):not([data-status=running]) .tl-ms{font-weight:800}
+.tl-tools{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.tl-b{min-height:44px;min-width:44px;padding:0 14px;border:2px solid currentColor;border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.tl-b:hover,.tl-b:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.tl-live{margin:4px 0 0;min-height:1.3em;font-size:.88rem}
+@media (max-width:520px){.tl-row{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"name ms" "bar bar"}.tl-at{display:none}.tl-name{grid-area:name}.tl-ms{grid-area:ms}.tl-bar{grid-area:bar}}
+@media (prefers-reduced-motion:reduce){.tl-fill{transition:none}}

@@ -113,3 +113,14 @@ body[data-tone="ink"] .biz-links a,body[data-tone="ink"] .biz-section a{color:va
 .tr-mono{font-family:var(--mono,ui-monospace,monospace);font-size:.85rem}
 .tr-h{margin:18px 0 6px}
 @media (max-width:640px){.tr-opts,.tr-out{grid-template-columns:1fr}}
+.tr-steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;padding:0;list-style:none;counter-reset:st}
+.tr-steps li{counter-increment:st;display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px dashed currentColor;border-radius:999px;font-size:.85rem;opacity:.65}
+.tr-steps li::before{content:counter(st);font:800 .8rem/1 var(--mono,ui-monospace,monospace)}
+.tr-steps li[data-state=now]{opacity:1;border-style:solid;font-weight:800}
+.tr-steps li[data-state=done]{opacity:1;border-style:solid}
+.tr-steps li[data-state=done]::before{content:"✓"}
+.tr-b{min-height:44px;margin:4px 8px 4px 0;cursor:pointer}
+.tr-eval{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem}
+.tr-eval th,.tr-eval td{padding:6px 8px;border-bottom:1px solid currentColor;text-align:left}
+.tr-eval-sum{font-weight:700}
+@media (prefers-reduced-motion:no-preference){.tr-steps li{transition:opacity .25s ease-out}}
