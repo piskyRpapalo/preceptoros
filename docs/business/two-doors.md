@@ -277,6 +277,7 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
 ## Web shell 01: the PreceptorOS mark (SOLAR-D2-WEB-SHELL-01, 2026-12-16, local branch for review)
 
 - **Placement.** The cover, Business and OpenWorld carry one link home, top left: the blue crab and «PreceptorOS».
+  - On OpenWorld, `brand.js` builds it (loaded by `beauty_hud.js`): the page has 4 bytes left under map_wide_browser's 8,192 B budget, so its HTML is unchanged.
   - On the map it is a chip under the bar on phones and beside the centred bar from 1100 px.
   - Its name is visible from 1440 px and always in the link's accessible name.
 - **The crab.**
@@ -291,8 +292,8 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
 
   | Page | Main (B) | Branch (B) | Increase (B) | Budget (B) |
   |---|---|---|---|---|
-  | Cover | 39,048 | 41,811 | +2,763 | +3,072 |
-  | Business | 44,920 | 47,677 | +2,757 | +3,072 |
-  | OpenWorld | 598,593 | 600,041 | +1,448 | +2,048 |
+  | Cover | 39,048 | 42,239 | +3,191 | +3,584 |
+  | Business | 44,920 | 48,105 | +3,185 | +3,584 |
+  | OpenWorld | 598,593 | 601,754 | +3,161 | +3,584 |
 
 - **Law.** `atlas/web_shell_browser.mjs` runs at 320, 390 and 1280. Sabotages, each red: `foco_mudo`, `volumen_temprano`, `logo_ancho`, `sin_calma`.

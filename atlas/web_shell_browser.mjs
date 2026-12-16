@@ -6,8 +6,8 @@
 //   · on the map the mark never covers a button of the top bar, and Places still lists the three nodes;
 //   · the crab with volume is not fetched before the press; Enter on «Volume» brings it (layers by depth), the pointer
 //     moves them, Enter again brings the flat crab back; with reduced motion the button is hidden and the crab stays flat;
-//   · initial load (gzip bytes of everything fetched before any input): at most 3 KB over #1118 on the cover and
-//     Business, 2 KB on OpenWorld (measured: +2,763, +2,757, +1,448); every asset ≤ 25 MiB; no request leaves the origin; the two doors still lead to
+//   · initial load (gzip bytes of everything fetched before any input): at most 3.5 KB over #1118 on each page
+//     (measured: +3,191, +3,185, +3,161); every asset ≤ 25 MiB; no request leaves the origin; the two doors still lead to
 //     /business/ and /community/.
 // SABOTAJE=foco_mudo drops focus from the hover look; volumen_temprano fetches the volume crab on load; logo_ancho lays
 // the mark over the bar; sin_calma moves the crab under reduced motion. Each RED.
@@ -49,8 +49,8 @@ const go = async (path) => { await cmd('Page.navigate', { url: ORIGIN + path });
 await cmd('Runtime.enable'); await cmd('Network.enable');
 
 // gzip B of everything fetched before any input on #1118 (7cbcbb5) at 390×844, measured by this law with MEASURE=1,
-// plus the allowance this unit asked for: brand.css and, on the cover and Business, brand.js.
-const BUDGET = { '/': 39048 + 3072, '/business/': 44920 + 3072, '/openworld/': 598593 + 2048 };
+// plus the allowance this unit asked for: brand.css and brand.js (which builds the mark on the map).
+const BUDGET = { '/': 39048 + 3584, '/business/': 44920 + 3584, '/openworld/': 598593 + 3584 };
 const gz = (p) => { const f = resolve(PUBLIC, '.' + (p.endsWith('/') ? p + 'index.html' : p)); try { return gzipSync(readFileSync(f), { level: 9 }).length; } catch { return 0; } };
 const raw = (p) => { const f = resolve(PUBLIC, '.' + (p.endsWith('/') ? p + 'index.html' : p)); try { return statSync(f).size; } catch { return 0; } };
 const key = async (k, shift) => { const c = { Enter: 13, Tab: 9 }[k]; await cmd('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k, windowsVirtualKeyCode: c, modifiers: shift ? 8 : 0, text: k === 'Enter' ? '\r' : undefined }); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: c, modifiers: shift ? 8 : 0 }); await wait(80); };

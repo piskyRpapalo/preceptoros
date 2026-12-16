@@ -23,8 +23,11 @@ test('the volume crab keeps the flat crab\'s parts and adds depth layers', () =>
   for (const p of ['legs', 'shell', 'claws', 'eyes']) { assert.match(v, new RegExp('data-part="' + p + '" data-depth="[0-9.]+"')); }
   assert.ok(Buffer.byteLength(v) < 32768, 'fetched on a press: still small');
 });
-test('the three pages carry one home mark with the app icon\'s crab; the volume button only where brand.js is loaded', () => {
-  for (const [f, vol] of [['public/index.html', true], ['public/business/index.html', true], ['public/openworld/index.html', false]]) {
+test('the cover and Business carry one home mark with the app icon\'s crab and «Volume»; the map gets it from brand.js', () => {
+  const bj = read('public/assets/brand.js');
+  assert.match(bj, /class="ps-brand-home" href="\/" aria-label="PreceptorOS, home"><span class="ps-crab"><img src="\/assets\/icon-192\.png" width="40" height="40" alt="">/);
+  assert.match(read('public/game/beauty_hud.js'), /ps\.src = '\/assets\/brand\.js'/);
+  for (const [f, vol] of [['public/index.html', true], ['public/business/index.html', true]]) {
     const s = read(f);
     assert.equal((s.match(/class="ps-brand-home" href="\/"/g) || []).length, 1, f);
     assert.match(s, /<img src="\/assets\/icon-192\.png" width="40" height="40" alt="">/, f); // one face for every icon (2026-11-14)

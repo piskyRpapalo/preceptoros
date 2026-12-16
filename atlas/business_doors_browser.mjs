@@ -78,11 +78,11 @@ for (const [W, H] of [[320, 568], [360, 740], [1280, 800]]) {
   if (!ok) { fails.push(W + '×' + H + ': the two doors are not both in the first screen with their names and promises: ' + JSON.stringify(d)); }
   if (d && (d.video || d.anim)) { fails.push(W + '×' + H + ': the intro moves by itself: ' + JSON.stringify(d)); }
 }
-// keyboard: skip link, then Business, then OpenWorld
+// keyboard: skip link, the PreceptorOS mark and its «Volume» (web shell 01, 2026-12-16), then Business, then OpenWorld
 await cmd('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true }); await go('/');
 const tabs = [];
-for (let i = 0; i < 3; i++) { await cmd('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); tabs.push(await ev("(document.activeElement.getAttribute('href')||document.activeElement.tagName)")); }
-out.tabs = tabs; if (tabs.join(' ') !== '#doors /business/ /community/') { fails.push('Tab does not reach skip, Business, OpenWorld in that order: ' + tabs.join(' ')); }
+for (let i = 0; i < 5; i++) { await cmd('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); await cmd('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 }); tabs.push(await ev("(document.activeElement.getAttribute('href')||document.activeElement.tagName)")); }
+out.tabs = tabs; if (tabs.join(' ') !== '#doors / BUTTON /business/ /community/') { fails.push('Tab does not reach skip, the home mark, Volume, Business, OpenWorld in that order: ' + tabs.join(' ')); }
 // 2 · Business
 await go('/business/');
 await until("document.querySelectorAll('.mc[data-model]').length>=2", 9000);
