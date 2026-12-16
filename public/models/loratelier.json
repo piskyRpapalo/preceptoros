@@ -1,0 +1,9 @@
+{
+ "schema": "preceptoros.loratelier-projection/1",
+ "note": "What the LoRAtelier app projects to the public web: a closed list of two records. Reading it changes nothing anywhere. The evidence lives in catalog.json; each record only points to its card, by id, revision and receipt SHA-256. Whether a record is approved now is checked upstream; this page cannot see that check, so no record is shown as current and nothing here runs a model.",
+ "exported": "2026-12-16",
+ "entries": [
+  {"id": "nav0", "card": "nav0", "revision": "2026-12-15", "receipt_sha256": "cec0a51cfbb793fad35fa217647a9b8485207ca38538ba774ed8f696d89b9ffc", "status": "CURRENT", "approval": {"state": "NOT_VERIFIABLE", "revision": null}},
+  {"id": "web-guide", "card": "web-guide", "revision": "20261109-Q4_K_M", "receipt_sha256": "9b0472578bcb2c3cf861900d21a09fe533fde659035a902927f54b4425dcf4aa", "status": "CURRENT", "approval": {"state": "NOT_VERIFIABLE", "revision": null}}
+ ]
+}

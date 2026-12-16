@@ -18,6 +18,7 @@
     ['method', 'How do you build?', 'One task, one reference to beat, one evaluation on held-out cases, one documented delivery with its limits.', '#method', 'How we build'],
     ['governance', 'How do you govern AI?', 'Explicit limits, traceability and a person who decides. Every figure is measured, with its unit and source, or it says NO_DATA.', '#governance', 'AI governance'],
     ['benchmarks', 'What have you measured?', 'Five dated tests, each with its question, method, sample, result and what it does not show, and a link to the public evidence.', '#benchmarks', 'Benchmarks'],
+    ['loratelier', 'What is LoRAtelier?', 'LoRAtelier is the app in our workshop where small local models are trained and compared. This page shows only what it chooses to publish: the records below, read now from its public register. None is shown as current here, because approval is checked elsewhere; the Map guide\'s test runs only under «Try a model».', '#catalog', 'Loratelier, the proof'],
     ['workflow', 'How do I start?', 'Tell us one workflow: what goes in, what a good result is, and how you check it today. We start from there.', '#integrate', 'Bring us a workflow']
   ];
   function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
@@ -65,6 +66,13 @@
     body.scrollTop = body.scrollHeight;
     return li;
   }
+  // register(li) → the LoRAtelier public register under the message (loratelier.js, loaded now; two same-origin files).
+  function register(li) {
+    var box = el('div', 'ph-register'); box.textContent = 'Reading the register…'; li.appendChild(box);
+    function go() { root.AtlasLoRAtelier.load().then(function (p) { box.textContent = ''; box.appendChild(root.AtlasLoRAtelier.render(doc, p)); live.textContent = p.ok ? p.entries.map(root.AtlasLoRAtelier.line).join(' ') : (p.why || 'NO_DATA'); body.scrollTop = body.scrollHeight; }); }
+    if (root.AtlasLoRAtelier) { go(); return; }
+    var sc = doc.createElement('script'); sc.src = '/assets/loratelier.js'; sc.onload = go; sc.onerror = function () { box.textContent = 'NO_DATA · the register could not be read now.'; }; doc.head.appendChild(sc);
+  }
   function you(text) { var li = el('li', 'ph-msg ph-you'); li.appendChild(el('p', 'ph-who', 'You')); li.appendChild(el('p', 'ph-text', text)); log.appendChild(li); }
   function ask(id) {
     if (id === 'try') {
@@ -76,7 +84,8 @@
       return;
     }
     var t = TOPICS.filter(function (x) { return x[0] === id; })[0]; if (!t) { return; }
-    you(t[1]); say(t[2], t[3], t[4]);
+    you(t[1]); var msg = say(t[2], t[3], t[4]);
+    if (id === 'loratelier') { register(msg); }
   }
   TOPICS.concat([['try', 'Try a model']]).forEach(function (t) {
     var b = button('ph-chip' + (t[0] === 'try' ? ' ph-chip-try' : ''), t[1]); b.dataset.topic = t[0];

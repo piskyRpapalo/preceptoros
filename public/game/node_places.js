@@ -72,15 +72,35 @@
     var m = V && V.world && V.world.markList ? V.world.markList.filter(function (x) { return x.id === at && x.town && !x.fog; })[0] : null;
     return !(C && C.locked && m) || C.locked(m);
   }
+  // workshop(box) → the Workshop's read-only view of the LoRAtelier register (loratelier.js): what the app projects,
+  // nothing owned, nothing changed in the visit. A button opens it; Escape closes it and gives the focus back to it.
+  function workshop(box) {
+    var h = doc.createElement('h3'); h.id = 'bs-nodes-h'; h.className = 'bs-nodes-h'; h.textContent = 'LoRAtelier register'; box.appendChild(h);
+    var p = doc.createElement('p'); p.className = 'bs-nodes-note'; p.textContent = 'The workshop of local models keeps a public register. Reading it changes nothing in your visit.'; box.appendChild(p);
+    var b = doc.createElement('button'); b.type = 'button'; b.className = 'bs-card lr-open'; b.textContent = 'Read the LoRAtelier register'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'lr-region'); paint(b, 'loratelier');
+    var reg = doc.createElement('div'); reg.id = 'lr-region'; reg.className = 'lr-region'; reg.setAttribute('role', 'region'); reg.setAttribute('aria-labelledby', 'bs-nodes-h'); reg.hidden = true; reg.tabIndex = -1; // a reader can be sent into it; Escape from inside returns to the button
+    var st = doc.createElement('p'); st.className = 'lr-status'; st.setAttribute('role', 'status'); st.setAttribute('aria-live', 'polite');
+    function shut() { reg.hidden = true; b.setAttribute('aria-expanded', 'false'); b.focus(); }
+    function fill() { root.AtlasLoRAtelier.load().then(function (pr) { reg.textContent = ''; reg.appendChild(root.AtlasLoRAtelier.render(doc, pr)); st.textContent = pr.ok ? pr.entries.length + ' records read: ' + pr.entries.map(root.AtlasLoRAtelier.line).join(' ') : (pr.why || 'NO_DATA'); }); }
+    b.addEventListener('click', function () {
+      if (!reg.hidden) { shut(); return; }
+      reg.hidden = false; b.setAttribute('aria-expanded', 'true'); reg.textContent = 'Reading the register…';
+      if (root.AtlasLoRAtelier) { fill(); return; }
+      var sc = doc.createElement('script'); sc.src = '/assets/loratelier.js'; sc.onload = fill; sc.onerror = function () { reg.textContent = 'NO_DATA · the register could not be read now.'; }; doc.head.appendChild(sc);
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !reg.hidden) { e.preventDefault(); e.stopPropagation(); shut(); } });
+    box.appendChild(b); box.appendChild(reg); box.appendChild(st);
+  }
   function places() {
     var at = sheet.dataset.at, np = sheet.querySelector('.np'), list = sheet.querySelector('.bs-list'), box = sheet.querySelector('.bs-nodes');
     if (np && (!node(np.dataset.node) || node(np.dataset.node).building !== at)) { np.remove(); }
     var here = NODES.filter(function (x) { return x.building === at; })[0], won = CONQUEST.indexOf(at) >= 0;
-    var want = at === '' ? 'places' : here ? at : won ? at + ':' + (lockedHere(at) ? 'locked' : 'open') : '';
+    var want = at === '' ? 'places' : here ? at : won ? at + ':' + (lockedHere(at) ? 'locked' : 'open') : at === 'workshop' ? 'workshop:register' : '';
     if (box && box.dataset.for === want) { return; }
     if (box) { box.remove(); }
     if (!want || !list) { return; }
     box = doc.createElement('section'); box.className = 'bs-nodes'; box.dataset.for = want; box.setAttribute('aria-labelledby', 'bs-nodes-h');
+    if (want === 'workshop:register') { workshop(box); list.parentNode.insertBefore(box, list.nextSibling); return; }
     var h = doc.createElement('h3'); h.id = 'bs-nodes-h'; h.className = 'bs-nodes-h'; h.textContent = here ? 'Node in this building' : won ? 'Nodes of the Capital' : 'Nodes'; box.appendChild(h);
     if (won && lockedHere(at)) {
       var p0 = doc.createElement('p'); p0.className = 'bs-nodes-note'; p0.textContent = 'This house opens with a conquest of yours. Its nodes are the Capital\'s three: Places lists them for everyone in the meantime.';

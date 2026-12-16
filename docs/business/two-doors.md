@@ -361,3 +361,27 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
 - **Law.** `atlas/help_seal_browser.mjs`. Sabotages, each red: `ayuda_abierta`, `foco_perdido`, `test_duplicado`, `queen_falsa`, `conquista_inventada`.
 - **File split.** `node_trials.js` grew past the 7,168 B gzip budget with the seals, so its OpenWorld half moved to `node_places.js` (3.3 KB gzip). The engine (5.2 KB gzip) loads it the first time the building sheet is shown. Same names, same contract.
   - **Initial load at 390 px (gzip):** OpenWorld 601,132 B, under #1121's 601,811 B. Business 44,778 B, with the Help launcher and the test deferred until opened.
+
+## LORAPP-ICM-WEB-1216 · the public projection of LoRAtelier (2026-12-16, stacked on #1123, for review)
+
+- **What it is.** LoRAtelier is an app of the local centre, like Telemetry; NAV0 is a trial inside it. The web shows only what the app projects.
+  - **The register** (`/models/loratelier.json`): one public file, two records (nav0, web-guide). Each points to its card in `catalog.json` by id, revision and receipt SHA-256, so no evidence is copied.
+  - **Reading it changes nothing.** No app is opened, nothing calls the owner, no state moves.
+- **The export gate** (`assets/loratelier.js`, pure):
+  - closed list of ids;
+  - status CURRENT or HISTORICAL only, while DRAFT, WITHDRAWN or anything else is refused;
+  - parity: the card's revision and receipt must match, or the record is refused;
+  - CURRENT only with an approval in force for that same revision.
+  - **Counter-test.** A correct hash with a revoked approval, an approval of another revision, a missing approval or one this page cannot check (`NOT_VERIFIABLE`, today) shows the record as a past record, with the reason.
+  - Nothing in the register runs a model.
+  - Approval is checked upstream: this package carries no private reference to it.
+- **Business.** «PreceptorOS Help» gains «What is LoRAtelier?»: written text plus the register, read only when asked. «Try a model» stays the only place the Map guide's test runs.
+- **OpenWorld.** The Workshop sheet shows «LoRAtelier register», with a 44 px button that opens a region of the same name with the same records in the same words.
+  - Escape, also from inside the region, closes it and returns focus to that button.
+  - Nothing is owned, granted or changed in the visit.
+- **NAV0 and the Map guide** keep their own identity, manifest, consent and diagnosis. Queen is not connected and nothing speaks as Queen. No fixture was needed.
+- **Evidence.**
+  - `atlas/puros/loratelier_cases.mjs`: gate, counter-test and closed fields.
+  - `atlas/loratelier_browser.mjs`: Business at 320, 390, 1280 and 640 px (1280 at 200 % zoom), OpenWorld at 390 and 1280. It covers keyboard, Escape and the exact focus return, AX role and name, parity Business = OpenWorld, nothing read before asking, nothing heavy, no third parties, and reduced motion.
+  - Sabotages, each red: `registro_actual`, `paridad_rota`, `foco_suelto`, `carga_temprana`.
+  - TalkBack: NOT RUN (no real device; the AX tree was checked instead).

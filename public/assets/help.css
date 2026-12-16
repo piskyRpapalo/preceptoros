@@ -33,3 +33,9 @@ html.ph-on .ph-launch{display:none}
 @media (prefers-reduced-motion:no-preference){.ph:not([hidden]){animation:ph-in .22s cubic-bezier(.16,1,.3,1)}@keyframes ph-in{from{opacity:0;transform:translateY(8px)}}}
 @media (forced-colors:active){.ph,.ph-launch{border-color:CanvasText}.ph-launch{forced-color-adjust:none;background:ButtonFace;color:ButtonText}}
 body.biz{padding-bottom:76px} /* the launcher never covers the end of the page */
+.ph-register{margin-top:6px}
+.lr-list{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.lr-item{padding:6px 8px;border-left:3px solid currentColor}
+.lr-name{margin:0;font-weight:800}
+.lr-line,.lr-receipt{margin:2px 0 0}
+.lr-receipt{font-size:.8rem;font-family:var(--mono,ui-monospace,monospace);overflow-wrap:anywhere}
