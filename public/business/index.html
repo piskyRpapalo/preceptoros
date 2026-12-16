@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/assets/business.css">
 <link rel="stylesheet" href="/assets/solar_scene.css">
 <link rel="stylesheet" href="/assets/brand.css">
+<link rel="stylesheet" href="/assets/help.css">
 <link rel="stylesheet" href="/assets/model_card.css">
 <script src="/game/semantic_table.js"></script>
 <script src="/game/comic_tokens.js"></script>
@@ -26,6 +27,7 @@
 <script src="/assets/business.js" defer></script>
 <script src="/assets/solar_scene.js" defer></script>
 <script src="/assets/brand.js" defer></script>
+<script src="/assets/help.js" defer></script>
 <script src="/assets/pwa.js" defer></script>
 </head>
 <body class="biz">
@@ -178,9 +180,10 @@
       <section id="try" class="biz-section" data-tone="cyan" aria-labelledby="try-h">
         <h2 id="try-h">Try our locally crafted models</h2>
         <p>One concrete task, run by the model itself on your device: route a short request to one of four destinations. It is the same model and the same engine that live inside OpenWorld, with a working interface here.</p>
-        <div id="trial" class="tr" data-load="/game/node_trials.js /assets/timeline.js /assets/business_trial.js"><p class="tr-note tr-wait">The test loads when you reach it: nothing about the model is fetched before.</p></div>
+        <div id="trial" class="tr" data-load="/game/node_trials.js /assets/timeline.js /assets/business_trial.js"><p class="tr-note tr-wait">The test loads when you open it: nothing about the model is fetched before.</p></div>
         <h3 class="tr-h">Limits</h3>
         <ul class="tr-limits">
+          <li>It is a comparative test, not a guide: in our two-order evaluation (2026-12-16) it chose A every time it answered and got 2 of 12 right. Run «Evaluate all six» to see it yourself.</li>
           <li>A small model (135M parameters) tuned on the facts of our own map: it knows these destinations, not your business.</li>
           <li>It can abstain or be wrong. An answer with no destination counts as abstained, never as correct.</li>
           <li>With four destinations, one right answer can be chance (one in four): try several requests before judging it.</li>

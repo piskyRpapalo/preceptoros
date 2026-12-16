@@ -11,9 +11,9 @@
   // The three stand in the Capital buildings that are open from the first visit (ow_calm.js OPEN: hostel, coliseum,
   // doctor), so a tap on the map reaches them as Places does; the other houses stay locked until conquests, as before.
   var NODES = [
-    { id: 'node-hostel-guide', building: 'hostel', place: 'Hostel', option: 'guide-node', kind: 'guide', name: 'Innkeeper Mossback\'s front desk', what: 'ask the Map guide a bounded task' },
-    { id: 'node-coliseum-manifest', building: 'coliseum', place: 'Coliseum', option: 'manifest', kind: 'game', game: 'manifest', name: 'Captain Ringtail\'s harbour manifest', what: 'name the house a supply crate is going to, from its harbour clues' },
-    { id: 'node-doctor-riddle', building: 'doctor', place: 'Doctor on duty', option: 'riddle', kind: 'game', game: 'riddle', name: 'The Lab\'s Tide riddles', what: 'answer a riddle from the notes of The Silent Tide, kept in the Lab' }
+    { id: 'node-hostel-guide', building: 'hostel', place: 'Hostel', option: 'guide-node', kind: 'guide', wave: [[1, 10, 10, 0], [3, 3, 2, 0]], name: 'Innkeeper Mossback\'s front desk', what: 'put a bounded task to the Map guide, a small test model' },
+    { id: 'node-coliseum-manifest', building: 'coliseum', place: 'Coliseum', option: 'manifest', kind: 'game', game: 'manifest', wave: [[1, 10, 10, 0], [5, 4, 3, 8]], name: 'Captain Ringtail\'s harbour manifest', what: 'name the house a supply crate is going to, from its harbour clues' },
+    { id: 'node-doctor-riddle', building: 'doctor', place: 'Doctor on duty', option: 'riddle', kind: 'game', game: 'riddle', wave: [[1, 10, 10, 0], [7, 3, 4, 16]], name: 'The Lab\'s Tide riddles', what: 'answer a riddle from the notes of The Silent Tide, kept in the Lab' }
   ];
   // Every clue and every key comes from text already served: the guardians of silent_tide.js and the buildings of
   // building_interiors.json. The why line names that source.
@@ -37,6 +37,18 @@
   };
   var L = ['A', 'B', 'C', 'D'];
   function node(id) { return NODES.filter(function (n) { return n.id === id; })[0] || null; }
+  // sealPath(n, r) → the SVG path of the node's Acho seal: its harmonic table drawn as acho_bestiary.js draws a wave
+  // (x = Σ ax·cos(k·u + ph·π/32), y = Σ ay·sin(…)), scaled to radius r. The same table is the seal's sound
+  // (acho_sonify.js): one table, seen and heard.
+  function sealPath(n, r) {
+    var h = n.wave, lim = h.reduce(function (s, x) { return s + Math.max(Math.abs(x[1]), Math.abs(x[2])); }, 0), pts = [];
+    for (var i = 0; i <= 96; i++) {
+      var u = i / 96 * 2 * Math.PI, x = 0, y = 0;
+      h.forEach(function (q) { var f = q[0] * u + q[3] * Math.PI / 32; x += q[1] * Math.cos(f); y += q[2] * Math.sin(f); });
+      pts.push((x / lim * r + r).toFixed(1) + ' ' + (y / lim * r + r).toFixed(1));
+    }
+    return 'M' + pts.join('L') + 'Z';
+  }
   // prompt(c) → the text the model reads: the clue, the four options with letters, and the one form of reply asked.
   function prompt(c, ask) {
     return ask + ' ' + c.clue + ' Options: ' + c.options.map(function (o, i) { return L[i] + ') ' + o; }).join('; ') + '. Reply with one letter.';
@@ -86,7 +98,7 @@
     if (typeof win.fetch !== 'function' || typeof win.Blob !== 'function') { out.push('no fetch or Blob'); }
     return out;
   }
-  var api = { NODES: NODES, GAMES: GAMES, node: node, prompt: prompt, parse: parse, score: score, tally: tally, weight: weight, mb: mb, compat: compat, LETTERS: L };
+  var api = { NODES: NODES, GAMES: GAMES, node: node, sealPath: sealPath, prompt: prompt, parse: parse, score: score, tally: tally, weight: weight, mb: mb, compat: compat, LETTERS: L };
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
 
   // ── browser: the brain, shared by every face ──
@@ -108,6 +120,29 @@
     var t0 = win.performance.now();
     return win.AtlasWebNodeBrain.reply(text, context).then(function (a) { a.ms = Math.round(win.performance.now() - t0); return a; });
   }
+  // seal(doc, n, px) → the node's seal as a small SVG in the text colour; decorative (its words say the same).
+  function seal(doc, n, px) {
+    var NS = 'http://www.w3.org/2000/svg', svg = doc.createElementNS(NS, 'svg'), p = doc.createElementNS(NS, 'path');
+    svg.setAttribute('viewBox', '-2 -2 ' + (2 * 12 + 4) + ' ' + (2 * 12 + 4)); svg.setAttribute('width', px); svg.setAttribute('height', px);
+    svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'nt-seal'); svg.setAttribute('focusable', 'false');
+    p.setAttribute('d', sealPath(n, 12)); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'currentColor'); p.setAttribute('stroke-width', '2'); p.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(p); return svg;
+  }
+  // listen(n, say) → the seal's own sound, only on a press: the Acho frame of the node (state_frames.js) through
+  // acho_sonify.js (loaded now) on a new AudioContext. No sound module, no audio output: NO_DATA with its cause.
+  function listen(n, say) {
+    var F = root.AtlasStateFrames, Ctx = root.AudioContext || root.webkitAudioContext;
+    if (!F) { say('NO_DATA · the frame module is not on this page'); return; }
+    if (!Ctx) { say('NO_DATA · this browser has no audio output'); return; }
+    function go() {
+      var S = root.AtlasSonifyAcho, fr = F.stateFrame({ id: n.id, sentence: n.name, waves: [n.wave] }), r = S.sonify(fr);
+      if (!r.ok) { say(/^NO_DATA/.test(r.cause) ? r.cause : 'NO_DATA · ' + r.cause); return; }
+      try { var c = new Ctx(); say('Playing the seal of ' + n.name + ': ' + S.play(r, c) + ' voice' + (r.voices.length === 1 ? '' : 's') + '.'); } catch (e) { say('NO_DATA · the audio output refused'); }
+    }
+    if (root.AtlasSonifyAcho) { go(); return; }
+    var sc = root.document.createElement('script'); sc.src = '/game/acho_sonify.js'; sc.onload = go; sc.onerror = function () { say('NO_DATA · the sound module could not be loaded'); }; root.document.head.appendChild(sc);
+  }
+  api.seal = seal; api.listen = listen;
   api.brain = brain; api.manifest = manifest; api.ready = ready; api.install = install; api.ask = ask; api.MANIFEST = MANIFEST;
   root.AtlasNodeTrials = api;
 
@@ -130,7 +165,7 @@
   // card(n) → the node's own card; pressing it opens the panel (node_panel.js, loaded on the first press).
   function card(n) {
     var b = doc.createElement('button'); b.type = 'button'; b.className = 'bs-card bs-node-card';
-    b.textContent = 'Node \u00B7 ' + n.what; b.dataset.option = n.option; b.dataset.nodeId = n.id; paint(b, n.id);
+    b.textContent = 'Node \u00B7 ' + n.what; b.dataset.option = n.option; b.dataset.nodeId = n.id; paint(b, n.id); b.insertBefore(seal(doc, n, 20), b.firstChild);
     b.addEventListener('click', function () {
       var say = function (t) { var l = sheet.querySelector('.bs-line'); if (l) { l.textContent = t; } };
       if (root.AtlasNodePanel) { root.AtlasNodePanel.open(n.id, sheet, say); return; }
@@ -141,21 +176,35 @@
   }
   // places() → after the sheet's own list (never inside it: the list is the signed contract's): on Places the three
   // nodes, each going to its building; inside a node's building, that node's card.
+  // The three houses that open with a conquest (ow_calm.js) point to the nodes once the visitor's own conquest has
+  // opened them: the lock is read from the map as it is, nothing is stored, owned or promised.
+  var CONQUEST = ['choir', 'customs', 'agora'];
+  function lockedHere(at) {
+    var MP = root.AtlasMapPainter, C = root.AtlasOwCalm, V = MP && MP.view && MP.view();
+    var m = V && V.world && V.world.markList ? V.world.markList.filter(function (x) { return x.id === at && x.town && !x.fog; })[0] : null;
+    return !(C && C.locked && m) || C.locked(m);
+  }
   function places() {
     var at = sheet.dataset.at, np = sheet.querySelector('.np'), list = sheet.querySelector('.bs-list'), box = sheet.querySelector('.bs-nodes');
     if (np && (!node(np.dataset.node) || node(np.dataset.node).building !== at)) { np.remove(); }
-    var here = NODES.filter(function (x) { return x.building === at; })[0], want = at === '' ? 'places' : here ? at : '';
+    var here = NODES.filter(function (x) { return x.building === at; })[0], won = CONQUEST.indexOf(at) >= 0;
+    var want = at === '' ? 'places' : here ? at : won ? at + ':' + (lockedHere(at) ? 'locked' : 'open') : '';
     if (box && box.dataset.for === want) { return; }
     if (box) { box.remove(); }
     if (!want || !list) { return; }
     box = doc.createElement('section'); box.className = 'bs-nodes'; box.dataset.for = want; box.setAttribute('aria-labelledby', 'bs-nodes-h');
-    var h = doc.createElement('h3'); h.id = 'bs-nodes-h'; h.className = 'bs-nodes-h'; h.textContent = here ? 'Node in this building' : 'Nodes'; box.appendChild(h);
+    var h = doc.createElement('h3'); h.id = 'bs-nodes-h'; h.className = 'bs-nodes-h'; h.textContent = here ? 'Node in this building' : won ? 'Nodes of the Capital' : 'Nodes'; box.appendChild(h);
+    if (won && lockedHere(at)) {
+      var p0 = doc.createElement('p'); p0.className = 'bs-nodes-note'; p0.textContent = 'This house opens with a conquest of yours. Its nodes are the Capital\'s three: Places lists them for everyone in the meantime.';
+      box.appendChild(p0); list.parentNode.insertBefore(box, list.nextSibling); return;
+    }
+    if (won) { var p1 = doc.createElement('p'); p1.className = 'bs-nodes-note'; p1.textContent = 'Opened by your conquest on this visit. The Capital\'s nodes, one step away:'; box.appendChild(p1); }
     var ul = doc.createElement('ul'); ul.className = 'bs-nodes-list'; ul.style.cssText = 'list-style:none;margin:0;padding:0;display:grid;gap:6px';
-    (here ? [here] : NODES).forEach(function (n) {
+    (here && !won ? [here] : NODES).forEach(function (n) {
       var li = doc.createElement('li'), b;
-      if (here) { b = card(n); } else {
+      if (here && !won) { b = card(n); } else {
         b = doc.createElement('button'); b.type = 'button'; b.className = 'bs-card bs-node';
-        b.textContent = n.name + ' \u00B7 ' + n.place; b.dataset.nodeId = n.id; b.dataset.building = n.building;
+        b.textContent = n.name + ' \u00B7 ' + n.place; b.dataset.nodeId = n.id; b.dataset.building = n.building; b.insertBefore(seal(doc, n, 20), b.firstChild);
         b.setAttribute('aria-description', 'Node ' + n.id + ': ' + n.what);
         paint(b, n.id); b.addEventListener('click', function () { go(n.id); });
       }

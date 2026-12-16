@@ -19,3 +19,6 @@
 .np-row{display:flex;flex-wrap:wrap;margin:4px 0}
 .np-engine{margin-top:8px;padding-top:8px;border-top:1px dashed currentColor}
 .np-status{margin:8px 0 0;font-size:.9rem;min-height:1.4em}
+.np-h{display:flex;align-items:center;gap:8px}
+.nt-seal{flex:none}
+.np-note{margin:4px 0;font-size:.88rem;padding:6px 8px;border-left:3px solid currentColor}

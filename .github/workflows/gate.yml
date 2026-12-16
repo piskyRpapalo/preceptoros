@@ -508,6 +508,13 @@ jobs:
                 exit 1
               fi
             done
+            node atlas/help_seal_browser.mjs
+            for s in ayuda_abierta foco_perdido test_duplicado queen_falsa conquista_inventada; do
+              if SABOTAJE=$s node atlas/help_seal_browser.mjs > /dev/null 2>&1; then
+                echo "help_seal sabotage $s stayed green"
+                exit 1
+              fi
+            done
             node atlas/new_game_browser.mjs
             if SABOTAJE=original node atlas/new_game_browser.mjs > /dev/null 2>&1; then
               echo 'A map blind to the chosen crab passed the new game gate'
