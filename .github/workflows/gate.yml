@@ -441,8 +441,10 @@ jobs:
           if SABOTAJE=eco node --test atlas/puros/game_feel_cases.mjs > /dev/null 2>&1; then echo 'game_feel sabotage stayed green'; exit 1; fi
   story_browser:
     # split from lanternsea_browser on 2026-12-13: that job took 25:48 of its 30 minutes
+    # 2026-12-16 (SHOWCASE-HELP-1216): it now takes 27:30–29:45 when green and was cancelled at exactly 30:00 on
+    # 0428b81 and 61031a6. 45 minutes, same steps, both passes and every sabotage kept; a cancellation is not green.
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
