@@ -30,7 +30,7 @@ html.sh #sh-pre #fa:not([hidden]){display:block!important}
 html.sh #sh-pre #preceptor-talk.pt-min .pt-row{display:flex}
 html.sh #sh-pre #preceptor-talk .pt-line>span{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
 html.sh #sh-pre #preceptor-talk::after{display:none}
-html.sh .sh-bang{position:fixed;z-index:29;top:calc(var(--sh-t) + 6px);left:max(10px,calc(50% - 452px));width:52px;height:52px;min-width:44px;min-height:44px;padding:0;border:3px solid var(--bh-paper);border-radius:50%;background:var(--affe58a);color:var(--a1d1b26);font:900 1.7rem/1 system-ui,sans-serif;box-shadow:0 3px 0 var(--bh-line)}
+html.sh .sh-bang{position:fixed;z-index:29;top:calc(var(--sh-t) + 6px);left:max(14px,calc(50% - 452px));width:52px;height:52px;min-width:44px;min-height:44px;padding:0;border:3px solid var(--bh-paper);border-radius:50%;background:var(--affe58a);color:var(--a1d1b26);font:900 1.7rem/1 system-ui,sans-serif;box-shadow:0 3px 0 var(--bh-line)}
 html.sh .sh-bang[hidden]{display:none}
 @media (prefers-reduced-motion:no-preference){html.sh .sh-bang:not([hidden]){animation:sh-call 1.6s ease-in-out 3}@keyframes sh-call{50%{transform:scale(1.12)}}}
 /* notices that floated on the map: still in their live regions, quiet for the eye (kept in Events) */

@@ -68,6 +68,20 @@
     secs.forEach(function (s) { io.observe(s); });
   }
   if (still.addEventListener) { still.addEventListener('change', function () { if (calm()) { doc.body.dataset.tone = 'paper'; reset(); } }); }
+  // The direct model test (SOLAR-D3) loads when its section comes near, or when focus or a link reaches it: a visitor
+  // who reads only the story pays nothing for it (web_shell_browser.mjs initial-load budget). In order, once.
+  var trial = doc.getElementById('trial');
+  if (trial && trial.dataset.load) {
+    var srcs = trial.dataset.load.split(' '), started = false;
+    var go = function () {
+      if (started) { return; } started = true;
+      (function next(k) { if (k >= srcs.length) { var w = trial.querySelector('.tr-wait'); if (w) { w.remove(); } return; } var sc = doc.createElement('script'); sc.src = srcs[k]; sc.onload = function () { next(k + 1); }; sc.onerror = function () { var w = trial.querySelector('.tr-wait'); if (w) { w.textContent = 'NO_DATA · the test could not load (' + srcs[k] + ').'; } }; doc.head.appendChild(sc); }(0));
+    };
+    if (IO) { var near = new IO(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { near.disconnect(); go(); } }, { rootMargin: '600px 0px' }); near.observe(trial); } else { go(); }
+    doc.getElementById('try').addEventListener('focusin', go);
+    if (root.location.hash === '#try') { go(); }
+    root.addEventListener('hashchange', function () { if (root.location.hash === '#try') { go(); } });
+  }
   if (calm() || !IO) { return; }
   doc.body.classList.add('biz-live');
   // hero: settle once when you leave it

@@ -297,3 +297,40 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
   | OpenWorld | 598,593 | 601,754 | +3,161 | +3,584 |
 
 - **Law.** `atlas/web_shell_browser.mjs` runs at 320, 390 and 1280. Sabotages, each red: `foco_mudo`, `volumen_temprano`, `logo_ancho`, `sin_calma`.
+
+## SOLAR-D3 · time × actions, determinism, access (2026-12-16, for review)
+
+- **Timeline** (`assets/timeline.js/.css`). Every step a person starts is a span on the page's own monotonic clock (`performance.now`, ms since the page opened). The steps are the manifest read, download and check, each question to the model, reading the reply, and each node round.
+  - Each span ends as done, NO_DATA (with its cause) or NOT RUN. Nothing is estimated or sent anywhere.
+  - One state, three views (the Acho rule):
+    - **eyes:** a list with one bar per step, scaled to the slowest;
+    - **ears:** a polite live line, plus «Read aloud» with a voice of this device only (`localService`), because a network voice would send the words away;
+    - **machines:** `AtlasTimeline.list()` and «Download as JSON» (`preceptoros.timeline/1`, made locally).
+  - Nothing depends on a pointer, on animation or on voice: every control is a keyboard button, every state is also text, and with reduced motion the bars are drawn at their length.
+- **Business test.**
+  - Four written steps (Consent → Download and check → Run on this device → Read by the rule). None moves on its own.
+  - «Read the result aloud».
+  - «Check the stored model»: the bytes kept in CacheStorage are hashed again against the manifest.
+  - «Evaluate all six, in both orders»: 12 runs, each request as given and with its destinations reversed. It counts letters and compares destinations, to see whether the model follows the meaning or a letter (position bias). It is stoppable and announced step by step.
+- **Nodes.** Every model step in the node panels is a span; a round with no model is a NOT RUN span. Each result has «Read aloud».
+- **Determinism** (`game/web_node_brain.js`): every question now starts from an empty prompt cache (`cache_prompt: false`).
+  - Measured on this engine:
+
+    | Run | Prompt cache | sha of the reply |
+    |---|---|---|
+    | Same question, second time (after another question) | kept | 06104ffe… then 562410270a… (differs) |
+    | Same question, twice | empty | 06104ffe…, 06104ffe… (identical) |
+
+  - Cost: about 10 s more per repeated question on a laptop CPU.
+  - The weights are not rebuilt: their bytes, chunks and SHA-256 stay as pinned, so every receipt stays valid. Determinism came from the runtime, not from the chunks.
+- **The Preceptor's «!»** now has 14 px of margin, so its pulse (scale 1.12) stays inside the scene. Its x went from 6.88 px at worst to ≥ 11 px measured; `openworld_experience_browser` passed 3/3.
+- **Showcase rule (P0-WEB-RELEVO-1216).** No hardware or internal names outside dated Benchmarks. Two served mentions were reworded: «the rack» in Business's legend and a device name in an engine comment.
+- **Law.** `atlas/timeline_browser.mjs`. Sabotages, each red: `tiempo_inventado`, `voz_remota`, `paso_solo`.
+- **REAL evaluation (local, 2026-12-16, laptop CPU, «Evaluate all six, in both orders»):**
+  - Result: 2 of 12 correct and 2 abstained. Letters chosen: A 10, B 0, C 0, D 0. Same destination in both orders: 0 of 5 pairs.
+  - Each run took 18–24 s; the whole evaluation took 239 s. «Check the stored model»: 7 of 7 pieces match, in 354 ms.
+  - Reading: on this task the Map guide answers «A» whatever the request. Its two «correct» answers are the cases whose key is A. This is position bias, not understanding.
+  - The page now lets anyone see this for themselves. The catalog's figures are unchanged (not this package's to change).
+- **The Business test loads near its section** (`business.js`). It starts when `#try` comes within 600 px, when focus enters it or when `#try` is linked; until then it shows one line saying so.
+  - Business's initial load measured 54,676 B gzip with the test eager, over web_shell's budget of 48,504 B: the law caught it.
+  - Deferred, it is now 39,947 B, below main before the shell (44,920 B).

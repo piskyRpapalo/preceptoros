@@ -2,13 +2,21 @@
 // Choir (bounded tasks for the Map guide), Clerk Barnacle's harbour manifest in Customs and Speaker Dulse's Tide
 // riddles in the Agora (two games: decision, result, rematch). Cases, scoring and the model come from node_trials.js,
 // the same engine as the Business test. The panel opens inside the building sheet; its heading takes the focus and one
-// polite status line says every change. Rounds live in page memory only: no progress, no reward, nothing stored or sent.
+// polite status line says every change. SOLAR-D3: every model step is a span of the page's timeline (timeline.js),
+// and each result can be read aloud with a voice of this device. Rounds live in page memory only: no progress, no reward, nothing stored or sent.
 (function (root) {
   'use strict';
   var games = {}; // per game: { i: case index, rounds: [] } for this page only
   function T() { return root.AtlasNodeTrials; }
   function el(doc, tag, cls, text) { var e = doc.createElement(tag); if (cls) { e.className = cls; } if (text != null) { e.textContent = text; } return e; }
   function btn(doc, text, cls) { var b = el(doc, 'button', 'np-b' + (cls ? ' ' + cls : ''), text); b.type = 'button'; return b; }
+  // tl(name) → a measured span in the page's timeline (timeline.js, loaded with the panel); a no-op until it is there.
+  function tl(name) { var T0 = root.AtlasTimeline; return T0 ? T0.start(name, 'OpenWorld node') : { end: function () {} }; }
+  function speakBtn(doc, text) {
+    var b = btn(doc, 'Read aloud');
+    b.addEventListener('click', function () { if (root.AtlasTimeline) { root.AtlasTimeline.speak(text()); } });
+    return b;
+  }
   function css(doc) { if (!doc.getElementById('np-css')) { var l = doc.createElement('link'); l.id = 'np-css'; l.rel = 'stylesheet'; l.href = '/game/node_trials.css'; doc.head.appendChild(l); } }
 
   // engineBlock → the honest state of the model on this device, with the one consent button when it can run.
@@ -50,9 +58,10 @@
       lock.addEventListener('click', function () {
         var pick = fs.querySelector('input:checked'); if (!pick) { return; }
         var human = +pick.value; [].forEach.call(fs.querySelectorAll('input'), function (r) { r.disabled = true; }); lock.disabled = true;
-        if (!NT.ready(win)) { show(c, human, null); return; }
+        if (!NT.ready(win)) { tl('Model answers ' + n.game + ' case ' + c.id).end('NOT RUN', 'model not on this device'); show(c, human, null); return; }
         status('Your answer is locked. The model reads the same case…');
-        NT.ask(win, NT.prompt(c, G.ask), n.name).then(function (a) { show(c, human, a); }, function (e) { status('NO_DATA · ' + (e.cause || 'model_unavailable')); show(c, human, null); });
+        var sp = tl('Model answers ' + n.game + ' case ' + c.id);
+        NT.ask(win, NT.prompt(c, G.ask), n.name).then(function (a) { sp.end('done'); show(c, human, a); }, function (e) { sp.end('NO_DATA', e.cause || 'model_unavailable'); status('NO_DATA · ' + (e.cause || 'model_unavailable')); show(c, human, null); });
       });
     }
     function show(c, human, a) {
@@ -64,7 +73,7 @@
       var row = el(doc, 'p', 'np-row'), again = btn(doc, 'Rematch: the same case'), next = btn(doc, 'Next case');
       again.addEventListener('click', function () { round(true); focusFirst(); });
       next.addEventListener('click', function () { st.i++; round(false); focusFirst(); });
-      row.appendChild(again); row.appendChild(next); res.appendChild(row);
+      row.appendChild(again); row.appendChild(next); row.appendChild(speakBtn(doc, function () { return c.clue + ' ' + s.line; })); res.appendChild(row);
       if (!a) { res.appendChild(engineBlock(doc, win, status, function () { st.rounds.pop(); res.remove(); status('The model reads the same case…'); NT.ask(win, NT.prompt(c, G.ask), n.name).then(function (x) { show(c, human, x); }, function () { show(c, human, null); }); })); }
       body.appendChild(res); status(s.line);
     }
@@ -89,12 +98,15 @@
     function run() {
       var t = sel.options[sel.selectedIndex].textContent, q = kind === 'locate' ? 'Where in the Capital is the ' + t + ' and what is it for? One sentence.' : 'Explain this clue in one sentence: ' + t;
       out.textContent = ''; go.disabled = true; status('The guide reads: ' + q);
+      var sp = tl('Map guide: ' + (kind === 'locate' ? 'locate a place' : 'explain a clue'));
       NT.ask(win, q, 'The Capital').then(function (a) {
+        sp.end('done');
         out.dataset.model = a.source === 'model' ? 'answered' : 'page';
         out.appendChild(el(doc, 'p', 'np-line', a.text));
         out.appendChild(el(doc, 'p', 'np-raw', (a.source === 'model' ? 'From the model' : 'From the page, not the model') + ' · ' + a.ms + ' ms on this device · answer SHA-256 ' + a.sha.slice(0, 12) + '… · it can be wrong: Places shows the real buildings.'));
+        out.appendChild(speakBtn(doc, function () { return a.text; }));
         go.disabled = false; status(a.text);
-      }, function (e) { go.disabled = false; out.dataset.model = 'failed'; status('NO_DATA · ' + (e.cause || 'model_unavailable')); });
+      }, function (e) { sp.end('NO_DATA', e.cause || 'model_unavailable'); go.disabled = false; out.dataset.model = 'failed'; status('NO_DATA · ' + (e.cause || 'model_unavailable')); });
     }
     go.addEventListener('click', function () {
       if (NT.ready(win)) { run(); return; }
@@ -115,6 +127,9 @@
     var line = sheet.querySelector('.bs-line'); sheet.insertBefore(sec, line || null);
     function status(t) { st.textContent = t; }
     if (n.kind === 'game') { game(doc, win, n, body, status); } else { guide(doc, win, n, body, status); }
+    var tlBox = el(doc, 'div', 'np-tl'); sec.appendChild(tlBox);
+    function mountTl() { if (root.AtlasTimeline && !tlBox.firstChild) { root.AtlasTimeline.mount(tlBox); } }
+    if (root.AtlasTimeline) { mountTl(); } else { var ts = doc.createElement('script'); ts.src = '/assets/timeline.js'; ts.onload = mountTl; doc.head.appendChild(ts); }
     h.focus(); say(n.name + ' · open');
     return sec;
   }
