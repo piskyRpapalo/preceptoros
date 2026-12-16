@@ -2600,9 +2600,10 @@ class DosPuertas(unittest.TestCase):
         # owner's local-first cover (2026-12-16), the solar scene behind the text: a still picture that moves only with
         # the scroll, never by itself (local_first_nodes_browser.mjs)
         self.assertEqual(re.findall(r'<script src="([^"]+)"', self.t),
-                         ["/game/semantic_table.js", "/game/comic_tokens.js", "/game/comic_accents.js", "/assets/house_bands.js", "/assets/solar_scene.js"])
+                         ["/game/semantic_table.js", "/game/comic_tokens.js", "/game/comic_accents.js", "/assets/house_bands.js", "/assets/solar_scene.js", "/assets/brand.js"])
         self.assertNotRegex(self.t, r"<video|autoplay", "the intro plays nothing by itself")
-        self.assertEqual(re.findall(r'rel="stylesheet" href="([^"]+)"', self.t), ["/assets/doors.css", "/assets/solar_scene.css"])
+        # and the PreceptorOS mark with its «Volume» button (SOLAR-D2-WEB-SHELL-01, 2026-12-16; web_shell_browser.mjs)
+        self.assertEqual(re.findall(r'rel="stylesheet" href="([^"]+)"', self.t), ["/assets/doors.css", "/assets/solar_scene.css", "/assets/brand.css"])
         self.assertIn('<link rel="canonical" href="https://preceptoros.org/">', self.t)
 
     def test_cada_puerta_tiene_su_direccion(self):

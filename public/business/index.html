@@ -16,6 +16,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/business.css">
 <link rel="stylesheet" href="/assets/solar_scene.css">
+<link rel="stylesheet" href="/assets/brand.css">
 <link rel="stylesheet" href="/assets/model_card.css">
 <script src="/game/semantic_table.js"></script>
 <script src="/game/comic_tokens.js"></script>
@@ -24,6 +25,7 @@
 <script src="/assets/model_card.js" defer></script>
 <script src="/assets/business.js" defer></script>
 <script src="/assets/solar_scene.js" defer></script>
+<script src="/assets/brand.js" defer></script>
 <script src="/game/node_trials.js" defer></script>
 <script src="/assets/business_trial.js" defer></script>
 <script src="/assets/pwa.js" defer></script>
@@ -33,7 +35,10 @@
 <div class="biz-progress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="biz-top">
-  <a class="biz-home" href="/"><img src="/assets/icon-192.png" width="36" height="36" alt=""> PreceptorOS</a>
+  <div class="ps-brand">
+    <a class="ps-brand-home" href="/" aria-label="PreceptorOS, home"><span class="ps-crab"><img src="/assets/icon-192.png" width="40" height="40" alt=""></span><span class="ps-word">PreceptorOS</span></a>
+    <button class="ps-volume" type="button" aria-pressed="false">Volume</button>
+  </div>
   <nav aria-label="Sections">
     <ul class="biz-nav">
       <li><a href="#catalog">Models</a></li>
