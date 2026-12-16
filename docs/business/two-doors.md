@@ -359,4 +359,5 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
   - The lock is read from the map as it is: nothing is stored, owned or promised. With no lock information, they fail closed.
   - The unlocked path was not exercised by a real conquest in the law: **NOT RUN**. The locked path and a sabotage that opens it without a conquest are tested.
 - **Law.** `atlas/help_seal_browser.mjs`. Sabotages, each red: `ayuda_abierta`, `foco_perdido`, `test_duplicado`, `queen_falsa`, `conquista_inventada`.
-- **File split.** `node_trials.js` grew past the 7,168 B gzip budget with the seals, so its OpenWorld half moved to `node_places.js` (3.3 KB gzip), loaded by the pad after the engine (4.9 KB gzip). Same names, same contract.
+- **File split.** `node_trials.js` grew past the 7,168 B gzip budget with the seals, so its OpenWorld half moved to `node_places.js` (3.3 KB gzip). The engine (5.2 KB gzip) loads it the first time the building sheet is shown. Same names, same contract.
+  - **Initial load at 390 px (gzip):** OpenWorld 601,132 B, under #1121's 601,811 B. Business 44,778 B, with the Help launcher and the test deferred until opened.

@@ -73,7 +73,7 @@ for (const [W, H] of [[1280, 800], [390, 844]]) {
   const s1 = await ev(`[document.querySelector('.ss-light').getAttribute('transform'),document.querySelector('.ss-near').getAttribute('transform')]`);
   if (!s1 || s1[0] !== s0 || s1[1] !== 'translate(0 0.0)') { fails.push(W + ': with reduced motion the scene still moves: ' + JSON.stringify([s0, s1])); }
   await ev(`(AtlasHelp.show(),AtlasHelp.ask('try'),1)`); await until(`!!(document.querySelector('.tr-run')&&document.querySelector('.tr-run').dataset.bytes)`, 8000); // the test loads near its section (SOLAR-D3)
-  const t = await ev(`(()=>{const r=document.querySelector('.tr-run');return {text:r.textContent,bytes:+r.dataset.bytes,hidden:r.hidden,note:document.querySelector('.tr-note').textContent,in:!!document.querySelector('#try #trial'),scroll:document.documentElement.scrollWidth<=innerWidth}})()`);
+  const t = await ev(`(()=>{const r=document.querySelector('.tr-run');return {text:r.textContent,bytes:+r.dataset.bytes,hidden:r.hidden,note:document.querySelector('.tr-note').textContent,in:!!document.querySelector('#ph #trial'),scroll:document.documentElement.scrollWidth<=innerWidth}})()`);
   out['trial' + W] = t;
   if (!t || t.hidden || t.bytes !== BYTES || !t.note.includes((BYTES / 1e6).toFixed(1) + ' MB') || !t.in) { fails.push(W + ': the Business test does not name the exact download before consent: ' + JSON.stringify(t) + ' vs ' + BYTES); }
   if (!t.scroll) { fails.push(W + ': Business scrolls sideways'); }

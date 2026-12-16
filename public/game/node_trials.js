@@ -122,5 +122,13 @@
   }
   api.brain = brain; api.manifest = manifest; api.ready = ready; api.install = install; api.ask = ask; api.MANIFEST = MANIFEST;
   root.AtlasNodeTrials = api;
+  // OpenWorld's half (node_places.js: seals, Places' list, the cards in the buildings) loads the first time the building
+  // sheet opens, so the map's first load does not carry it (web_shell_browser's initial-load budget).
+  (function wait(k) {
+    var d = root.document, sh = d && d.getElementById('building-sheet');
+    if (!sh || !root.MutationObserver) { if (d && d.getElementById('map') && k < 100) { root.setTimeout(function () { wait(k + 1); }, 200); } return; }
+    var mo = new root.MutationObserver(function () { if (sh.hidden) { return; } mo.disconnect(); var sc = d.createElement('script'); sc.src = '/game/node_places.js'; d.head.appendChild(sc); });
+    mo.observe(sh, { attributes: true, attributeFilter: ['data-at', 'hidden'] }); // the first time the sheet is shown
+  }(0));
 
 })(typeof window !== 'undefined' ? window : globalThis);
