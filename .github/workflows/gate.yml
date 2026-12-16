@@ -186,6 +186,7 @@ jobs:
             node --test atlas/puros/model_card_cases.mjs
             node --test atlas/puros/node_trials_cases.mjs
             node --test atlas/puros/crab_svg_cases.mjs
+            node --test atlas/puros/loratelier_cases.mjs
             if SABOTAJE=pegado node --test atlas/puros/access_kit_cases.mjs >/dev/null 2>&1; then echo 'access_kit sabotage stayed green'; exit 1; fi
             if SABOTAJE=salto node --test atlas/puros/story_path_cases.mjs >/dev/null 2>&1; then echo 'story_path sabotage stayed green'; exit 1; fi
             if SABOTAJE=sordo node --test atlas/puros/class_doctrine_cases.mjs >/dev/null 2>&1; then echo 'class_doctrine sabotage stayed green'; exit 1; fi
@@ -514,6 +515,13 @@ jobs:
             for s in ayuda_abierta foco_perdido test_duplicado queen_falsa conquista_inventada; do
               if SABOTAJE=$s node atlas/help_seal_browser.mjs > /dev/null 2>&1; then
                 echo "help_seal sabotage $s stayed green"
+                exit 1
+              fi
+            done
+            node atlas/loratelier_browser.mjs
+            for s in registro_actual paridad_rota foco_suelto carga_temprana; do
+              if SABOTAJE=$s node atlas/loratelier_browser.mjs > /dev/null 2>&1; then
+                echo "loratelier sabotage $s stayed green"
                 exit 1
               fi
             done
