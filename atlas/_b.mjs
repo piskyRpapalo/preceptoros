@@ -11,9 +11,10 @@ const cmd = (m, p = {}) => new Promise((r) => { const id = ++seq; P.set(id, r); 
 const shot = async (name) => { const s = await cmd('Page.captureScreenshot', { format: 'png' }); writeFileSync('/tmp/x/biz/' + name + '.png', Buffer.from(s.result.data, 'base64')); };
 const [W, H] = (process.env.WH || '1280,800').split(',').map(Number);
 await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 });
+if (process.env.RM) { await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); }
 await cmd('Page.navigate', { url: 'http://127.0.0.1:' + server.address().port + '/business/' }); await wait(2500);
 for (const id of (process.env.IDS || 'top,catalog,model-nav0,read,solar,integrate').split(',')) {
-  if (id === 'top') { await cmd('Runtime.evaluate', { expression: 'scrollTo(0,0)' }); } else { await cmd('Runtime.evaluate', { expression: `document.getElementById('${id}').scrollIntoView({block:'start'})` }); }
-  await wait(1100); await shot('b-' + W + '-' + id);
+  if (id === 'top') { await cmd('Runtime.evaluate', { expression: 'scrollTo(0,0)' }); } else if (id.startsWith('ev-')) { await cmd('Runtime.evaluate', { expression: `document.querySelector('#${id.slice(3)} .mc-evidence').scrollIntoView({block:'center'})` }); } else { await cmd('Runtime.evaluate', { expression: `document.getElementById('${id}').scrollIntoView({block:'start'})` }); }
+  await wait(1200); await shot('m-' + W + (process.env.RM ? '-rm' : '') + '-' + id);
 }
 ws.close(); chrome.close(); server.close();

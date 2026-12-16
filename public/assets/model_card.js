@@ -41,7 +41,7 @@
   function bar(label, r, wins) {
     var li = el('li', 'mc-bar' + (wins ? ' mc-win' : '')), share = r && r.total ? r.correct / r.total : 0;
     var who = el('span', 'mc-who', label + (wins ? ' · wins' : '')), track = el('span', 'mc-track'), fill = el('span', 'mc-fill');
-    track.setAttribute('aria-hidden', 'true'); fill.style.setProperty('--w', (Math.round(share * 1000) / 10) + '%'); track.append(fill);
+    track.setAttribute('aria-hidden', 'true'); fill.style.setProperty('--s', String(Math.round(share * 1e6) / 1e6)); fill.dataset.share = String(Math.round(share * 1e6) / 1e6); track.append(fill); // drawn as scaleX: the exact share
     li.append(who, track, el('span', 'mc-data mc-frac', fraction(r))); return li;
   }
   // card(m, opts) → <article> for one model: a header (name, version, states), what it does and does not, its spec in
