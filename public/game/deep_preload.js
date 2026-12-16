@@ -9,7 +9,7 @@
   var DEEP = [
     'reef_roles.js', 'duel_face.js', 'conquest_sheet.js', 'combat_acho.js', 'guardian_challenges.js',
     'talk_head.css', 'first_adventure.css', 'map_view_joystick.js', 'wave_field.js', 'wave_render.js', 'gamepad.js',
-    'battle_choreography.js', 'acho_night.js', 'building_sheet.js', 'node_trials.js', 'preceptor_talk.js', 'crab_body.js',
+    'battle_choreography.js', 'acho_night.js', 'building_sheet.js', 'node_trials.js', 'node_places.js', 'preceptor_talk.js', 'crab_body.js',
     'panel_x.js', 'map_aura.js', 'guardian_pressure.js', 'map_fog_layer.js', 'node_beacon.js', 'gestation_toast.js',
     'holdings_map.js', 'worm_panels.js', 'building_skins.js', 'guide_next.js', 'haptics.js', 'way_by_ear.js',
     'ow_calm.js', 'acho_grammar.js', 'ow_topbar.js', 'echo_feed.js', 'army_plates.js', 'town_echoes.js',
