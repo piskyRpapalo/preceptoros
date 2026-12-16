@@ -47,13 +47,13 @@
   function announce(t) { hosts.forEach(function (h) { h.live.textContent = t; }); }
   function paint() {
     hosts.forEach(function (h) {
-      var done = rows.filter(function (r) { return r.ms !== null; }), max = Math.max.apply(null, [1].concat(done.map(function (r) { return r.ms; })));
+      var done = rows.filter(function (r) { return r.status === 'done'; }) // NOT RUN and NO_DATA have no length worth a bar, max = Math.max.apply(null, [1].concat(done.map(function (r) { return r.ms; })));
       h.sum.textContent = 'Timeline · ' + rows.length + ' step' + (rows.length === 1 ? '' : 's') + (done.length ? ' · slowest ' + max + ' ms' : '');
       h.ol.textContent = '';
       rows.forEach(function (r) {
         var li = el('li', 'tl-row'); li.dataset.status = r.status;
         var bar = el('span', 'tl-bar'); bar.setAttribute('aria-hidden', 'true');
-        var fill = el('span', 'tl-fill'); fill.dataset.share = r.ms === null ? '0' : (r.ms / max).toFixed(4);
+        var fill = el('span', 'tl-fill'); fill.dataset.share = r.status !== 'done' ? '0' : (r.ms / max).toFixed(4);
         fill.style.transform = 'scaleX(' + (calm() || h.shown[r.id] ? fill.dataset.share : 0) + ')';
         bar.appendChild(fill);
         li.appendChild(el('span', 'tl-at', '+' + r.t0 + ' ms')); li.appendChild(el('span', 'tl-name', r.name)); li.appendChild(bar); li.appendChild(el('span', 'tl-ms', word(r)));
