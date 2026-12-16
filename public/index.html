@@ -16,6 +16,7 @@
 <meta name="theme-color" content="#17131F">
 <link rel="stylesheet" href="/assets/doors.css">
 <link rel="stylesheet" href="/assets/solar_scene.css">
+<link rel="stylesheet" href="/assets/brand.css">
 <script src="/game/semantic_table.js"></script>
 <script src="/game/comic_tokens.js"></script>
 <script src="/game/comic_accents.js"></script>
@@ -24,8 +25,10 @@
 <body class="home">
 <a class="skip" href="#doors">Skip to the two doors</a>
 <header class="home-top">
-  <img class="home-mark" src="/assets/icon-192.png" width="48" height="48" alt="">
-  <p class="home-brand">PreceptorOS</p>
+  <div class="ps-brand">
+    <a class="ps-brand-home" href="/" aria-label="PreceptorOS, home"><span class="ps-crab"><img src="/assets/icon-192.png" width="40" height="40" alt=""></span><span class="ps-word">PreceptorOS</span></a>
+    <button class="ps-volume" type="button" aria-pressed="false">Volume</button>
+  </div>
 </header>
 <main id="doors" class="home-main">
   <h1 class="home-title">Local-first software. Solar-first engineering.</h1>
@@ -49,5 +52,6 @@
   <p class="home-foot">Already in OpenWorld? <a href="/openworld/">Open the map directly</a>. Models, results and their limits are the same on both doors: <a href="/models/catalog.json">one public catalog</a>.</p>
 </main>
 <script src="/assets/solar_scene.js"></script>
+<script src="/assets/brand.js"></script>
 </body>
 </html>

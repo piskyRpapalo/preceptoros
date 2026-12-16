@@ -38,7 +38,7 @@ const JUEGO = [
 ];
 
 const PORTADA = [
-  '/community/', '/business/', '/assets/doors.css', '/assets/business.css', '/assets/business.js', '/assets/model_card.js', '/assets/model_card.css', '/assets/community_models.js', '/assets/house_bands.js', '/assets/solar_scene.js', '/assets/solar_scene.css', '/assets/business_trial.js', '/game/node_trials.js', '/game/node_panel.js', '/game/node_trials.css', '/models/catalog.json',
+  '/community/', '/business/', '/assets/doors.css', '/assets/business.css', '/assets/business.js', '/assets/model_card.js', '/assets/model_card.css', '/assets/community_models.js', '/assets/house_bands.js', '/assets/solar_scene.js', '/assets/solar_scene.css', '/assets/brand.css', '/assets/brand.js', '/assets/crab-volume.svg', '/assets/business_trial.js', '/game/node_trials.js', '/game/node_panel.js', '/game/node_trials.css', '/models/catalog.json',
   '/assets/auth.js', '/assets/send.js', '/assets/pwa.js', '/assets/landing.css', '/assets/landing_doors.js', '/assets/three_actions.js', '/assets/create_companion.js',
   '/assets/intro.js', '/assets/new_game.js', '/assets/landing_world.js', '/openworld/', '/assets/aduana_page.js', '/assets/get_app_gate.js', '/assets/day_d_building.js',
   '/game/launch_gate.js', '/game/node_catalogue.js', '/assets/icon-192.png',

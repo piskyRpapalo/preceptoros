@@ -273,3 +273,26 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
   - Both keys are A. The earlier Customs case (key C) got «Choose A …» too. This looks like a bias towards A, not understanding: n = 3, not a measurement.
   - CI does not run REAL: NOT RUN there.
 - **Signed exceptions this branch relies on:** «tokens/s» on the Ollama card (owner, 2026-12-16 01:07).
+
+## Web shell 01: the PreceptorOS mark (SOLAR-D2-WEB-SHELL-01, 2026-12-16, local branch for review)
+
+- **Placement.** The cover, Business and OpenWorld carry one link home, top left: the blue crab and «PreceptorOS».
+  - On the map it is a chip under the bar on phones and beside the centred bar from 1100 px.
+  - Its name is visible from 1440 px and always in the link's accessible name.
+- **The crab.**
+  - The flat crab is the app icon itself (`icon-192.png`), as the signed rule of 2026-11-14 asks: one face for every icon, no `mark.svg`.
+  - `atlas/emblem/crab_svg.mjs` writes its volume twin, `crab-volume.svg`, from the same recorded strokes: shadow, light on the shell, a deeper pool, and parts in depth layers.
+  - `atlas/puros/crab_svg_cases.mjs` fails if the published file drifts from the generator.
+- **Volume.** «Volume» (cover and Business) fetches the volume crab only when pressed.
+  - The pointer turns it up to 12° and parts its layers by depth; pressing again brings the flat crab back.
+  - With reduced motion the button is hidden and the crab stays flat.
+- **Focus.** Keyboard focus and hover share one rule.
+- **Initial load** (gzip, before any input, 390×844, same method on main):
+
+  | Page | Main (B) | Branch (B) | Increase (B) | Budget (B) |
+  |---|---|---|---|---|
+  | Cover | 39,048 | 41,811 | +2,763 | +3,072 |
+  | Business | 44,920 | 47,677 | +2,757 | +3,072 |
+  | OpenWorld | 598,593 | 600,041 | +1,448 | +2,048 |
+
+- **Law.** `atlas/web_shell_browser.mjs` runs at 320, 390 and 1280. Sabotages, each red: `foco_mudo`, `volumen_temprano`, `logo_ancho`, `sin_calma`.
