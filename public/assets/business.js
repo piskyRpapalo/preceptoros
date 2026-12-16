@@ -2,8 +2,7 @@
 // /models/catalog.json) and runs the page's instruments (Sovereign 2026-12-16, IDENTITY MOTION PASS: «motion =
 // instrumentation, not theatre»). Every effect is once or tied to scroll, dry-eased, transform/opacity/clip-path only:
 //   · tones: one IntersectionObserver writes the section's tone on <body> (business.css mixes the house bands);
-//   · field: a 1 px dot field drifts at 12 % of scroll speed; the sun's light crosses the background as you read (a
-//     light, not a gauge: it measures nothing); a 2 px reading bar scales with the page's progress;
+//   · field: a 1 px dot field drifts at 12 % of scroll speed; a 2 px reading bar scales with the page's progress;
 //   · hero: when you leave it, the title settles to 0.85 and 0.98 scale, once;
 //   · cards are scanned once as they enter (a thin line crosses them; no word or figure is ever hidden); their evidence bars grow to the exact shares already in the
 //     card (878/881 and 881/881); the digest is revealed left to right from its real characters, never invented ones;
@@ -86,16 +85,15 @@
   if (solar) { var steps = []; for (var i = 0; i <= 10; i++) { steps.push(i / 10); } new IO(function (es) { es.forEach(function (e) { solar.style.setProperty('--glow', String(Math.round(e.intersectionRatio * 100) / 100)); }); }, { threshold: steps }).observe(solar); }
   if (tele) { var to = new IO(function (es) { es.forEach(function (e) { if (e.isIntersecting) { tele.classList.add('is-ticked'); to.disconnect(); } }); }, { threshold: 0.35 }); to.observe(tele); }
   // one passive scroll loop: the field drifts at 12 %, the reading bar scales, the numerals drift against their text
-  var field = doc.querySelector('.biz-field'), sun = doc.querySelector('.biz-sun'), bar = doc.querySelector('.biz-progress'), nums = [].slice.call(doc.querySelectorAll('.biz-num')), queued = false;
+  var field = doc.querySelector('.biz-field'), bar = doc.querySelector('.biz-progress'), nums = [].slice.call(doc.querySelectorAll('.biz-num')), queued = false;
   function frame() {
     queued = false; if (calm()) { return; }
     var y = root.scrollY || 0, max = Math.max(1, doc.documentElement.scrollHeight - root.innerHeight), vh = root.innerHeight;
     if (field) { field.style.transform = 'translate3d(0,' + (-((y * 0.12) % 24)).toFixed(2) + 'px,0)'; }
-    if (sun) { var k = Math.min(1, y / max); sun.style.transform = 'translate3d(' + (k * 70).toFixed(2) + 'vw,' + (k * 90).toFixed(2) + 'vh,0)'; } // the sun's light crosses the page with your reading; it measures nothing
     if (bar) { bar.style.transform = 'scaleX(' + Math.min(1, y / max).toFixed(4) + ')'; }
     nums.forEach(function (n) { var r = n.parentNode.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) { return; } n.style.transform = 'translate3d(0,' + Math.max(-8, Math.min(8, (r.top - vh / 2) * -0.04)).toFixed(1) + 'px,0)'; });
   }
-  function reset() { [field, sun, bar].concat(nums).forEach(function (x) { if (x) { x.style.transform = ''; } }); doc.body.classList.remove('biz-live'); }
+  function reset() { [field, bar].concat(nums).forEach(function (x) { if (x) { x.style.transform = ''; } }); doc.body.classList.remove('biz-live'); }
   root.addEventListener('scroll', function () { if (!queued) { queued = true; root.requestAnimationFrame(frame); } }, { passive: true });
   frame();
 }(window));

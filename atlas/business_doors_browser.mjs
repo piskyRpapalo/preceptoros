@@ -3,7 +3,7 @@
 //   · /: both doors (Business → /business/, OpenWorld → /community/) are in the first screen, each a link of ≥ 44 px
 //     with its own name and its promise as description; Tab reaches the skip link, then Business, then OpenWorld; the
 //     page has no video, no autoplay and no animation of its own;
-//   · /business/: one h1; «Try a model» is the first action; the catalog draws NAV0 and the Map guide from
+//   · /business/: one h1; «Try our locally crafted models» is the first action (owner 2026-12-16); the catalog draws NAV0 and the Map guide from
 //     /models/catalog.json; NAV0 says the rule wins (878/881 vs 881/881); every state is shown on its own and no card
 //     claims a live demo without a node; energy reads NO_DATA; every link is ≥ 44 px tall or inline in text;
 //   · /community/: the game landing is intact (the five crabs, the door to /openworld/); opening «From the LAB» draws
@@ -88,7 +88,7 @@ await go('/business/');
 await until("document.querySelectorAll('.mc[data-model]').length>=2", 9000);
 const B = await ev(`(()=>{const c=[...document.querySelectorAll('.mc[data-model]')];const first=document.querySelector('main a');const small=[...document.querySelectorAll('a:not(.skip)')].filter(a=>{const r=a.getBoundingClientRect();const inline=a.closest('p,dd,li.mc-x')&&!a.matches('.biz-primary,.biz-secondary,.mc-go,.biz-nav a,.biz-links a,.biz-foot a,.biz-home');return r.height&&r.height<44&&!inline}).map(a=>a.textContent.trim());return {h1:document.querySelectorAll('h1').length,first:first&&first.textContent.trim(),cards:c.map(x=>({id:x.dataset.model,contract:JSON.parse(x.dataset.contract),states:[...x.querySelectorAll('.mc-states li')].map(l=>l.dataset.state+':'+l.dataset.on+':'+l.textContent),text:x.textContent})),small}})()`);
 out.business = B && { h1: B.h1, first: B.first, cards: B.cards.map((c) => ({ id: c.id, contract: c.contract, states: c.states })), small: B.small };
-if (!B || B.h1 !== 1 || B.first !== 'Try a model') { fails.push('Business does not open with one h1 and «Try a model»: ' + JSON.stringify(B && { h1: B.h1, first: B.first })); }
+if (!B || B.h1 !== 1 || B.first !== 'Try our locally crafted models') { fails.push('Business does not open with one h1 and «Try our locally crafted models»: ' + JSON.stringify(B && { h1: B.h1, first: B.first })); }
 const nav = B && B.cards.find((c) => c.id === 'nav0'), guide = B && B.cards.find((c) => c.id === 'web-guide');
 if (!nav || nav.contract.result !== '878/881 (99.7%)' || !/881\/881 \(100%\)/.test(nav.text) || !/The rule wins/.test(nav.text)) { fails.push('NAV0 does not say the rule wins with its numbers: ' + JSON.stringify(nav && nav.contract)); }
 if (!guide || !/Not verified in the LAB/.test(guide.text)) { fails.push('the Map guide does not say its score is not verified in the LAB'); }

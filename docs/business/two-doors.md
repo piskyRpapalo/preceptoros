@@ -226,3 +226,50 @@ There are two new sabotages: `campo_vivo` (the instruments run under reduced mot
   - A summary opens with the keyboard.
   - New sabotage `sin_limites`, which drops a card's limits, turns red.
 - **Vocabulary exception, signed by the owner (2026-12-16 01:07):** "tokens/s" and "tokens" are allowed as a measurement unit in the Ollama benchmark card on /business/. The forbidden-word rule still applies everywhere else.
+
+## Local-first cover, Business scene and test, OpenWorld nodes (2026-12-16, for review)
+
+- **Words:**
+  - `/` and `/business/` say «Local-first software. Solar-first engineering.»
+  - The cover drops «honest workshop» and NO_DATA. Those causes stay in the cards and receipts.
+  - Business's hero says no «play» or «challenge».
+  - The call to action is «Try our locally crafted models».
+- **Scene (`assets/solar_scene.js/.css`):**
+  - A full-screen picture behind the text: dawn sky, two ridges, a horizon and three rows of panel silhouettes in depth.
+  - As the page scrolls, the sun crosses its arc, a glint runs over the plates of the two nearer rows (clipped to them) and the rows part by depth.
+  - Only SVG transforms change, and only with the scroll: no clock, no loop.
+  - With reduced motion the scene is still, with the sun at rest.
+  - Colours come from the text colour and the `--sun` band.
+  - It measures nothing: it is not telemetry.
+- **Business test (`assets/business_trial.js`):**
+  - One routing request from the shared cases, run on this device by the same model and engine as OpenWorld (`game/node_trials.js` over `game/web_node_brain.js`).
+  - The button names the exact download (the pinned manifest's bytes).
+  - Nothing heavy is fetched before the click.
+  - The result shows: the reply as written, how the rule read it, the expected answer, the time measured here, the answer's SHA-256 and the manifest receipt.
+  - A device without WebAssembly or SHA-256 is told so, with no button and no result.
+- **Nodes (`game/node_trials.js`, `game/node_panel.js`):**
+  - `node-hostel-guide`: the Map guide, bounded tasks (locate a place, explain a clue), chosen from lists.
+  - `node-coliseum-manifest`: harbour manifest game.
+  - `node-doctor-riddle`: Tide riddles game.
+  - **Why these buildings:** they stand in the Capital buildings open from the first visit (ow_calm `OPEN`). Choir, Customs and Agora are locked until conquests, so a tap on the map would not reach a node there.
+  - **Access:** Places lists the three nodes; each goes to its building with the node focused. A tap on that building on the map opens the same building.
+  - **Signed contract unchanged:** the node cards sit after each sheet's own list. `building_interiors.json` (8,192 B ceiling) and `town_actions.js` (4,096 B) stay as signed; `building_sheet.js` only marks the place it shows (`data-at`), at 7,997 of 8,000 B.
+  - **Hostel:** its room shows a listening conch on a stone at the front desk. It is decoration only: the four pieces still match the four options.
+  - **A round:**
+    - decision, result, then rematch or next case;
+    - the person answers first, then the model gets the same case;
+    - the rule scores both and explains with the line from the lore.
+  - **Scoring rules (the guide node is a bounded task, not a game, and has no score):**
+    - a model that did not run is NOT RUN, 0 points;
+    - no option in the reply, NO_DATA, several options, or an answer from the page instead of the model, all count as abstained, 0 points;
+    - a letter it names counts, even when wrong.
+  - Rounds live in page memory only: no progress, chat, core rules or routes change.
+- **Laws:**
+  - `atlas/local_first_nodes_browser.mjs` at 1280×800 and 390×844. Sabotages, each red: `pesos_antes`, `punto_falso`, `nodo_perdido`, `escena_viva`.
+  - `atlas/puros/node_trials_cases.mjs`.
+- **REAL=1 evidence (local, 2026-12-16):**
+  - Business, case 1: the model wrote «Choose A, …», the rule read A, which is correct, in 19,005 ms.
+  - Doctor riddle, case 1: the model wrote «A) Nos. 1 to 4 …», the rule read A, which is correct, in 30,082 ms.
+  - Both keys are A. The earlier Customs case (key C) got «Choose A …» too. This looks like a bias towards A, not understanding: n = 3, not a measurement.
+  - CI does not run REAL: NOT RUN there.
+- **Signed exceptions this branch relies on:** «tokens/s» on the Ollama card (owner, 2026-12-16 01:07).

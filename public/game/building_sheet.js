@@ -41,7 +41,7 @@
   function say(text) { line.textContent = text; }
   function draw(id, byService) {
     var doc = sheet.ownerDocument, m = model(data, id, previewActive(), byService);
-    at = id; head.textContent = m.title; back.hidden = id == null; list.textContent = '';
+    at = id; sheet.dataset.at = id || ''; head.textContent = m.title; back.hidden = id == null; list.textContent = '';
     if (id != null && !byService && win.CustomEvent) { sheet.dispatchEvent(new win.CustomEvent('building:enter', { bubbles: true, detail: { id } })); }
     if (m.cause) { say('NO_DATA · ' + m.cause); }
     m.items.forEach(function (it) {

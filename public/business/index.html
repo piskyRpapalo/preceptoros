@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PreceptorOS Business · local software, solar-first engineering, human control</title>
+<title>PreceptorOS Business · local-first software, solar-first engineering</title>
 <meta name="description" content="We build custom software and specialised local AI models for your business, from a solar-first workshop in Lisbon. You can run the result privately and keep control of its deployment. Every result is measured or marked NO_DATA.">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
 <link rel="canonical" href="https://preceptoros.org/business/">
-<meta property="og:title" content="Local software. Solar-first engineering. Human control.">
-<meta property="og:description" content="Custom software and specialised local AI models, run privately under your control, with evidence measured or NO_DATA.">
+<meta property="og:title" content="Local-first software. Solar-first engineering.">
+<meta property="og:description" content="Custom software and specialised local models for private infrastructure, with governance and solar power as priorities.">
 <meta property="og:url" content="https://preceptoros.org/business/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://preceptoros.org/assets/og-card.png">
 <meta name="theme-color" content="#17131F">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/assets/business.css">
+<link rel="stylesheet" href="/assets/solar_scene.css">
 <link rel="stylesheet" href="/assets/model_card.css">
 <script src="/game/semantic_table.js"></script>
 <script src="/game/comic_tokens.js"></script>
@@ -22,11 +23,13 @@
 <script src="/assets/house_bands.js"></script>
 <script src="/assets/model_card.js" defer></script>
 <script src="/assets/business.js" defer></script>
+<script src="/assets/solar_scene.js" defer></script>
+<script src="/game/node_trials.js" defer></script>
+<script src="/assets/business_trial.js" defer></script>
 <script src="/assets/pwa.js" defer></script>
 </head>
 <body class="biz">
 <div class="biz-field" aria-hidden="true"></div>
-<div class="biz-sun" aria-hidden="true"></div>
 <div class="biz-progress" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="biz-top">
@@ -44,9 +47,9 @@
 <main id="main">
   <section class="biz-hero" data-tone="paper" aria-labelledby="hero-h">
     <p class="biz-kicker">PreceptorOS Business · Lisbon</p>
-    <h1 id="hero-h">Local software. Solar-first engineering. Human control.</h1>
-    <p class="biz-lead">We build custom software and specialised local AI models for your business. We prioritise solar power in our Lisbon workshop and document what we can verify. You can run the result privately and retain control of its deployment.</p>
-    <p class="biz-actions"><a class="biz-primary" href="#try">Try a model</a> <a class="biz-secondary" href="#integrate">Bring us a workflow</a></p>
+    <h1 id="hero-h">Local-first software. Solar-first engineering.</h1>
+    <p class="biz-lead">We build custom software and specialised models for private infrastructure, with governance and solar power as priorities. The result runs on your own machines, under your control, and every figure we give you comes with how it was measured.</p>
+    <p class="biz-actions"><a class="biz-primary" href="#try">Try our locally crafted models</a> <a class="biz-secondary" href="#integrate">Bring us a workflow</a></p>
   </section>
   <div class="biz-grid">
     <aside class="biz-index" aria-label="On this page">
@@ -57,7 +60,7 @@
         <li><a href="#governance">AI governance</a></li>
         <li><a href="#catalog">Loratelier, the proof</a></li>
         <li><a href="#benchmarks">Benchmarks</a></li>
-        <li><a href="#try">Try a model</a></li>
+        <li><a href="#try">Try our models</a></li>
         <li><a href="#read">How to read a card</a></li>
         <li><a href="#local">Local models</a></li>
         <li><a href="#telemetry">Telemetry</a></li>
@@ -170,10 +173,18 @@
         </details>
       </section>
       <section id="try" class="biz-section" data-tone="cyan" aria-labelledby="try-h">
-        <h2 id="try-h">Try a model</h2>
-        <p><strong>Map guide</strong> is the one you can run today: it downloads once, after you agree, and answers on your own CPU inside OpenWorld. Nothing you type leaves your device.</p>
-        <p><a class="biz-primary" href="/openworld/">Open OpenWorld and ask the guide</a></p>
-        <p><strong>NAV0</strong> has no public demo yet: its weights and its test set are not published, and no authorized node serves it. When one exists, this page will say so; until then it says <em>not available</em>, never <em>live</em>.</p>
+        <h2 id="try-h">Try our locally crafted models</h2>
+        <p>One concrete task, run by the model itself on your device: route a short request to one of four destinations. It is the same model and the same engine that live inside OpenWorld, with a working interface here.</p>
+        <div id="trial" class="tr"></div>
+        <h3 class="tr-h">Limits</h3>
+        <ul class="tr-limits">
+          <li>A small model (135M parameters) tuned on the facts of our own map: it knows these destinations, not your business.</li>
+          <li>It can abstain or be wrong. An answer with no destination counts as abstained, never as correct.</li>
+          <li>With four destinations, one right answer can be chance (one in four): try several requests before judging it.</li>
+          <li>The time shown is measured on your device for one request; it is not a benchmark, and energy per run is not measured.</li>
+          <li>NAV0 has no public demo: its weights are not published, so it cannot be tried here.</li>
+        </ul>
+        <noscript><p>The test needs JavaScript. Its receipt is public: <a href="/models/web-node/manifest.json">the pinned manifest</a>.</p></noscript>
       </section>
       <section id="read" class="biz-section" data-tone="ocean" aria-labelledby="read-h">
         <h2 id="read-h">How to read a card</h2>
@@ -207,7 +218,7 @@
       </section>
       <section id="doors" class="biz-section" data-tone="paper" aria-labelledby="doors-h">
         <h2 id="doors-h">Two doors, one proof</h2>
-        <p>In <a href="/community/">OpenWorld</a> the models are discovered by playing. Here we explain the task, what works, what does not, and how a business could commission that kind of model to run privately. Both doors point to the same evidence and the same model card, not to two implementations.</p>
+        <p>In <a href="/community/">OpenWorld</a> the same model lives inside the map. Here we explain the task, what works, what does not, and how a business could commission that kind of model to run privately. Both doors point to the same evidence and the same model card, not to two implementations.</p>
       </section>
       <section id="integrate" class="biz-section" data-tone="ink" aria-labelledby="integrate-h">
         <h2 id="integrate-h">Bring us a workflow</h2>

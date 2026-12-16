@@ -1,7 +1,8 @@
 // The Hostel's lit room (Lanternsea R03; owner 2026-12-06: «estamos haciendo una ciudad de cangrejos, no humanos»). A
 // crab's inn is a burrow, not a human bedroom: a cave of rounded stones on a rippled sand floor, two sleeping hollows in
 // the rock lined with sea-grass, a driftwood balance with two clam-shell pans, a lantern jelly hanging from a coral twig
-// by the round burrow mouth, and a natural window in the rock where the fog drifts. Four pieces, one per Hostel option
+// by the round burrow mouth, a natural window in the rock where the fog drifts, and a listening conch on a stone at the
+// front desk, where the Map guide's node is (node_trials.js, 2026-12-16). Four pieces, one per Hostel option
 // (building_interiors.json), each wearing its option's seal, the same figure as its card (○ LIVE, □ NO_DATA), never
 // colour alone. Colours are Acho roles resolved from the --a<hex> bands by room_light.js, so the room follows Day or night.
 // Soft shapes only. A 480×360 room; the floor's back edge is y = 236.
@@ -124,6 +125,14 @@
       if (i === 0) { g.beginPath(); g.arc(px, 235, 5, 0, TAU); fill(g, C, 'card', 1.5); } else { rr(g, px - 6, 229, 12, 10, 3); fill(g, C, 'teal', 1.5); }
     });
   }
+  // The front desk's listening conch (node-hostel-guide): a spiral shell resting on a flat stone, its mouth toward you.
+  function conch(g, C) {
+    pebble(g, C, 425, 330, 30, 8, 'shade');
+    g.beginPath(); g.moveTo(400, 318); g.bezierCurveTo(398, 298, 422, 290, 440, 296); g.quadraticCurveTo(454, 300, 452, 312); g.quadraticCurveTo(446, 324, 424, 324); g.quadraticCurveTo(404, 324, 400, 318); g.closePath(); fill(g, C, 'card', 2);
+    g.beginPath(); g.moveTo(440, 296); g.lineTo(452, 288); g.lineTo(448, 300); ink(g, C, 2);
+    g.beginPath(); g.arc(420, 310, 8, Math.PI * 0.2, Math.PI * 1.9); g.arc(421, 309, 4, Math.PI * 1.9, Math.PI * 0.9, true); ink(g, C, 1.6);
+    oval(g, 442, 312, 5, 6); g.fillStyle = C('quilt'); g.fill(); ink(g, C, 1.4);
+  }
   // The welcome light: a lantern jelly on a coral twig, its bell lit, its arms drifting.
   function lantern(g, C) {
     g.beginPath(); g.moveTo(384, 134); g.quadraticCurveTo(372, 132, 366, 146); g.moveTo(374, 136); g.quadraticCurveTo(376, 128, 372, 124); g.strokeStyle = C('quilt'); g.lineWidth = 5; g.stroke();
@@ -194,7 +203,7 @@
     // the opening where bubbles rise [x0, x1, arch centre y, arch radius, sill y]; the shaft of light; the pool it lights
     door: [268, 340, 158, 36, 236], shaft: [188, 292, 24, 130, 350, 300], pool: [240, 300, 118, 30], live: live, around: around,
     lamps: function (night) { return night ? [[366, 166, 70], [74, 163, 30], [74, 249, 30]] : [[366, 166, 52]]; },
-    paint: function (g, C, st) { walls(g, C); wallThings(g, C); hollows(g, C, st.night); balance(g, C); lantern(g, C); seals(g, C, st); }
+    paint: function (g, C, st) { walls(g, C); wallThings(g, C); hollows(g, C, st.night); balance(g, C); conch(g, C); lantern(g, C); seals(g, C, st); }
   };
   root.AtlasRooms = root.AtlasRooms || {}; root.AtlasRooms.hostel = room;
   if (typeof module === 'object' && module.exports) { module.exports = room; }
