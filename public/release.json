@@ -128,12 +128,10 @@
   "bytes": 123715732,
   "package": "org.preceptoros.app",
   "versionCode": 24,
-  "publicado": true,
-  "estado": "MEDIDO",
-  "causa": null,
-  "remedio": "Install the signed APK; configure your identity and request owner review explicitly. Aduana approval, provisioning and a fresh heartbeat are separate gates.",
-  "url": "https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk",
-  "source_url": "https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk",
+  "publicado": false,
+  "estado": "RETIRED",
+  "causa": "public_app_download_retired",
+  "remedio": "Keep existing trusted installations and local data.",
   "certificate_sha256": "16761a1e61376506acf4abdadfdddeb96ff18b4cc80a3d98205c91648e4c010f"
  }
 }

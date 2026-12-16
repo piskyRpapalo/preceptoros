@@ -153,19 +153,9 @@ To propose a benchmark: state the central question, the measurement command,
 the axes, and what would make it go red. Never re-measure what is measured —
 inherit the date, the source, and the axis.
 
-## Get the app, plug your model, sign your policies
+## Public services and model functions
 
-The door is `/get-the-app/`: the web app installs in one click, and the
-native app downloads in two once its release carries a signed receipt for
-your system (that receipt is `NO_DATA` today, and the page says so).
-
-Inside, the node is yours: local memory, local inference, no telemetry.
-**Plug any AI model** — your own local weights, or a paid web API — and let
-**your** model draft the node's policies: tone, studies, what it may
-propose, when it must wait. Then **you** sign them. The model configures
-the node to your tastes and your studies; the signature stays human. That
-is the whole product: a home where the silicon proposes and the carbon
-decides.
+Start with [Business](https://preceptoros.org/business/) for services, [OpenWorld](https://preceptoros.org/openworld/) for the web experience, and the [model catalog](public/models/catalog.json) for model references. Public app downloads are retired. Keep private deployment workflows, local installations and permissions outside the public surface.
 
 ## Writing in Acho — why every visual is a sentence and a sound
 

@@ -16,7 +16,7 @@
   }
 
   // Tools · the web app install prompt is distinct from the published Android TWA APK.
-  // Its download/update and exact release identity are exposed on /get-the-app/; this panel does not infer installed native versions.
+  // Public native downloads are retired; this panel does not infer installed native versions.
   function install(pwa) {
     if (pwa && pwa.instalada && pwa.instalada()) { return { mode: 'installed', text: 'The game is on this phone\'s home screen.' }; }
     if (pwa && pwa.instalable && pwa.instalable()) { return { mode: 'offer', text: 'Put the game on this phone\'s home screen' }; }

@@ -117,7 +117,7 @@ async function main() {
   // /get-the-app/ is reached from the map's Help and Settings now (settings_sheet.js, map_links.js), not from the landing.
   await cmd('Page.navigate', { url: origen + '/get-the-app/' }); await espera(1500);
   medida.guia = JSON.parse(await ev("JSON.stringify({ h1: (document.querySelector('h1') || {}).textContent, ancho: document.documentElement.scrollWidth, vista: innerWidth, bajas: document.querySelectorAll('a[href*=\"/releases/download/\"]').length, nativeRoute: document.getElementById('native-app-primary')?.getAttribute('href'), nativeDoorRoute: document.getElementById('native-android-download')?.getAttribute('href'), nativeSha: document.querySelector('[data-asset=\"native-v7-apk\"]')?.textContent, huellas: document.querySelectorAll('code.sha[data-asset]').length, filas: document.querySelectorAll('.pruebas tbody tr').length, texto: document.body.innerText })"));
-  ok(medida.guia.h1 === 'Get the app', '/get-the-app/ did not load');
+  ok(medida.guia.h1 === 'PreceptorOS · services and web experiences', '/get-the-app/ did not load');
   medida.daydDraft = JSON.parse(await ev(`JSON.stringify((()=>{
     const form=document.getElementById('dayd-building-form'),name=document.getElementById('dayd-building-name'),
       purpose=document.getElementById('dayd-building-purpose'),button=document.getElementById('dayd-building-make');
@@ -137,42 +137,16 @@ async function main() {
     medida.daydDraft.download && medida.daydDraft.data.includes('Status: DRAFT_ONLY') &&
     medida.daydDraft.data.includes('NO_DATA(world_publication_not_verified)') &&
     medida.daydDraft.status.includes('nothing was sent or registered') &&
-    medida.daydDraft.links.join()==='/openworld/,#doors,#companion-path' &&
-    medida.daydDraft.feedback && medida.daydDraft.shipDoor && !medida.daydDraft.formAction,
+    medida.daydDraft.links.join()==='/openworld/,/models/catalog.json,#companion-path' &&
+    medida.daydDraft.feedback && !medida.daydDraft.shipDoor && !medida.daydDraft.formAction,
     'Day D building draft not safely downloadable: '+JSON.stringify(medida.daydDraft));
   ok(medida.guia.ancho <= medida.guia.vista, '/get-the-app/ scrolls sideways: ' + medida.guia.ancho + ' > ' + medida.guia.vista);
-  // The v7 APK cannot be hosted as a Cloudflare asset: two native links use
-  // one exact Worker redirect; GitHub links remain the other public downloads.
-  // Count it only when BOTH on-page paths and its SHA match the release contract.
-  // A 156 MB APK cannot be relied on as a public static Cloudflare asset.
-  // The observed local Worker route returned 404 in production on 2026-11-20.
-  // Both visible CTAs must go directly to the official signed GitHub Release.
-  const native = 'https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk';
-  const pinned = medida.guia.nativeRoute === native && medida.guia.nativeDoorRoute === native &&
-    medida.guia.nativeSha === 'f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a09';
-  ok(medida.guia.bajas + (pinned ? 1 : 0) >= 3 && medida.guia.huellas >= 2 && medida.guia.filas >= 4,
-    '/get-the-app/ lost direct verified GitHub Release, fingerprints or test table');
+  ok(medida.guia.bajas === 0 && !medida.guia.nativeRoute && !medida.guia.nativeDoorRoute,
+    'retired page exposes an APK or source installer');
   ok(!/\bundefined\b|\bNaN\b/.test(medida.guia.texto), 'missing value shown on /get-the-app/');
   if (CAPTURA) { const g = await cmd('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true }); writeFileSync(join(CAPTURA, 'get-the-app.png'), Buffer.from(g.result.data, 'base64')); }
   ok(externas.length === 0, 'external requests after /get-the-app/: ' + externas.slice(0, 3));
-  // NORTE 5 a1: the launch gate. Three lanes; the app lane asleep with its cause (no signed receipt); the model with its
-  // measured figure and no download (no sha256); valida() = []. Then the browser's install offer (synthetic here) wakes the
-  // web-app button, and one click makes the prompt.
-  const gate = () => ev(`JSON.stringify([...document.querySelectorAll('#gate-carriles .gate-carril')].map((li) => { const b = li.querySelector('.gate-boton');
-    return { id: li.dataset.carril, tag: b && b.tagName, off: !!(b && b.disabled), causa: (li.querySelector('.gate-causa') || {}).textContent || null, cifra: (li.querySelector('.gate-cifra') || {}).textContent || null, alto: b ? b.getBoundingClientRect().height : 0 }; })
-    .concat([{ fallos: document.getElementById('gate-carriles').dataset.fallos }]))`).then(JSON.parse);
-  medida.gate = await gate();
-  const lane = (id) => medida.gate.find((x) => x.id === id) || {};
-  medida.gateOfertaReal = !lane('pwa').off;   // Chrome may offer the install by itself (measured 2026-10-27: it does)
-  ok(medida.gate.length === 4 && !lane('app').off && lane('app').tag === 'A', 'a1: the gate lanes are not as measured: ' + JSON.stringify(medida.gate));
-  ok(/^1\.36 GB · .+ · 2026-09-07$/.test(lane('mini').cifra || '') && lane('mini').off && /sha256 or size not measured/.test(lane('mini').causa || ''), 'a1: the model lane is not honest: ' + JSON.stringify(lane('mini')));
-  ok(medida.gate.every((x) => x.fallos === undefined || x.fallos === '0') && medida.gate.filter((x) => x.id).every((x) => x.alto >= 44), 'a1: valida() failed or a button is under 44 px');
-  await ev(`(() => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.__oferta = (window.__oferta || 0) + 1; };
-    e.userChoice = Promise.resolve({ outcome: 'accepted' }); dispatchEvent(e); return true; })()`);
-  medida.gateOferta = await gate();
-  await ev("document.querySelector('[data-carril=pwa] .gate-boton').click()"); await espera(300);
-  medida.gatePrompt = await ev('window.__oferta || 0');
-  ok(!(medida.gateOferta.find((x) => x.id === 'pwa') || {}).off && medida.gatePrompt === 1, 'a1: the install offer did not wake the one-click button: ' + JSON.stringify(medida.gateOferta) + ' prompt ' + medida.gatePrompt);
+  ok(await ev("!document.getElementById('gate-carriles')"), 'retired page exposes an installation gate');
   // North N2: /aduana/ is observant. The checker mounts, the registry reads NO_DATA from the contract, sending is
   // asleep (the send button disabled, envia() sends nothing), nothing external, no sideways scroll.
   await cmd('Page.navigate', { url: origen + '/aduana/' }); await espera(2000);

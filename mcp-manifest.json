@@ -35,12 +35,12 @@
     },
     {
       "id": "app.get",
-      "title": "Get the app",
-      "deep_link": "/get-the-app/#steps",
-      "what": "Install the app on this device, with the fingerprint to check each file.",
-      "needs": "python3 and git",
+      "title": "App download retirement notice",
+      "deep_link": "/get-the-app/#retired-downloads",
+      "what": "Read the retirement notice and navigate to services or model references.",
+      "needs": "web browser",
       "state": "LIVE",
-      "evidence": "public/get-the-app/index.html: #steps"
+      "evidence": "public/get-the-app/index.html: #retired-downloads"
     }
   ],
   "global_guards": {
