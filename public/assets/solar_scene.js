@@ -60,10 +60,15 @@
   wrap.appendChild(svg);
   doc.body.insertBefore(wrap, doc.body.firstChild);
 
+  var door = doc.querySelector('.home-business .home-door-link');
   var mq = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : null, queued = false, REST = 0.62;
   // place(k, y) → the sun at fraction k of its arc (0 left, 1 right); rows shifted by their depth for a scroll of y px.
   function place(k, y) {
     var x = 160 + k * 1280, h = 300 - Math.sin(k * Math.PI) * 140, t = 'translate(' + x.toFixed(1) + ' 0)';
+    if (door) {
+      door.style.setProperty('--door-sun-x', (k * 100).toFixed(1) + '%');
+      door.style.setProperty('--door-dusk', (k * 23).toFixed(1) + '%');
+    }
     light.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + (h - 300).toFixed(1) + ')');
     sheen.setAttribute('transform', t); haze.setAttribute('transform', t);
     rows.forEach(function (r) { r[0].setAttribute('transform', 'translate(0 ' + (-Math.min(60, (y || 0) * r[1])).toFixed(1) + ')'); });

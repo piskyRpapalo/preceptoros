@@ -20,7 +20,7 @@ body.home{min-height:100dvh;background:var(--ink,Canvas);color:var(--paper,Canva
 .home-business .home-door-link:focus-visible{outline-color:var(--red-deep,LinkText)}
 .home-business{background:var(--paper,Canvas);color:var(--ink,CanvasText);box-shadow:0 5px 0 var(--sun,Highlight)}
 .home-business .home-door-link::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-.home-business .home-door-link::before{background:radial-gradient(ellipse at 90% 80%,color-mix(in srgb,var(--sun,Highlight) 45%,transparent),transparent 65%)}
+.home-business .home-door-link::before{background:radial-gradient(ellipse at var(--door-sun-x, 62%) 80%,color-mix(in srgb,var(--sun,Highlight) 42%,transparent),transparent 65%),linear-gradient(180deg,var(--paper,Canvas),color-mix(in srgb,var(--ocean,Canvas) var(--door-dusk, 8%),transparent));opacity:.68}
 .home-world{background:var(--ocean,Canvas);color:var(--paper,CanvasText)}
 .home-crabs{position:relative;display:flex;align-items:center;justify-content:space-around;gap:1%;min-height:60px;flex:1;padding:4px 2%;pointer-events:none;background:radial-gradient(ellipse,color-mix(in srgb,var(--cyan,CanvasText) 48%,var(--ocean,Canvas)),var(--ocean,Canvas) 76%)}
 .home-hex{position:absolute;inset:0;stroke:var(--cyan,CanvasText);opacity:.3;mask-image:radial-gradient(ellipse,#000,transparent 74%)}
@@ -36,9 +36,9 @@ body.home{min-height:100dvh;background:var(--ink,Canvas);color:var(--paper,Canva
 .home-promise{margin:0;font-size:1.05rem;font-weight:600;max-width:30em}
 .home-topics{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0;padding:0;list-style:none}
 .home-topics li{padding:2px 10px;border:2px solid var(--ink,Canvas);border-radius:999px;font-size:.85rem;font-weight:700}
-.home-go{margin:auto 0 0;font-weight:900;font-size:1.05rem}
-.home-business .home-go{color:var(--red-deep,LinkText)}
-.home-world .home-go{color:var(--sun,Highlight)}
+.home-go{align-self:flex-start;margin:auto 0 0;padding:2px 8px;border-radius:var(--radius);font-weight:900;font-size:1.05rem}
+.home-business .home-go{color:var(--red-deep,LinkText);background:var(--paper,Canvas)}
+.home-world .home-go{color:var(--sun,Highlight);background:var(--ocean,Canvas)}
 .home-door:hover{transform:translateY(-2px)}
 .home-foot{margin:16px 0 0;color:var(--cyan,CanvasText);font-size:.95rem}
 .home-foot a{color:var(--paper,CanvasText);font-weight:700}
