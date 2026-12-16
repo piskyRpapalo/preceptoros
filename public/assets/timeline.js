@@ -47,7 +47,8 @@
   function announce(t) { hosts.forEach(function (h) { h.live.textContent = t; }); }
   function paint() {
     hosts.forEach(function (h) {
-      var done = rows.filter(function (r) { return r.status === 'done'; }) // NOT RUN and NO_DATA have no length worth a bar, max = Math.max.apply(null, [1].concat(done.map(function (r) { return r.ms; })));
+      // only finished steps have a length worth a bar: NOT RUN and NO_DATA are words, not times
+      var done = rows.filter(function (r) { return r.status === 'done'; }), max = Math.max.apply(null, [1].concat(done.map(function (r) { return r.ms; })));
       h.sum.textContent = 'Timeline · ' + rows.length + ' step' + (rows.length === 1 ? '' : 's') + (done.length ? ' · slowest ' + max + ' ms' : '');
       h.ol.textContent = '';
       rows.forEach(function (r) {
