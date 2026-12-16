@@ -41,7 +41,8 @@
   function say(text) { line.textContent = text; }
   function draw(id, byService) {
     var doc = sheet.ownerDocument, m = model(data, id, previewActive(), byService);
-    at = id; head.textContent = m.title; back.hidden = id == null; list.textContent = '';
+    at = id; sheet.dataset.at = id == null ? '' : id; head.textContent = m.title; back.hidden = id == null; list.textContent = '';
+    var np = sheet.querySelector('.np'); if (np) { np.remove(); } // a node panel belongs to the building that opened it
     if (id != null && !byService && win.CustomEvent) { sheet.dispatchEvent(new win.CustomEvent('building:enter', { bubbles: true, detail: { id } })); }
     if (m.cause) { say('NO_DATA · ' + m.cause); }
     m.items.forEach(function (it) {
@@ -52,6 +53,30 @@
         : function () { say(it.say); if (it.action) { act(it.action, it.say); } else if (it.live) { door(it); } });
       li.appendChild(b); list.appendChild(li);
     });
+    if (id == null && data) { nodes(doc); }
+  }
+  // Places lists the three nodes (node_trials.js NODES): each goes to its building, the same sheet a tap on that
+  // building on the map opens, with the node first.
+  function nodes(doc) {
+    var NT = win.AtlasNodeTrials; if (!NT) { return; }
+    var li = doc.createElement('li'); li.className = 'bs-nodes'; li.style.gridColumn = '1 / -1';
+    var h = doc.createElement('h3'); h.id = 'bs-nodes-h'; h.textContent = 'Nodes'; li.appendChild(h);
+    var ul = doc.createElement('ul'); ul.setAttribute('aria-labelledby', 'bs-nodes-h');
+    NT.NODES.forEach(function (n) {
+      var b0 = data.buildings.find(function (x) { return x.id === n.building; }); if (!b0) { return; }
+      var row = doc.createElement('li'), b = button(doc, 'bs-card bs-node', n.name + ' · ' + b0.name, n.id);
+      b.dataset.nodeId = n.id; b.dataset.building = n.building;
+      b.addEventListener('click', function () { node(n.id); });
+      row.appendChild(b); ul.appendChild(row);
+    });
+    li.appendChild(ul); list.appendChild(li);
+  }
+  // node(id) → its building's sheet with the node's option focused: the place a tap on that building leads to.
+  function node(id) {
+    var NT = win && win.AtlasNodeTrials, n = NT && NT.node(id); if (!n || !data) { return false; }
+    draw(n.building); say('Inside ' + n.building + ' · node ' + n.id + ' · Escape goes back');
+    var o = list.querySelector('[data-option="' + n.option + '"]'); if (o) { o.focus(); }
+    return true;
   }
   function load(src, name, then) {
     if (root[name]) { then(root[name]); return; }
@@ -73,11 +98,12 @@
     sheet.hidden = false; btn.setAttribute('aria-expanded', 'true');
     if (data) { draw(want); want = null; focusFirst(); return; }
     say(previewActive() ? 'Loading Capital services…' : 'Loading the eight buildings…');
+    load('/game/node_trials.js', 'AtlasNodeTrials', function () { // the nodes Places lists (small: cases and rules, no weights)
     load('/game/building_doors.js', 'AtlasBuildingDoors', function () { // the seals need the doors before the first draw
     var f = win.fetch ? win.fetch(URL_DOC, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }) : Promise.resolve(null);
     f.catch(function () { return null; }).then(function (d) {
       data = d; draw(want); if (d) { say(want ? head.textContent : (previewActive() ? 'Capital · walk there, or choose a service' : 'Capital · walk there, or choose a building')); focusFirst(); } want = null;
-    }); });
+    }); }); });
   }
   function mount(doc, w) {
     pad = doc.getElementById('gamepad'); var mid = pad && pad.querySelector('.gp-mid');
@@ -110,7 +136,7 @@
     want = id && (!data || data.buildings?.some(function (b) { return b.id === id; })) ? id : null;
     openSheet(); return true;
   }
-  var api = { URL: URL_DOC, verdict: verdict, model: model, mount: mount, open: open };
+  var api = { URL: URL_DOC, verdict: verdict, model: model, mount: mount, open: open, node: function (id) { if (sheet && sheet.hidden) { openSheet(); } return node(id); } };
   if (typeof module === 'object' && module.exports) { module.exports = api; }
   root.AtlasBuildingSheet = api;
   if (root.document && root.document.getElementById) { mount(root.document, root); }

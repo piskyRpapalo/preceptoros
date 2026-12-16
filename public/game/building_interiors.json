@@ -40,6 +40,15 @@
       "I4"
      ],
      "piece": "public/game/fog_of_war.js"
+    },
+    {
+     "id": "guide-node",
+     "label": "Node · ask the Map guide a bounded task",
+     "missions": [
+      "J2"
+     ],
+     "piece": "public/game/node_panel.js",
+     "action": "node"
     }
    ]
   },
@@ -170,6 +179,15 @@
    "name": "Coliseum",
    "role": "the duel",
    "options": [
+    {
+     "id": "manifest",
+     "label": "Node · the harbour manifest (you and the model)",
+     "missions": [
+      "J2"
+     ],
+     "piece": "public/game/node_panel.js",
+     "action": "node"
+    },
     {
      "id": "duel",
      "label": "Duel the machine, clean and repeatable",
@@ -329,6 +347,15 @@
    "role": "accessibility",
    "options": [
     {
+     "id": "riddle",
+     "label": "Node · Tide riddles (you and the model)",
+     "missions": [
+      "J2"
+     ],
+     "piece": "public/game/node_panel.js",
+     "action": "node"
+    },
+    {
      "id": "screen-reader",
      "label": "The screen reader names what the eye sees",
      "missions": [
@@ -366,6 +393,7 @@
   "typo": "typo_report.js keeps the selected misspelt words in the notebook",
   "tower": "tower.js counts the measured seals in tower_floors.json",
   "inhabitants": "inhabitants.js says each inhabitant's state from node heartbeats",
-  "odds": "gacha.js says the odds per thousand of each tier"
+  "odds": "gacha.js says the odds per thousand of each tier",
+  "node": "node_panel.js opens the node of this building: the Hostel guide, the Coliseum manifest or the Lab riddles"
  }
 }

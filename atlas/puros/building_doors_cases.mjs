@@ -23,11 +23,11 @@ test('every door leads to a category that has its own button on the page', () =>
   Object.values(D.DOORS).forEach((cat) => assert.ok(cats.includes(cat), cat));
 });
 
-test('measured: LIVE options that do something when pressed are 15 of 30 pieces (9 actions, 6 doors; no lottery 2026-11-24)', () => {
+test('measured: LIVE options that do something when pressed are 18 of 33 pieces (12 actions, 6 doors; three nodes 2026-12-16)', () => {
   const live = options.filter((o) => o.piece);
   const acts = live.filter((o) => o.action).length, doors = live.filter((o) => !o.action && D.DOORS[o.id]).length;
-  assert.deepEqual([live.length, acts, acts + doors], [30, 9, 15]);
-  assert.equal(options.filter(D.live).length, 15);
+  assert.deepEqual([live.length, acts, acts + doors], [33, 12, 18]);
+  assert.equal(options.filter(D.live).length, 18);
 });
 
 test('verdict: no door, absent panel, no visit, open', () => {

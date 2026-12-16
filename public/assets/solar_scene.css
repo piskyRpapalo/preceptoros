@@ -1,0 +1,22 @@
+/* solar_scene.css · the scene drawn by solar_scene.js: it stays behind the text, follows the page's text colour, and
+   takes its light from the house's sun band. Low contrast on purpose: the words on top must always read first. */
+.solar-scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.solar-scene svg{display:block;width:100%;height:100%}
+.ss-ridge{fill:currentColor;opacity:.07}
+.ss-ridge-far{opacity:.04}
+.ss-sky{opacity:1}
+.ss-dawn-mid{stop-color:var(--sun,Highlight);stop-opacity:.16}
+.ss-shine-in{stop-color:var(--sun,Highlight);stop-opacity:.55}
+.ss-glint{mix-blend-mode:screen}
+.ss-horizon{stroke:currentColor;stroke-width:1.5;opacity:.22}
+.ss-plate{fill:currentColor;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
+.ss-cell,.ss-post{stroke:currentColor;stroke-width:1.4}
+.ss-cell{opacity:.5}
+.ss-far{opacity:.08}.ss-mid{opacity:.12}.ss-near{opacity:.17}
+.ss-near .ss-plate{fill-opacity:.55}
+.ss-glow-in{stop-color:var(--sun,Highlight);stop-opacity:.3}
+.ss-glow-mid{stop-color:var(--sun,Highlight);stop-opacity:.12}
+.ss-glow-out{stop-color:var(--sun,Highlight);stop-opacity:0}
+.ss-disc{fill:var(--sun,Highlight);opacity:.28}
+.ss-band{opacity:.7;mix-blend-mode:screen}
+@media print{.solar-scene{display:none}}
