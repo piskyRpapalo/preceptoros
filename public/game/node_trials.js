@@ -150,7 +150,7 @@
     if (!want || !list) { return; }
     box = doc.createElement('section'); box.className = 'bs-nodes'; box.dataset.for = want; box.setAttribute('aria-labelledby', 'bs-nodes-h');
     var h = doc.createElement('h3'); h.id = 'bs-nodes-h'; h.className = 'bs-nodes-h'; h.textContent = here ? 'Node in this building' : 'Nodes'; box.appendChild(h);
-    var ul = doc.createElement('ul'); ul.className = 'bs-nodes-list';
+    var ul = doc.createElement('ul'); ul.className = 'bs-nodes-list'; ul.style.cssText = 'list-style:none;margin:0;padding:0;display:grid;gap:6px';
     (here ? [here] : NODES).forEach(function (n) {
       var li = doc.createElement('li'), b;
       if (here) { b = card(n); } else {
