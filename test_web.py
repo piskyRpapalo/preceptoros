@@ -2585,7 +2585,7 @@ class Puerta(unittest.TestCase):
 
 class DosPuertas(unittest.TestCase):
     """2026-12-15 (Sovereign, BUSINESS + COMMUNITY): `/` offers two doors, equally clear, in the first screen: Business
-    (/business/, Loratelier) and OpenWorld (/community/, the game's landing as it was). No video, one sheet, and only
+    (/business/, Loratelier) and OpenWorld (/community/, the game's landing as it was). Two optional silent films, and only
     the scripts that paint the house bands;
     the doors are plain links, so the back button and every deep route work as before. The browser law
     (atlas/business_doors_browser.mjs) measures the first screen, the keyboard order and the shared model contract."""
@@ -2594,14 +2594,19 @@ class DosPuertas(unittest.TestCase):
         self.t = (PUBLICO / "index.html").read_text(encoding="utf-8")
 
     def test_dos_puertas_y_nada_mas(self):
-        puertas = re.findall(r'<h2 id="door-[a-z]+"><a href="([^"]+)"', self.t)
+        puertas = re.findall(r'<a class="home-door-link" href="([^"]+)" aria-labelledby="door-[a-z]+"', self.t)
         self.assertEqual(puertas, ["/business/", "/community/"])
+        self.assertEqual(re.findall(r'<svg data-crab="([a-z]+)"', self.t),
+                         ["lantern", "ironclaw", "shellwarden", "tidecaller", "hermit"])
         # its scripts paint the house bands from the vocabulary (VT9: no raw colour in a new sheet) and, since the
         # owner's local-first cover (2026-12-16), the solar scene behind the text: a still picture that moves only with
         # the scroll, never by itself (local_first_nodes_browser.mjs)
         self.assertEqual(re.findall(r'<script src="([^"]+)"', self.t),
                          ["/game/semantic_table.js", "/game/comic_tokens.js", "/game/comic_accents.js", "/assets/house_bands.js", "/assets/solar_scene.js", "/assets/brand.js"])
-        self.assertNotRegex(self.t, r"<video|autoplay", "the intro plays nothing by itself")
+        films = re.findall(r'<video class="home-motion" data-motion="([^"]+)" preload="none" muted playsinline hidden aria-hidden="true"></video>', self.t)
+        self.assertEqual(films, ["/assets/door-business.webm", "/assets/door-openworld.webm"])
+        self.assertNotRegex(self.t, r"<audio|autoplay")
+        self.assertLess(sum((PUBLICO / film[1:]).stat().st_size for film in films), 40000)
         # and the PreceptorOS mark with its «Volume» button (SOLAR-D2-WEB-SHELL-01, 2026-12-16; web_shell_browser.mjs)
         self.assertEqual(re.findall(r'rel="stylesheet" href="([^"]+)"', self.t), ["/assets/doors.css", "/assets/solar_scene.css", "/assets/brand.css"])
         self.assertIn('<link rel="canonical" href="https://preceptoros.org/">', self.t)

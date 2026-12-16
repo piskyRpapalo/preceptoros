@@ -80,5 +80,20 @@
   root.addEventListener('resize', ask);
   if (mq && mq.addEventListener) { mq.addEventListener('change', ask); }
   place(REST); wrap.dataset.ready = '1'; frame();
+  // Cover films: play once, silently; on blocked decode or reduced motion the drawn cards stay intact.
+  if (mq && !mq.matches) {
+    doc.querySelectorAll('.home-motion').forEach(function (film) {
+      if (!film.canPlayType('video/webm; codecs="vp9"')) { return; }
+      film.addEventListener('ended', function () { film.hidden = true; }, { once: true });
+      mq.addEventListener('change', function (event) {
+        if (event.matches && film.hasAttribute('src')) {
+          film.hidden = true; film.pause(); film.removeAttribute('src'); film.load();
+        }
+      });
+      film.muted = true;
+      film.src = film.dataset.motion;
+      film.play().then(function () { if (!mq.matches) { film.hidden = false; } }, function () {});
+    });
+  }
   root.AtlasSolarScene = { place: place, REST: REST };
 }(window));
