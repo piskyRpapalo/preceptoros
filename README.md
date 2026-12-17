@@ -16,6 +16,17 @@ This repository is the public entry point for services, OpenWorld and published 
 | [Model catalog](https://preceptoros.org/models/catalog.json) | Public model descriptions and references. |
 | [David's profile](https://github.com/piskyRpapalo) | The project creator's public portfolio. |
 
+## Navigate the public source
+
+| Need | Start here |
+|---|---|
+| Find the public experience | [Public site files](public/) and the service and OpenWorld links above. |
+| Find a model or its evidence | [Model catalogue](public/models/catalog.json). Read the card by ID and follow its evidence; a listed model is not a live service. |
+| Reproduce research | [Lab benchmark index](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/README.md) and [Study method](https://github.com/piskyRpapalo/study/blob/main/08-ai-fluency.md). |
+| Inspect tests or release verification | [Browser checks](atlas/), [tests](tests/) and the technical steps in [DEPLOY.md](DEPLOY.md). These do not grant publication authority. |
+
+**Cold read:** start with this README, open the catalogue, and read the named record at the revision you are reviewing. Report its ID, revision, observed result and limitation. Do not treat private data or unpublished artifacts as available; report `NO_DATA` with the cause instead. Keep public evidence at its original source instead of duplicating cards across repositories.
+
 ## Contributing
 
 Start with the user-facing result or the smallest reproducible problem. Include the relevant revision, how you checked it and any limits. Distinguish a proposal, a passing test, a merged change and a deployed result. Follow the repository's review and publication checks.
