@@ -190,6 +190,8 @@ self.addEventListener('fetch', e => {
   // The official four-zone MINI has its own more-specific /app/ controller/cache.
   if (url.pathname === '/app' || url.pathname.startsWith('/app/')) return;
   if (url.pathname === '/api/world-state') return;
+  // Retired APKs must never be returned from WEB caches; the Worker answers with the notice.
+  if (/^\/get-the-app\/[^/]+\.apk$/i.test(url.pathname)) return;
 
   if (RED_PRIMERO.indexOf(url.pathname) >= 0) { e.respondWith(redPrimero(e)); return; }
 

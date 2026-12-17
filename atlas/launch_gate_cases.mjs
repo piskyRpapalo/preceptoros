@@ -22,14 +22,14 @@ const datos = (extra = {}) => ({ os: 'linux', pwa: { instalable: true, peso_b: 7
   cerebros: [medido, { id: 'especialista' }], carga: ['/assets/thegame.js', 'https://preceptoros.org/x.js'], ...extra });
 const cerebroDe = (v, id) => v.carriles.find((c) => c.id === id);
 
-caso('valido: PWA con 1 clic, app sin firma activa, modelo medido con cifra completa, sin peticion externa', () => {
+caso('valido: PWA con 1 clic, app retirada, modelo medido con cifra completa, sin peticion externa', () => {
   const v = G.vista(datos());
   const fallos = G.valida(v);
   if (fallos.length) return 'la vista valida tiene fallos: ' + fallos.join(' | ');
   if (v.saltar.primero !== true) return 'Saltar al Mapa no es el primero';
   const pwa = cerebroDe(v, 'pwa'), app = cerebroDe(v, 'app'), mod = cerebroDe(v, 'orquestador'), sin = cerebroDe(v, 'especialista');
   if (pwa.clics !== 1 || !pwa.boton.activo) return 'la PWA no es de 1 clic activo';
-  if (!app.boton.activo) return 'app exige firma para instalar';
+  if (app.boton.activo || !/public_app_download_retired/.test(app.boton.causa)) return 'app retirada sigue anunciada';
   if (mod.cifra !== '4.7 GB · soberano · 2026-10-19' || !mod.boton.activo) return 'modelo medido mal: ' + JSON.stringify(mod);
   if (sin.boton.activo || !/NO_DATA/.test(sin.cifra)) return 'modelo sin medir muestra boton o cifra';
   return true;

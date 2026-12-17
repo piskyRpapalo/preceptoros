@@ -15,7 +15,7 @@ try{
    if(path.endsWith('/'))path+='index.html';
    const file=resolve(ROOT,'.'+path);if(!file.startsWith(resolve(ROOT))){res.writeHead(403);res.end();return;}
    let body=readFileSync(file);
-   if(path==='/get-the-app/index.html'&&SAB==='fake-msi')body=Buffer.from(String(body).replace('id="os-windows" href="#windows"','id="os-windows" href="https://example.test/fake.msi"'));
+   if(path==='/get-the-app/index.html'&&SAB==='fake-msi')body=Buffer.from(String(body).replace('href="/business/"','href="https://example.test/fake.msi"'));
    const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'};
    res.writeHead(200,{'content-type':types[extname(file)]||'text/plain','cache-control':'no-store'});res.end(body);
   }catch{res.writeHead(404);res.end();}
@@ -38,23 +38,22 @@ try{
  for(const width of [390,420,1280]){
   await cd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<600});
   await cd('Page.navigate',{url:origin+'/get-the-app/'});
-  let ready=false;for(let n=0;n<120&&!ready;n++){await wait(80);ready=!!await ev('document.readyState==="complete" && !!document.getElementById("os-windows")')}
+  let ready=false;for(let n=0;n<120&&!ready;n++){await wait(80);ready=!!await ev('document.readyState==="complete" && !!document.getElementById("retired-downloads")')}
   ok(ready,width+' page not loaded');if(!ready)continue;
-  const source='JSON.stringify((()=>{let ids=["os-android","os-ubuntu","os-windows"];return {nav:document.querySelector("nav.os-chooser")?.getAttribute("aria-label"),links:ids.map(id=>{let a=document.getElementById(id),r=a?.getBoundingClientRect();return{id,href:a?.getAttribute("href"),w:r?.width,h:r?.height,label:a?.textContent.trim(),desc:a?.getAttribute("aria-describedby")}}),legacy:[...document.querySelectorAll("a[href]")].filter(a=>a.getAttribute("href").includes("PreceptorOS-android-1.0.1.apk")).length,download:document.getElementById("native-android-download")?.getAttribute("href"),txt:document.body.innerText,overflow:document.documentElement.scrollWidth>innerWidth}})())';
-  const got=JSON.parse(await ev(source));
-  ok(got.nav==='App for which system?',width+' missing accessible OS nav');
-  got.links.forEach((a,i)=>{ok(a.href===['#door-native','#steps','#windows'][i],width+' bad system route '+a.id);ok(a.w>=44&&a.h>=44,width+' touch target '+a.id);ok(a.label.length>=30&&a.desc,width+' missing state '+a.id)});
-  ok(got.legacy===0,width+' legacy TWA still a download link');
-  ok(got.txt.includes('NO_DATA(windows_install_E2E_unverified)')&&got.txt.includes('NO_DATA(app_1_1_release_unverified)'),width+' missing honest NO_DATA');
-  ok(/android-mvp-v24-20261130\/PreceptorOS-android-0\.3\.1-v24\.apk$/.test(got.download),width+' wrong native release');
+  const got=JSON.parse(await ev(`JSON.stringify((()=>{const nav=document.querySelector('[aria-label="Public destinations"]');return {links:[...nav.querySelectorAll('a')].map(a=>[a.getAttribute('href'),a.offsetWidth,a.offsetHeight]),overflow:document.documentElement.scrollWidth>innerWidth};})())`));
+  ok(got.links.map(x=>x[0]).join() === '/business/,/models/catalog.json,/openworld/',width+' incorrect public destinations');
+  ok(got.links.every(x=>x[1]>=44&&x[2]>=44),width+' small touch target');
   ok(!got.overflow,width+' horizontal overflow');
-  await ev('document.getElementById("os-ubuntu").focus()');
-  ok(await ev('document.activeElement?.id==="os-ubuntu"'),width+' keyboard focus');
-  await cd('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
-  await cd('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
-  await wait(150);
-  ok(await ev('location.hash==="#steps"'),width+' Enter failed');
-  results.push({width,heights:got.links.map(a=>Math.round(a.h)),native:got.download,legacy:got.legacy});
+  await ev(`document.querySelector('[aria-label="Public destinations"] a').focus()`);
+  ok(await ev(`document.activeElement?.closest('[aria-label="Public destinations"]') !== null`),width+' keyboard focus');
+  if(got.links[0][0]==='/business/'){
+    await cd('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});
+    await cd('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    for(let n=0;n<30&&!await ev('location.pathname==="/business/"');n++) await wait(50);
+    ok(await ev('location.pathname==="/business/"'),width+' Enter failed');
+  }
+  results.push({width,links:got.links});
+
  }
  ok(outside.length===0,'unexpected third-party network on page load');
  console.log(JSON.stringify({piece:'distribution-3os-browser',sabotage:SAB||null,receipt:errors.length?'ROJO':'VERDE',results,unexpected_external:outside.length,errors}));

@@ -7,37 +7,11 @@
   'use strict';
   var box = document.getElementById('four-actions');
   if (!box) return;
-  var REL = 'https://github.com/piskyRpapalo/PreceptorOS/releases/download/v1.3/';
-  var APK = 'https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk';
-  var P = {
-    android: {
-      name: 'Android',
-      get: { lines: ['PreceptorOS Native Android 0.3.1 v24 (APK, 124 MB): six panels, the crab and a bundled experimental small local model.',
-        'The old OpenWorld 1.0.1 TWA (1.34 MB) is a separate legacy web wrapper. It is not the PreceptorOS APP and has no model inside.',
-        'Node joining requires your consent and Sovereign approval; installing alone is not LIVE.'],
-        link: [APK, 'Download PreceptorOS APP (APK, 124 MB)'], sha: 'f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a09', download: true },
-      update: { lines: ['The native v24 APK updates a compatible Android org.preceptoros.app installation after Android checks the existing signing certificate. VersionCode 22 is higher than v7 and every earlier version.',
-        'The public website cannot inspect an APP on another origin. It cannot read local identity or silently install updates; never uninstall or clear data to force an upgrade.',
-        'Browser-only APP installations use their original trusted origin and separate update controls.'],
-        link: ['/get-the-app/#update-existing-app', 'Open the PreceptorOS APP update instructions'] }
-    },
-    ubuntu: {
-      name: 'Ubuntu',
-      get: { lines: ['The PreceptorOS APP for Ubuntu (Command, Talk, Lab, Notebook, Harness, Boundary): install.sh 1.3. No administrator password; it adds PreceptorOS to your app menu.',
-        'Tested end to end on 2026-11-16 in a clean Ubuntu 24.04: install, menu entry, all nine panels, data kept across update and uninstall. Choosing your own model in the app: in development (NO_DATA).'],
-        link: [REL + 'install.sh', 'Download the APP installer (install.sh)'], sha: '2bd8666979a67ea1ec8b01a01aac240acfc2cef6165b93e558d0b836d3df6e74', run: 'bash install.sh' },
-      update: { lines: ['Run the same installer again. It only moves forward (it refuses rewritten history) and does not touch your data in ~/.preceptoros: tested 2026-11-16.',
-        'Not signed yet: the update trusts HTTPS and GitHub. A signed update is NO_DATA.'],
-        link: [REL + 'install.sh', 'Download the APP installer (install.sh)'], sha: '2bd8666979a67ea1ec8b01a01aac240acfc2cef6165b93e558d0b836d3df6e74', run: 'bash install.sh' }
-    },
-    windows: {
-      name: 'Windows',
-      get: { lines: ['The PreceptorOS APP for Windows: install.ps1 1.3. NOT TESTED: nobody has run it on Windows yet (NO_DATA).',
-        'If you try it, the exact error message is useful. An acceptance kit for testers is prepared and waits for its release.'],
-        link: [REL + 'install.ps1', 'Download the APP installer (install.ps1)'], sha: 'b10d7b8ade7ea0f301fd325336ae97dba6fd954786956703a3c1c6a80641f19b' },
-      update: { lines: ['No update is offered for Windows: NO_DATA until the first external test passes.'] }
-    }
-  };
+  var P = {};
+  ['android', 'ubuntu', 'windows'].forEach(function (os) {
+    P[os] = { name: os, get: { lines: ['Public app downloads have been retired.'] },
+      update: { lines: ['Use only your existing trusted installation and retain local data.'] } };
+  });
   var mode = null, os = null;
   var panel = document.getElementById('ta-panel'), out = document.getElementById('ta-out'), legend = document.getElementById('ta-legend');
   var btn = { app: document.getElementById('ta-app'), update: document.getElementById('ta-update') };

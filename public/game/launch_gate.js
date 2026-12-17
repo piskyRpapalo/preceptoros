@@ -25,22 +25,9 @@
       boton: pwa.instalable ? boton('Install the web app', true) : boton('Install the web app', false, nd('this browser has not offered to install it')),
       peso: typeof pwa.peso_b === 'number' ? pwa.peso_b + ' B' : nd('size not measured')
     };
-    var installer = os !== 'android' && os !== 'ios';
-    // Pin all three asset facts: direct official Release, digest and bytes.
-    // This bypasses a measured 404 on the old same-origin Worker APK route.
-    // A plausible-looking third-party URL or fake 64-char digest is NOT enough.
-    var APK_URL = 'https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk';
-    var APK_SHA = 'f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a09';
-    var android = d.android || {}, apk = os === 'android' &&
-      android.version === 'android-mvp-v24-20261130' &&
-      android.url === APK_URL && android.sha256 === APK_SHA &&
-      android.bytes === 123715732;
     var carril2 = {
-      id: 'app', preseleccionado: INSTALADOR[os], clics: apk ? 1 : 2,
-      sha256: apk ? android.sha256 : undefined,
-      boton: apk ? boton('Download Android app', true) :
-        installer ? boton('Install the app', true) :
-        boton('Install the app', false, nd('verified native installer not available for ' + os))
+      id: 'app', preseleccionado: INSTALADOR[os], clics: 0,
+      boton: boton('Native app downloads retired', false, nd('public_app_download_retired'))
     };
     var carril3 = (d.cerebros || []).map(function (c) {
       var medido = !!(c.sha256 && typeof c.size_gb === 'number');

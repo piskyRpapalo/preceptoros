@@ -65,20 +65,16 @@ test('root WEB SW preserves MINI caches and never intercepts /app/',()=>{
   assert.match(sw,/url\.pathname\.startsWith\('\/app\/'\)/);
   assert.doesNotMatch(sw,/ks\.filter\(k => k !== SHELL && k !== OBRA\)\.map/);
 });
-test('WEB public door prioritizes real Android v7, distinguishes static MINI and legacy OpenWorld',()=>{
+test('Retirement does not conflate public MINI with an Android installer',()=>{
   const door=read('public/get-the-app/index.html');
-  assert.ok(door.includes('href="' + nativeUrl + '" id="native-app-primary"'), 'native CTA must link to the real GitHub Release');
-  const release = JSON.parse(read('public/release.json')).native;
-  assert.equal(release.url, nativeUrl);
-  assert.equal(release.sha256, nativeSha);
-  assert.equal(release.bytes, 123715732);
-  assert.doesNotMatch(door, /href="\/get-the-app\/PreceptorOS-android-0\.3\.1-v24\.apk"/, 'no dead local native APK download');
-  assert.match(door,/id="native-android-download"/);
-  assert.match(door,/Legacy OpenWorld 1\.0\.1/);
-  assert.match(door,/href="\/app\/">Open the browser MINI/);
-  assert.match(door,/without uninstalling/);
-  assert.match(door,/Node identity/);
-  assert.doesNotMatch(door,/href="\/app\/" id="mini-app-primary"/);
+  const release=JSON.parse(read('public/release.json')).native;
+  assert.equal(release.sha256,nativeSha);
+  assert.equal(release.bytes,123715732);
+  assert.equal(release.publicado,false);
+  assert.equal(release.url,undefined);
+  assert.ok(!door.includes(nativeUrl));
+  assert.match(door,/id="retired-downloads"/);
+  assert.match(door,/Keep your existing trusted origin and local data/);
 });
 test('Worker redirects exact /app while preserving parameters and serves /app/ unchanged',async()=>{
   const mod=await import('../worker/index.js');
