@@ -48,3 +48,5 @@ body.home{min-height:100dvh;background:var(--ink,Canvas);color:var(--paper,Canva
 @media (max-height:620px) and (max-width:360px){.home-topics{display:none}}
 @media (prefers-reduced-motion:reduce){.home-door:hover{transform:none}}
 @media (forced-colors:active){.home-door{border-color:CanvasText}.home-door-link:focus-visible,.home-business .home-door-link:focus-visible{outline-color:Highlight}}
+/* Keep both named doors and their promises in the first compact phone screen. */
+@media (max-height:620px) and (max-width:360px){.home-door-link{padding-block:10px;gap:3px}.home-doors{gap:8px}.home-crabs{min-height:54px}.home-crabs [data-crab]{width:min(17%,80px)}}
