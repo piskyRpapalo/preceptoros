@@ -19,9 +19,10 @@ The served root and `public/` inventory currently expose an internal node name
 inside an action title. The proposed replacement is the generic title
 “Move the lighthouse”; the user-facing effect should name only the destination
 list. The duplicated `deep_links.js` title needs the same wording. This branch
-does not edit served files because those changes require a Mesa-assigned seal
-version and a same-PR re-seal. The Mesa must assign that version before the
-runtime hygiene change is made. No seal or public deployment is claimed here.
+does not edit served files. Any later cached-file change needs a matching
+service-worker VERSION and footprint, using the seal assignment process in
+[AGENTS.md](../AGENTS.md#source-control-and-publication). No seal or public
+deployment is claimed here.
 
 Verification: `node --test tests/web_mcp_capability_map.test.mjs`. This is a
 contract/source test, not an external client or browser test.
