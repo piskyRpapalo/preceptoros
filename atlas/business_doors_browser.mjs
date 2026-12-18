@@ -1,8 +1,8 @@
 // business_doors_browser.mjs · the two doors of preceptoros.org and the one model contract (Sovereign 2026-12-15:
-// BUSINESS + COMMUNITY). Laws, at 320×568, 360×740 and 1280×800:
+// BUSINESS + COMMUNITY). Laws, at 320×568, 390×740 and 1280×800:
 //   · /: both doors (Business → /business/, OpenWorld → /community/) are in the first screen, each a link of ≥ 44 px
 //     with its own name and its promise as description; Tab reaches the skip link, then Business, then OpenWorld; the
-//     page has no video, no autoplay and no animation of its own;
+//     cover films are silent and finite, with no video requests under reduced motion;
 //   · /business/: one h1; «Try our locally crafted models» is the first action (owner 2026-12-16); the catalog draws NAV0 and the Map guide from
 //     /models/catalog.json; NAV0 says the rule wins (878/881 vs 881/881); every state is shown on its own and no card
 //     claims a live demo without a node; energy reads NO_DATA; every link is ≥ 44 px tall or inline in text;
@@ -69,14 +69,19 @@ const fails = [], out = {};
 const go = async (path) => { await cmd('Page.navigate', { url: ORIGIN + path }); await until("document.readyState==='complete'", 15000); await wait(300); };
 await cmd('Runtime.enable'); await cmd('Network.enable');
 // 1 · the two doors, at three sizes
-for (const [W, H] of [[320, 568], [360, 740], [1280, 800]]) {
+for (const [W, H] of [[320, 568], [390, 740], [1280, 800]]) {
   await cmd('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 });
   await go('/');
-  const d = await ev(`(()=>{const R=(e)=>e.getBoundingClientRect();const a=[...document.querySelectorAll('.home-door h2 a')];return {doors:a.map(x=>({href:x.getAttribute('href'),name:x.textContent.trim(),desc:(document.getElementById(x.getAttribute('aria-describedby'))||{}).textContent||'',top:Math.round(R(x).top),bottom:Math.round(R(x).bottom),h:Math.round(R(x.closest('.home-door')).height)})),vh:innerHeight,video:document.querySelectorAll('video,audio,[autoplay]').length,anim:document.getAnimations().length}})()`);
+  const d = await ev(`(()=>{const R=(e)=>e.getBoundingClientRect();const a=[...document.querySelectorAll('.home-door-link')];return {doors:a.map(x=>({href:x.getAttribute('href'),name:document.getElementById(x.getAttribute('aria-labelledby')).textContent.trim(),hit:[[R(x).left+8,R(x).bottom-10],[R(x).left+18,R(x).top+21]].every(([px,py])=>x.contains(document.elementFromPoint(px,py))),desc:(document.getElementById(x.getAttribute('aria-describedby'))||{}).textContent||'',top:Math.round(R(x).top),bottom:Math.round(R(x).bottom),h:Math.round(R(x.closest('.home-door')).height)})),vh:innerHeight,media:[...document.querySelectorAll('video')].map(v=>({muted:v.muted,loop:v.loop,autoplay:v.autoplay})),audio:document.querySelectorAll('audio').length}})()`);
   out['home' + W] = d;
-  const ok = d && d.doors.length === 2 && d.doors[0].href === '/business/' && d.doors[1].href === '/community/' && d.doors[0].name === 'Business' && d.doors[1].name === 'OpenWorld' && d.doors.every((x) => x.desc.length > 40 && x.bottom <= d.vh && x.top >= 0 && x.h >= 44);
+  const ok = d && d.doors.length === 2 && d.doors[0].href === '/business/' && d.doors[1].href === '/community/' && d.doors[0].name === 'Business' && d.doors[1].name === 'OpenWorld' && d.doors.every((x) => x.hit && x.desc.length > 40 && x.bottom <= d.vh && x.top >= 0 && x.h >= 44);
   if (!ok) { fails.push(W + '×' + H + ': the two doors are not both in the first screen with their names and promises: ' + JSON.stringify(d)); }
-  if (d && (d.video || d.anim)) { fails.push(W + '×' + H + ': the intro moves by itself: ' + JSON.stringify(d)); }
+  if (d && (d.audio || d.media.length !== 2 || d.media.some(v => !v.muted || v.loop || v.autoplay))) { fails.push(W + '×' + H + ': unexpected media or animation budget: ' + JSON.stringify(d)); }
+  await cmd('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const reqStart = requests.length; await go('/');
+  const still = await ev("document.getAnimations().length===0 && Array.from(document.querySelectorAll('video')).every(v=>v.hidden&&!v.hasAttribute('src'))");
+  if (!still || requests.slice(reqStart).some(url=>/door-(business|openworld)\.webm$/.test(url))) { fails.push(W + '×' + H + ': the cover is not static with reduced motion'); }
+  await cmd('Emulation.setEmulatedMedia', { features: [] });
 }
 // keyboard: skip link, the PreceptorOS mark and its «Volume» (web shell 01, 2026-12-16), then Business, then OpenWorld
 await cmd('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true }); await go('/');
