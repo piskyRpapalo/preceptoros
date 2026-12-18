@@ -1189,6 +1189,8 @@ class PWA(unittest.TestCase):
                     boot = (PUBLICO / "app" / "public-boot.js").read_text()
                     self.assertIn('serviceWorker.register', boot, "MINI SW not registered")
                     self.assertIn('./sw.js', boot, "MINI worker must stay in child scope")
+                elif p == PUBLICO / "get-the-app" / "index.html":
+                    self.assertNotIn("/assets/pwa.js", t, "retirement notice must not offer an installation")
                 elif p != PUBLICO / "index.html":
                     self.assertIn("/assets/pwa.js", t,
                                   "la pagina no registra el service worker")
@@ -2549,7 +2551,6 @@ class Puerta(unittest.TestCase):
                          ["/game/access_kit.js",  # 2026-12-13: the access kit runs first (XAG 112)
                           "/game/semantic_table.js", "/game/comic_tokens.js", "/game/comic_accents.js", "/game/comic_atoms.js",
                           "/game/acho_language.js", "/game/acho_letters.js", "/assets/landing_doors.js", "/assets/pwa.js",
-                          "/assets/three_actions.js",
                           "/assets/create_companion.js",  # 2026-11-16: Create Companion, drafts on this device only  # 2026-11-16: PWA | App | Update App (APP-MESA-06), no graphic
                           "/assets/intro.js",
                           "/game/crab_class.js", "/assets/new_game.js",  # 2026-12-13: New game, five crabs drawn from house bands

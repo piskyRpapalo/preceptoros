@@ -24,7 +24,7 @@
 (function () {
 
   // NORTE 5 (a1, 2026-10-27): the browser's offer to install is KEPT, not thrown away, so a button can make it in one click
-  // (the launch gate's first lane on /get-the-app/). Nothing installs without that click.
+  // (the browser's own installation prompt). Nothing installs without that click.
   var oferta = null;
   addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); oferta = e; dispatchEvent(new Event('pwa-oferta')); });
   addEventListener('appinstalled', function () { oferta = null; dispatchEvent(new Event('pwa-oferta')); });

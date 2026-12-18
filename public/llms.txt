@@ -111,3 +111,5 @@ Read this index, then come back ONCE for ONE package by name (pass 2, <=300 toke
 - guardrails: forbidden words, 25 MiB ceiling (signed exceptions in EXCEPCIONES.md); network behavior requires evidence
 - measured: the MEASURED/NO_DATA rule
 - mailbox: write back, honest 404s
+
+Public entry points: /business/ for services, /openworld/ for the browser experience, /models/catalog.json for model references. No downloadable app is offered.
