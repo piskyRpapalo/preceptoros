@@ -6,7 +6,19 @@ PreceptorOS brings together local-first software and specialized AI models desig
 
 [![PreceptorOS website preview](public/assets/og-card.png)](https://preceptoros.org/)
 
+## OWNER application · development preview
+
+Actual mobile interface captures from 27 December 2026. This is the offline development preview: the Galaxy animation is decorative and does not display live records or telemetry. No downloadable application is offered here.
+
+![A violet spiral turns in the real PreceptorOS Galaxy interface. Its caption reads NO_DATA offline; the stars and arms are decorative, not database records.](docs/portfolio/owner-galaxy-offline.gif)
+
+[Static Galaxy image](docs/portfolio/owner-galaxy-static.jpg) (reduced-motion alternative).
+
+![PreceptorOS mobile development preview, Visuals selected, with Exhibition, Editor, Records and Atlas, Living wave, Three views controls.](docs/portfolio/owner-visuals-offline.jpg)
+
 ## Selected research milestones
+
+[Lab Milestones on the website](https://preceptoros.org/business/#milestones) — public research evidence and limitations.
 
 | Study | Measured result and scope |
 | --- | --- |
