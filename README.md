@@ -10,6 +10,7 @@ PreceptorOS brings together local-first software and specialized AI models desig
 
 | Study | Measured result and scope |
 | --- | --- |
+| [NAV0 · compact local model — 2026-12-15](https://preceptoros.org/business/#bench-nav0) | 1,317 parameters; 878/881 held-out coordinates versus 881/881 for the deterministic rule. The rule won; per-run energy NO_DATA. |
 | [Context fusion — 2026-11-20](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/context-fusion-20261120/README.md) | 64/64 calibrated vs 19/64 unaligned retrievals; controlled synthetic fixture, not model inference or KV fusion. |
 | [Local receipt extraction — 2026-11-12](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/receipts/20261112-receipt-extraction-qwen25vl-local.md) | 139/142 fields correct (97.9%); contributor-reported CPU run on 26 receipts, labels not independently checked. |
 | [Local Qwen 35B-A3B throughput — 2026-10-16](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/qwen36-35b-20261016/README.md) | Generation: 20.760 tok/s Vulkan vs 2.114 tok/s CPU; two repetitions per backend, not a quality or energy measurement. |
