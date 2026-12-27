@@ -2,7 +2,7 @@
 
 **Local First · Autonomous Energy**
 
-Local-first software and specialized AI models, with research toward energy-autonomous computing.
+PreceptorOS brings together local-first software and specialized AI models designed for useful computing and autonomous energy. Explore the public project through Business or OpenWorld.
 
 [![PreceptorOS website preview](public/assets/og-card.png)](https://preceptoros.org/)
 
