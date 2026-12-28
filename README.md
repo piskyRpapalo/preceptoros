@@ -6,7 +6,29 @@ PreceptorOS brings together local-first software and specialized AI models desig
 
 [![PreceptorOS website preview](public/assets/og-card.png)](https://preceptoros.org/)
 
+## OWNER application · development preview
+
+Actual mobile interface captures from 27 December 2026. This is the offline development preview: the Galaxy animation is decorative and does not display live records or telemetry. No downloadable application is offered here.
+
+![A violet spiral turns in the real PreceptorOS Galaxy interface. Its caption reads NO_DATA offline; the stars and arms are decorative, not database records.](docs/portfolio/owner-galaxy-offline.gif)
+
+[Static Galaxy image](docs/portfolio/owner-galaxy-static.jpg) (reduced-motion alternative).
+
+![PreceptorOS mobile development preview, Visuals selected, with Exhibition, Editor, Records and Atlas, Living wave, Three views controls.](docs/portfolio/owner-visuals-offline.jpg)
+
+## OpenWorld · public guest view
+
+Actual public OpenWorld screenshots, captured on 27 December 2026 in the shell-selection plaza. These show the current guest interface, not a signed-in multiplayer match or the planned RTS features.
+
+![First-person OpenWorld guest view at the underwater shell-selection plaza, with three colored crabs, glowing shell landmarks, visible claws and camera and movement controls.](docs/portfolio/openworld-guest-1p-2026-12-27.png)
+
+![Third-person OpenWorld guest view of the underwater hex plaza, showing the blue crab, surrounding landmarks and their locked labels, and camera and movement controls.](docs/portfolio/openworld-guest-3p-2026-12-27.png)
+
+[Visit OpenWorld](https://preceptoros.org/openworld/).
+
 ## Selected research milestones
+
+[Lab Milestones on the website](https://preceptoros.org/business/#milestones) — public research evidence and limitations.
 
 | Study | Measured result and scope |
 | --- | --- |
