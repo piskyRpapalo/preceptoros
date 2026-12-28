@@ -23,7 +23,7 @@ body.home{min-height:100dvh;background:var(--ink,Canvas);color:var(--paper,Canva
 .home-business .home-door-link::before{background:radial-gradient(ellipse at var(--door-sun-x, 62%) 80%,color-mix(in srgb,var(--sun,Highlight) 42%,transparent),transparent 65%),linear-gradient(180deg,var(--paper,Canvas),color-mix(in srgb,var(--ocean,Canvas) var(--door-dusk, 8%),transparent));opacity:.68}
 .home-world{background:var(--ocean,Canvas);color:var(--paper,CanvasText)}
 .home-crabs{position:relative;display:flex;align-items:center;justify-content:space-around;gap:1%;min-height:60px;flex:1;padding:4px 2%;pointer-events:none;background:radial-gradient(ellipse,color-mix(in srgb,var(--cyan,CanvasText) 48%,var(--ocean,Canvas)),var(--ocean,Canvas) 76%)}
-.home-hex{position:absolute;inset:0;stroke:var(--cyan,CanvasText);opacity:.3;mask-image:radial-gradient(ellipse,#000,transparent 74%)}
+.home-hex{position:absolute;inset:0;stroke:var(--cyan,CanvasText);opacity:.3;mask-mode:alpha;mask-image:radial-gradient(ellipse,var(--ink,CanvasText),transparent 74%)}
 .home-crabs [data-crab]{position:relative;display:block;width:min(19%,88px);height:auto;filter:drop-shadow(0 3px 3px var(--ocean,Canvas))}
 .home-crabs [data-crab]:nth-child(even){--drift:-1}
 .home-door h2{margin:0;font:900 clamp(1.6rem,5vw,2.4rem)/1.05 ui-rounded,system-ui,sans-serif}
