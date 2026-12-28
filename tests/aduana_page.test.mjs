@@ -30,8 +30,21 @@ test('N2 · /aduana/ is observant and says only what the contract measures', () 
   if (R.REGISTRO.estado === 'LIVE') { throw new Error('REGISTRO says LIVE: deploying the registry needs its own measurement and FIRMO'); }
 });
 
-test('N2 · the install guide leads to /aduana/', () => {
-  if (!leer('public/get-the-app/index.html').includes('<a href="/aduana/">')) { throw new Error('/get-the-app/ does not link /aduana/'); }
+// The retired public notice is not an install/registration guide. Aduana's
+// own observant contract above remains unchanged and independently accessible.
+function retirement(t) {
+  const bad=[];
+  if (!t.includes('We no longer offer a downloadable PreceptorOS application.')) bad.push('retirement absent');
+  for(const u of ['/business/','/models/catalog.json','/openworld/'])if(!t.includes('href="'+u+'"'))bad.push('missing '+u);
+  if(/href=["'][^"']*(?:\.apk\b|\/releases\/download\/|\/install\.(?:sh|ps1)|\/aduana\/)/i.test(t))bad.push('retired installer or registration route');
+  if(/\b(?:node is live|registered remotely|approved automatically|your node is registered)\b/i.test(t))bad.push('false registration');
+  if(/<(?:script|img|iframe)[^>]+src=["'](?:https?:|\/\/)/i.test(t))bad.push('external load');
+  return bad;
+}
+test('N2 · retired notice preserves public destinations and does not invite registration', () => {
+  const page=leer('public/get-the-app/index.html'); if(retirement(page).length)throw new Error(retirement(page).join(' | '));
+  if (!PAGINA.includes('This page registers nothing yet') || !leer('public/sw-listas.js').includes("'/aduana/'")) throw new Error('observant route lost');
+  for(const x of ['<a href="/get-the-app/foo.apk">Download</a>','<p>Your node is registered.</p>','<script src="https://example.invalid/x"></script>'])if(!retirement(page+x).length)throw new Error('retirement sabotage survived');
 });
 
 test('SABOTAGE N2 · a page that claims a live registry, or loads one more module, turns the judge red', () => {
