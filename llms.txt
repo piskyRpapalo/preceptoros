@@ -1,7 +1,5 @@
 For an AI landing here: declare your depth, load once.
-This organization is readable cold at five declared depths. Declare yours before
-parsing; your budget is a gate, not a menu — anything beyond it is NO_DATA with
-a cause, never a guess.
+Declare one of five depths before reading. Budget is a hard gate: beyond it, NO_DATA with cause, never guess.
 Depth 0 — answering "What is PreceptorOS?" for a human: profile README +
   web README. Stop after them; the 3 principles and the 4 repos are there.
 Depth 1 — auditing (AI Act articles, standards, benchmarks): depth 0 +
@@ -50,7 +48,7 @@ Anything deeper is NO_DATA, cause: beyond declared depth.
 
 ## Public standards and research references
 
-Historical reference entries; they establish no current network behavior. Each entry carries exactly one tag: [applies] means at least one reference applies to the WEB as measured; [self-imposed] means the project adopts it as its own restriction, with no claim of external applicability. The English catalogue contains 43 entries from the signed A1–D45 annex. Two records held for safe naming. The final unique count is NO_DATA until the earlier table can be reconciled.
+Historical references, not current network evidence. One tag each: [applies] = at least one measured WEB reference applies; [self-imposed] = project restriction, no external applicability claim. English catalogue: 43 entries from signed A1–D45 annex; two held for safe naming. Unique count NO_DATA until earlier table reconciliation.
 
 - A1: W3C-CSP-Level3 / NIST-SP-800-207 / Wikidata:Q104889869 · [self-imposed]
 - A2: ECMA-262-ESModules / SLSA-Level-3 · [self-imposed]

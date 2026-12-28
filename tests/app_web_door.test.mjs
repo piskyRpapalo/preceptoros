@@ -1,95 +1,71 @@
-// APP-WEB-DOOR R3: /get-the-app/ separates native Android v7, legacy OpenWorld and browser-only MINI; promises nothing
-// it has not measured. Offline and deterministic: it reads the page and the file on disk; no network, no credentials.
-// The pure checker is `violations(html, apkBytes)`; negative tests reject fake MINI availability and private transport.
+// APP-WEB-DOOR R4 · owner 2026-12-28: public app downloads retired. Historical
+// checksums prove past bytes, not a current offer. No credentials or network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-
+import vm from 'node:vm';
+import worker from '../worker/index.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PAGE = path.join(ROOT, 'public/get-the-app/index.html');
-const APK = path.join(ROOT, 'public/get-the-app/PreceptorOS-android-1.0.1.apk');
-const INSTALL_SH = '2bd8666979a67ea1ec8b01a01aac240acfc2cef6165b93e558d0b836d3df6e74';
-const APK_SHA = '8db3176a20ed973dab1f28642972bb97ab1ccd70ddbc7cf95f7a44affc7c4d8b';
-const NATIVE_URL = 'https://github.com/piskyRpapalo/preceptoros-app/releases/download/android-mvp-v24-20261130/PreceptorOS-android-0.3.1-v24.apk';
-const NATIVE_SHA = 'f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a09';
-const RELEASE = JSON.parse(readFileSync(path.join(ROOT, 'public/release.json'), 'utf8'));
-const PRIVATE = /(127\.0\.0\.1|localhost|\b10\.\d+\.\d+\.\d+|\b192\.168\.\d+\.\d+|\b100\.\d+\.\d+\.\d+|\/api\/|21434)/i;
-
-// Every rule is one sentence a visitor could be misled by. Returns the list of breaches (empty = clean).
-export function violations(html, apkBytes) {
-  const out = [];
-  const door = (id) => { const m = html.match(new RegExp(`<article class="door" id="${id}"[\\s\\S]*?</article>`)); return m ? m[0] : ''; };
-  for (const id of ['door-native', 'door-openworld', 'door-app', 'door-install']) {
-    if (!door(id)) out.push(`missing door ${id}`);
-  }
-  const order = ['door-native', 'door-openworld', 'door-app', 'door-install']
-    .map((id) => html.indexOf(`id="${id}"`));
-  if (order.some((i, k) => k && i < order[k - 1])) out.push('doors out of order');
-  const native = door('door-native');
-  if (!native.includes('href="' + NATIVE_URL + '"')) {
-    out.push('official native Android v7 link missing');
-  }
-  if (!native.includes('data-asset="native-v24-apk">f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a09')) {
-    out.push('native APK fingerprint not measured');
-  }
-  if (!native.includes('Node registration requires explicit consent and human approval') ||
-      !native.includes('NO_DATA(node_admission_and_live_not_verified)')) {
-    out.push('false native node admission or LIVE claim');
-  }
-  const b = door('door-app');
-  if (!b.includes('href="/app/"') || b.includes('app_route_http_404')) out.push('browser MINI route is wrong');
-  if (!b.includes('does not include the Android Mini Orchestrator or model')) out.push('browser MINI falsely includes model');
-  if (/\b(?:a local AI is included|node is live|registered remotely)\b/i.test(b)) out.push('public MINI availability claimed');
-  if (PRIVATE.test(html.replace(/<script[\s\S]*?<\/script>/g, ''))) out.push('a private address or API route is in the page');
-  const a = door('door-openworld');
-  if (!a.includes('archived') || !a.includes('It contains no local model')) {
-    out.push('legacy OpenWorld door incorrectly describes APK or local model');
-  }
-  const sh = html.match(/data-asset="install\.sh"[^>]*>([0-9a-f]{64})/);
-  if (!sh || sh[1] !== INSTALL_SH) out.push('install.sh fingerprint is not the published one');
-  const ap = html.match(/data-asset="PreceptorOS-android-1\.0\.1\.apk"[^>]*>([0-9a-f]{64})/);
-  if (!ap || ap[1] !== APK_SHA) out.push('apk fingerprint is not the published one');
-  if (apkBytes != null) {
-    const got = createHash('sha256').update(apkBytes).digest('hex');
-    if (got !== APK_SHA) out.push('the apk on disk does not match its published fingerprint');
-  }
-  const c = door('door-install');
-  if (!/NO_DATA/.test(c.split('Windows')[1] || '')) out.push('Windows is described without its NO_DATA acceptance');
-  if (/Tested|tested/.test(c.split('Windows')[1] || '') && !/NOT been accepted/.test(c)) out.push('Windows described as tested');
-  if (/Android[^<]*(installs|install) the PreceptorOS app/i.test(c) && !/nothing installs/i.test(c)) out.push('Android described as installing the app');
-  return out;
+const read = p => readFileSync(path.join(ROOT,p),'utf8');
+const html=read('public/get-the-app/index.html'), RELEASE=JSON.parse(read('public/release.json'));
+const APK_SHA='8db3176a20ed973dab1f28642972bb97ab1ccd70ddbc7cf95f7a44affc7c4d8b';
+const NATIVE_SHA='f0ba5f9349231310514c83a91ba2410df8e0420494182940be9bf6adf0fd2a09';
+const PRIVATE=/(127\.0\.0\.1|localhost|\b10\.\d+\.\d+\.\d+|\b192\.168\.\d+\.\d+|\b100\.\d+\.\d+\.\d+|\/api\/|21434)/i;
+const OFFER=/(?:\.apk(?:\b|%2e)|\/releases\/download\/|(?:^|\/)install\.(?:sh|ps1)(?:\b|$))/i;
+const POSITIVE=/\b(?:node is live|registered remotely|approved automatically|a local AI is included|your (?:node|companion) is registered|automatically registers|Windows (?:is |was )?tested|Android installs the PreceptorOS app)\b/i;
+const attrs=s=>[...s.matchAll(/\b(href|src|action|poster)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].map(m=>[m[1].toLowerCase(),m[2]??m[3]??m[4]]);
+function decoded(x){try{return decodeURIComponent(x)}catch{return x}}
+export function violations(page, release){
+ const out=[]; const n=release.native||{}, a=release.android||{};
+ if(!page.includes('id="retired-downloads"')||!page.includes('We no longer offer a downloadable PreceptorOS application.'))out.push('retirement notice missing');
+ for(const [k,v] of attrs(page)){
+  const u=decoded(v);if(OFFER.test(u))out.push('public installer link');
+  if(k!=='href' && (/^(?:https?:|\/\/|data:|blob:)/i.test(u)||u.startsWith('javascript:')))out.push('external asset/endpoint');
+  if(k==='href' && /^\/app(?:\/|\.html|$)/i.test(u))out.push('public app promotion');
+ }
+ if(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["'](?:https?:|\/\/)|<link\b[^>]*href=["'](?:https?:|\/\/)[^>]*rel=["']stylesheet["']/i.test(page))out.push('external stylesheet');
+ if(PRIVATE.test(decoded(page)))out.push('private address or API route');
+ if(POSITIVE.test(page)||/\b(?:node registration is automatic|public MINI includes a model)\b/i.test(page))out.push('false registration or model/LIVE claim');
+ if(!page.includes('visiting never registers or approves a node')||!page.includes('nothing has been submitted, registered or published'))out.push('registration boundary absent');
+ if(!page.includes('Keep your existing trusted origin and local data.')||!page.includes('Do not clear storage or identity keys to force an update.')||!page.includes('This public site does not inspect, install or update software on your device.'))out.push('trusted update boundary absent');
+ if(n.estado!=='RETIRED'||n.publicado!==false||'url' in n||'source_url' in n||n.sha256!==NATIVE_SHA||n.bytes!==123715732||n.package!=='org.preceptoros.app')out.push('forged native publication or fingerprint');
+ if(a.assets?.[0]?.nombre!=='PreceptorOS-android-1.0.1.apk'||a.assets[0].sha256!==APK_SHA||a.assets[0].bytes!==1340742||a.assets.some(x=>'url' in x||'source_url' in x))out.push('historical APK fingerprint or new offer');
+ for(const u of ['/business/','/models/catalog.json','/openworld/'])if(!attrs(page).some(([k,v])=>k==='href'&&v===u))out.push('missing public destination '+u);
+ return out;
 }
-
-const html = readFileSync(PAGE, 'utf8');
-const apk = readFileSync(APK);
-
-test('four truthful doors: native first, legacy TWA, deterministic MINI and desktop with no private address', () => {
-  assert.deepEqual(violations(html, apk), []);
-  assert.equal(RELEASE.native.url, NATIVE_URL, 'Release manifest and native CTA must agree');
-  assert.equal(RELEASE.native.sha256, NATIVE_SHA, 'Release manifest and native SHA must agree');
-  assert.equal(RELEASE.native.bytes, 123715732, 'native v7 byte count must be measured');
-  assert.equal(RELEASE.native.package, 'org.preceptoros.app');
+test('retired page, exact historical fingerprints, no public or private installer paths',()=>assert.deepEqual(violations(html,RELEASE),[]));
+async function workerRetires(w){
+ let hits=0; const env={ASSETS:{fetch(){hits++;return new Response('asset')}}};
+ for(const method of ['GET','HEAD'])for(const name of ['PreceptorOS-android-1.0.1.apk','PreceptorOS-android-0.3.1-v24.apk','unknown.apk']){
+  const r=await w.fetch(new Request('https://preceptoros.org/get-the-app/'+name,{method}),env);if(r.status!==302||r.headers.get('location')!=='https://preceptoros.org/get-the-app/#retired-downloads')return false;
+ }
+ return hits===0&&(await w.fetch(new Request('https://preceptoros.org/app/'),env)).status===200&&hits===1;
+}
+test('no APK physical public offer and old GET/HEAD URLs always redirect without asset bytes',async()=>{
+ const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(path.join(d,x.name)):[x.name]);
+ assert.ok(!walk(path.join(ROOT,'public')).some(x=>/\.apk$/i.test(x)));assert.ok(await workerRetires(worker));
+ // Mutate only a local in-memory Worker module; imports resolve to the exact
+ // original local files, no public traffic, and the same checker must fail.
+ const original=read('worker/index.js');const bad=original.replace("if ((request.method === 'GET' || request.method === 'HEAD') &&", "if (false && (request.method === 'GET' || request.method === 'HEAD') &&");assert.notEqual(bad,original);
+ const isolated=bad.replace(/from '(\.\/[^']+)'/g,(_,p)=>"from '"+pathToFileURL(path.resolve(ROOT,'worker',p)).href+"'");
+ const m=await import('data:text/javascript;base64,'+Buffer.from(isolated).toString('base64'));assert.equal(await workerRetires(m.default),false);
 });
-
-test('the file on disk is the one published (size and fingerprint)', () => {
-  assert.equal(statSync(APK).size, 1340742);
-  assert.equal(createHash('sha256').update(apk).digest('hex'), APK_SHA);
+// Actual current SW fetch handler, with old cached APK present: no intercept
+// or cache lookup. This is not a claim about a browser still running pre-retirement code.
+function swRefusesCache(source){
+ const handlers={};let intercepted=0,cacheHits=0;
+ const ctx=vm.createContext({URL,Request,Response,Date,console,importScripts(){},self:{location:{origin:'https://preceptoros.org'},addEventListener(k,f){handlers[k]=f}},caches:{open(){cacheHits++;throw Error('old APK cache accessed')}},fetch(){throw Error('real network forbidden')}});
+ try{vm.runInContext(source,ctx);handlers.fetch({request:new Request('https://preceptoros.org/get-the-app/PreceptorOS-android-1.0.1.apk'),respondWith(){intercepted++},waitUntil(){}});return intercepted===0&&cacheHits===0}catch{return false}
+}
+test('new controller never serves stale APK cache; removed retirement guard fails the checker',()=>{
+ const source=read('public/sw.js');assert.ok(swRefusesCache(source));
+ const bad=source.replace(/^.*if \(\/\^\\\/get-the-app\\\/[^\n]+return;.*$/m,'');assert.notEqual(bad,source);assert.equal(swRefusesCache(bad),false);
+ assert.doesNotMatch(read('public/sw-listas.js'),/\.apk["']/i);
 });
-
-test('sabotage: wrong native APK path, false LIVE claim and private link are rejected', () => {
-  const fake = html.replace('Node registration requires explicit consent and human approval',
-    'Node is live and approved automatically');
-  const bad1 = html.replace('id="native-android-download" class="get-app" href="' + NATIVE_URL + '"',
-    'id="native-android-download" class="get-app" href="/get-the-app/not-an-app.apk"');
-  const bad2 = html.replace('href="/app/"',
-    'href="http://127.0.0.1:8740/app"');
-  assert.notEqual(fake, html, 'false LIVE sabotage must change the page');
-  assert.ok(violations(fake, apk).includes('false native node admission or LIVE claim'), 'false LIVE not rejected');
-  assert.notEqual(bad1, html, 'wrong native link sabotage must change the page');
-  assert.ok(violations(bad1, apk).includes('official native Android v7 link missing'), 'wrong native path not rejected');
-  assert.notEqual(bad2, html, 'private-address sabotage must change the page');
-  assert.ok(violations(bad2, apk).some((v) => /private address/.test(v)), 'private address not caught');
+test('sabotage detects restored public APK, installer, private API, fake LIVE, registration, external script and destructive update',()=>{
+ for(const [injection,reason] of [['<a href="/get-the-app/false.apk">Download</a>','public installer'],['<a href="/get-the-app/install.sh">Install</a>','public installer'],['<a href="http://127.0.0.1:8740/app">Private</a>','private address'],['<p>Node is live; your companion is registered.</p>','false registration'],['<script src="https://example.invalid/a.js"></script>','external asset'],['<script>fetch("http://'+[192,168,0,1].join('.')+'/api/x")</script>','private address']])assert.ok(violations(html+injection,RELEASE).some(x=>x.includes(reason)),reason);
+ for(const [old,repl] of [['Do not clear storage or identity keys to force an update.','Clear storage and identity keys now.'],['We no longer offer a downloadable PreceptorOS application.','Download the app now.']]){const bad=html.replace(old,repl);assert.notEqual(bad,html);assert.ok(violations(bad,RELEASE).length)}
+ for(const patch of [{publicado:true},{estado:'LIVE'},{url:'https://example.invalid/false.apk'},{sha256:'fake'}])assert.ok(violations(html,{...RELEASE,native:{...RELEASE.native,...patch}}).some(x=>x.includes('forged native')));
 });
