@@ -16,6 +16,12 @@ Actual mobile interface captures from 27 December 2026. This is the offline deve
 
 ![PreceptorOS mobile development preview, Visuals selected, with Exhibition, Editor, Records and Atlas, Living wave, Three views controls.](docs/portfolio/owner-visuals-offline.jpg)
 
+## Visual Galaxy · development preview
+
+Actual R7 interface captured in an isolated synthetic test on 28 December 2026. Visual Galaxy is a separate application. The counters show test records, not live activity.
+
+![Visual Galaxy mobile interface with a purple spiral and a highlighted synthetic Workshop day star; three pieces and 73 test records, with Galaxy and Records controls.](docs/portfolio/visual-galaxy-r7-synthetic-2026-12-28.png)
+
 ## OpenWorld · public guest view
 
 Actual public OpenWorld screenshots, captured on 27 December 2026 in the shell-selection plaza. These show the current guest interface, not a signed-in multiplayer match or the planned RTS features.
