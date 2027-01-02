@@ -2,7 +2,7 @@
 
 **Local First · Autonomous Energy**
 
-PreceptorOS brings together local-first software and specialized AI models designed for useful computing and autonomous energy. Explore the public project through Business or OpenWorld.
+PreceptorOS brings together local-first software and specialized AI models designed for useful computing and autonomous energy. Explore the public project through Business and its research milestones. OpenWorld: Soon.
 
 [![PreceptorOS website preview](public/assets/og-card.png)](https://preceptoros.org/)
 
@@ -22,15 +22,15 @@ Actual R7 interface captured in an isolated synthetic test on 28 December 2026. 
 
 ![Visual Galaxy mobile interface with a purple spiral and a highlighted synthetic Workshop day star; three pieces and 73 test records, with Galaxy and Records controls.](docs/portfolio/visual-galaxy-r7-synthetic-2026-12-28.png)
 
-## OpenWorld · public guest view
+## OpenWorld · historical guest view
 
-Actual public OpenWorld screenshots, captured on 27 December 2026 in the shell-selection plaza. These show the current guest interface, not a signed-in multiplayer match or the planned RTS features.
+Actual public OpenWorld screenshots, captured on 27 December 2026 in the shell-selection plaza. These are historical interface captures, not a currently playable public version, a multiplayer match or evidence of the planned local RTS.
 
 ![First-person OpenWorld guest view at the underwater shell-selection plaza, with three colored crabs, glowing shell landmarks, visible claws and camera and movement controls.](docs/portfolio/openworld-guest-1p-2026-12-27.png)
 
 ![Third-person OpenWorld guest view of the underwater hex plaza, showing the blue crab, surrounding landmarks and their locked labels, and camera and movement controls.](docs/portfolio/openworld-guest-3p-2026-12-27.png)
 
-[Visit OpenWorld](https://preceptoros.org/openworld/).
+**OpenWorld · Soon.** Public play is temporarily unavailable; the archived screenshots remain as historical evidence.
 
 ## Selected research milestones
 
@@ -52,7 +52,7 @@ Actual public OpenWorld screenshots, captured on 27 December 2026 in the shell-s
 | Experience | Description |
 | --- | --- |
 | [Business](https://preceptoros.org/business/) | Custom local-first software and specialized model experiences. |
-| [OpenWorld](https://preceptoros.org/openworld/) | Interactive public world. |
+| OpenWorld · Soon | Historical guest preview above; public play temporarily unavailable. |
 | [Benchmarks](https://github.com/piskyRpapalo/lab/blob/main/benchmarks/README.md) | Dated measurements, baselines, methods and limitations. |
 | [Model catalog](https://preceptoros.org/models/catalog.json) | Public model descriptions and evidence; a listed model is not necessarily a live service. |
 
