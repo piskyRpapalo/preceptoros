@@ -1,5 +1,6 @@
 import { worldState } from './world_state.js';
 import { withSecurity } from './security_headers.js';
+import { withNotFoundPage } from './not_found.js';
 // Canonical origin: https://preceptoros.org (apex). www is an alias that only redirects.
 // Decided by the Sovereign, 2026-10-25. Every other request is served by the static
 // assets untouched: run_worker_first makes this script see each request before the assets do.
@@ -35,6 +36,6 @@ export default {
       return withSecurity(Response.redirect(new URL('/get-the-app/#retired-downloads', url.origin), 302), url.pathname);
     }
     if (url.pathname === '/api/world-state') return worldState(request, env);
-    return withSecurity(await env.ASSETS.fetch(request), url.pathname);
+    return withSecurity(withNotFoundPage(request, await env.ASSETS.fetch(request)), url.pathname);
   },
 };
